@@ -1,0 +1,72 @@
+name: Deploy WebsiteBS and BSVN-BIMGIS to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (only when building from source)
+        if: hashFiles('frontend/package.json') != '' && hashFiles('bimgis/index.html') == ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build BSVN-BIMGIS from source if prebuilt bimgis/ is absent
+        if: hashFiles('frontend/package.json') != '' && hashFiles('bimgis/index.html') == ''
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run build
+          rm -f dist/CNAME
+
+      - name: Assemble root company site (/) and BSVN-BIMGIS (/bimgis/)
+        shell: bash
+        run: |
+          mkdir -p _site/bimgis
+          shopt -s dotglob
+          for item in *; do
+            case "$item" in
+              backend|frontend|scripts|github-upload|github-projects|.github|.git|.gitignore|_site|README.md|Mo-BSVN-BIMGIS.bat|Mo-BSVN-BIMGIS-MayNay.bat|start-dev.ps1|Xuat-GitHubPages.bat)
+                continue
+                ;;
+            esac
+            cp -r "$item" _site/
+          done
+          if [ -d frontend/dist ] && [ ! -f bimgis/index.html ]; then
+            cp -r frontend/dist/* _site/bimgis/
+          fi
+          rm -f _site/bimgis/CNAME
+          touch _site/.nojekyll
+          touch _site/bimgis/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
