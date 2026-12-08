@@ -1,0 +1,244 @@
+{
+    "models":  [
+                   {
+                       "id":  "4e99d2c523fb",
+                       "filename":  "M2BD-IDECO-ZZ-COM-M3-Z-0005.ifc",
+                       "crs_code":  "VN2000_HCM",
+                       "created_at":  "2026-12-08T10:05:48.449055+00:00",
+                       "glb_url":  "./4e99d2c523fb/model.glb",
+                       "properties_url":  "./4e99d2c523fb/properties.json",
+                       "ifc_schema":  "IFC4",
+                       "element_count":  404,
+                       "raw_faces":  43059,
+                       "optimized_faces":  43059,
+                       "glb_size_bytes":  921984,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.65874060869011,
+                                     "lat":  10.995305709967266,
+                                     "height":  17.16684530006098,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  599113.8503910487,
+                                                "y":  1216087.413578137,
+                                                "z":  17.16684530006098
+                                            },
+                       "local_anchor":  {
+                                            "x":  599113.8503910487,
+                                            "y":  1216087.413578137,
+                                            "z":  17.16684530006098
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  305.94556703127455,
+                                            "depth_y":  537.4552085879259,
+                                            "height_z":  5.721115761427651
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "1a893e9ff933",
+                       "filename":  "M2BD-IDECO-ZZ-COM-M3-Z-0004.ifc",
+                       "crs_code":  "VN2000_HCM",
+                       "created_at":  "2026-12-08T10:05:42.345479+00:00",
+                       "glb_url":  "./1a893e9ff933/model.glb",
+                       "properties_url":  "./1a893e9ff933/properties.json",
+                       "ifc_schema":  "IFC4",
+                       "element_count":  27,
+                       "raw_faces":  86172,
+                       "optimized_faces":  86172,
+                       "glb_size_bytes":  1567148,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.65895725768921,
+                                     "lat":  10.995354162252394,
+                                     "height":  17.6022165,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  599137.5119709936,
+                                                "y":  1216092.8448497313,
+                                                "z":  17.6022165
+                                            },
+                       "local_anchor":  {
+                                            "x":  599137.5119709936,
+                                            "y":  1216092.8448497313,
+                                            "z":  17.6022165
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  360.1633705532877,
+                                            "depth_y":  616.8926994630601,
+                                            "height_z":  2.9570689672764203
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "a2c8745f60ce",
+                       "filename":  "M2BD-IDECO-ZZ-COM-M3-Z-0003.ifc",
+                       "crs_code":  "VN2000_HCM",
+                       "created_at":  "2026-12-08T10:05:30.178103+00:00",
+                       "glb_url":  "./a2c8745f60ce/model.glb",
+                       "properties_url":  "./a2c8745f60ce/properties.json",
+                       "ifc_schema":  "IFC4",
+                       "element_count":  36,
+                       "raw_faces":  210704,
+                       "optimized_faces":  210704,
+                       "glb_size_bytes":  3825876,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.65887078842138,
+                                     "lat":  10.995264015525894,
+                                     "height":  17.43999999999069,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  599128.0918293998,
+                                                "y":  1216082.844536665,
+                                                "z":  17.43999999999069
+                                            },
+                       "local_anchor":  {
+                                            "x":  599128.0918293998,
+                                            "y":  1216082.844536665,
+                                            "z":  17.43999999999069
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  329.4430606813403,
+                                            "depth_y":  593.2952862500679,
+                                            "height_z":  3.2239984591944086
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "e49ca5f1fb9a",
+                       "filename":  "M2BD-IDECO-ZZ-COM-M3-Z-0002.ifc",
+                       "crs_code":  "VN2000_HCM",
+                       "created_at":  "2026-12-08T10:04:59.244460+00:00",
+                       "glb_url":  "./e49ca5f1fb9a/model.glb",
+                       "properties_url":  "./e49ca5f1fb9a/properties.json",
+                       "ifc_schema":  "IFC4X1 (via IFC4)",
+                       "element_count":  67,
+                       "raw_faces":  46206,
+                       "optimized_faces":  46206,
+                       "glb_size_bytes":  870968,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.658954964675,
+                                     "lat":  10.995353185757061,
+                                     "height":  16.38,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  599137.2616919603,
+                                                "y":  1216092.7360748125,
+                                                "z":  16.38
+                                            },
+                       "local_anchor":  {
+                                            "x":  599137.2616919603,
+                                            "y":  1216092.7360748125,
+                                            "z":  16.38
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  355.6503038724186,
+                                            "depth_y":  617.3797510149889,
+                                            "height_z":  4.083000000000002
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "017987e3bb4d",
+                       "filename":  "M2BD-IDECO-ZZ-COM-M3-Z-0001.ifc",
+                       "crs_code":  "VN2000_HCM",
+                       "created_at":  "2026-12-08T10:04:50.751426+00:00",
+                       "glb_url":  "./017987e3bb4d/model.glb",
+                       "properties_url":  "./017987e3bb4d/properties.json",
+                       "ifc_schema":  "IFC4",
+                       "element_count":  2,
+                       "raw_faces":  113187,
+                       "optimized_faces":  113187,
+                       "glb_size_bytes":  4926148,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.65902277883406,
+                                     "lat":  10.995347148789124,
+                                     "height":  17.74299999997995,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  599144.6751940291,
+                                                "y":  1216092.0907176584,
+                                                "z":  17.74299999997995
+                                            },
+                       "local_anchor":  {
+                                            "x":  599144.6751940291,
+                                            "y":  1216092.0907176584,
+                                            "z":  17.74299999997995
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  370.1398280051071,
+                                            "depth_y":  618.6704653229099,
+                                            "height_z":  2.7230000000497085
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   }
+               ]
+}
