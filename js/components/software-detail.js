@@ -9,24 +9,7 @@
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function extractYoutubeId(rawUrl) {
-    const raw = String(rawUrl || "").trim();
-    if (!raw) return "";
-    if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
-    try {
-      const u = new URL(raw);
-      if (u.hostname.includes("youtu.be")) {
-        return u.pathname.replace(/^\/+/, "").split("/")[0];
-      }
-      if (u.searchParams.get("v")) {
-        return u.searchParams.get("v");
-      }
-      const m = u.pathname.match(/\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
-      if (m) return m[1];
-    } catch {
-      const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-      if (m) return m[1];
-    }
-    return "";
+    return window.extractYoutubeId ? window.extractYoutubeId(rawUrl) : "";
   }
 
   function renderParagraphs(text) {
@@ -173,6 +156,16 @@
                 </div>`
               : ""
           }
+
+          ${
+            item.id === "bsvn-bim-tools"
+              ? `<div style="margin-top:36px;">
+                   <h2 style="font-size:22px;margin-bottom:8px;">Danh sách sản phẩm trong bộ BSVN BIM Tools</h2>
+                   <p style="color:var(--muted);margin-bottom:16px;">Mỗi công cụ chuyên biệt gồm giới thiệu chức năng, video hướng dẫn YouTube và thông tin giá cả.</p>
+                   <div data-bsvn-modules></div>
+                 </div>`
+              : ""
+          }
         </div>
       </section>
 
@@ -191,5 +184,9 @@
         </div>
       </section>
     `;
+
+    if (window.renderBsvnModulesTables) {
+      window.renderBsvnModulesTables();
+    }
   });
 })();

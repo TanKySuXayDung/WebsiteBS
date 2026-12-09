@@ -1,10 +1,14 @@
-"""Local admin tool for BSVN-WEBSITE: manage Software tab items + images + YouTube + Git push."""
+"""Local admin + CLI tool for BSVN-WEBSITE:
+- Manage general software list (data/phan-mem.js)
+- Manage BSVN BIM Tools suite modules: BSVN-GT, SN, TN, ATGT, HG, THEP (data/bsvn-modules.js)
+- Auto commit & push changes to GitHub (WebsiteBS)
+"""
 
+import argparse
 import base64
 import http.server
 import json
 import mimetypes
-import os
 import re
 import shutil
 import socketserver
@@ -19,31 +23,24 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT_DIR / "data" / "phan-mem.js"
+MODULES_FILE = ROOT_DIR / "data" / "bsvn-modules.js"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
+MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
 PORT = 8090
 
 HEADER_COMMENT = """/* =====================================================================
    DỮ LIỆU: PHẦN MỀM  (hiển thị ở trang phan-mem.html và trang chủ)
    ---------------------------------------------------------------------
-   Thêm tự động bằng file Them-Phan-Mem.bat hoặc sửa trực tiếp tại đây.
+   Thêm tự động bằng Them-Phan-Mem.bat hoặc sửa trực tiếp tại đây.
+   ===================================================================== */
 
-   id       : mã định danh duy nhất (tự tạo theo tên)
-   tieuDe   : tên phần mềm
-   anh      : ảnh đại diện (đặt trong assets/images/)
-   anhLogo  : true nếu ảnh là logo (hiển thị nguyên, không cắt)
-   danhMuc  : "Phần mềm BIM" | "Phần mềm thiết kế" | "Phần mềm dự toán"
-              | "Phần mềm quản lý" | "Plugin & Add-in"
-   nhan     : "Tự phát triển" | "Phân phối" | "Hãng – tư vấn & đào tạo"
-   mauNhan  : "do" | "xanh" | "xam"
-   moTa     : mô tả ngắn 1–2 câu
-   gioiThieu: bài giới thiệu chi tiết (nhiều đoạn xuống dòng)
-   youtube  : link video YouTube giới thiệu
-   hinhAnh  : mảng các ảnh minh họa bổ sung ["assets/images/..."]
-   tinhNang : mảng các tính năng nổi bật ["Tính năng 1", ...]
-   the      : mảng từ khóa ngắn ["Revit", "Civil 3D"]
-   link     : trang HTML chi tiết riêng (bỏ trống sẽ dùng chi-tiet.html?id=...)
-   nut      : các nút bấm [{ text, href }]
-   noiBat   : true → hiện ở trang chủ
+"""
+
+MODULES_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: BỘ SẢN PHẨM CON TRONG BSVN BIM TOOLS
+   (BSVN-GT, BSVN-SN, BSVN-TN, BSVN-ATGT, BSVN-HG, BSVN-THEP...)
+   ---------------------------------------------------------------------
+   Thêm hoặc sửa tự động bằng http://127.0.0.1:8090/ hoặc lệnh --module.
    ===================================================================== */
 
 """
@@ -70,11 +67,11 @@ def _slugify_vi(text: str) -> str:
     s = unicodedata.normalize("NFKD", s)
     s = "".join(ch for ch in s if not unicodedata.combining(ch))
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", s.lower()).strip("-_")
-    return slug or f"phan-mem-{int(time.time())}"
+    return slug or f"item-{int(time.time())}"
 
 
-def _read_software_list() -> List[Dict[str, Any]]:
-    if not DATA_FILE.exists():
+def _read_js_array(file_path: Path, var_name: str) -> List[Dict[str, Any]]:
+    if not file_path.exists():
         return []
     node_exe = _find_exe(
         [
@@ -86,8 +83,8 @@ def _read_software_list() -> List[Dict[str, Any]]:
     if node_exe:
         js = (
             "globalThis.window = { DATA: {} };"
-            f"require({json.dumps(str(DATA_FILE))});"
-            "console.log(JSON.stringify(window.DATA.phanMem || []));"
+            f"require({json.dumps(str(file_path))});"
+            f"console.log(JSON.stringify(window.DATA[{json.dumps(var_name)}] || []));"
         )
         proc = subprocess.run(
             [node_exe, "-e", js],
@@ -99,8 +96,7 @@ def _read_software_list() -> List[Dict[str, Any]]:
         if proc.returncode == 0 and proc.stdout.strip():
             return json.loads(proc.stdout.strip())
 
-    # Fallback: parse if file was stored as clean JSON array
-    raw = DATA_FILE.read_text(encoding="utf-8")
+    raw = file_path.read_text(encoding="utf-8")
     idx = raw.find("[")
     end = raw.rfind("]")
     if idx != -1 and end > idx:
@@ -108,10 +104,28 @@ def _read_software_list() -> List[Dict[str, Any]]:
     return []
 
 
+def _write_js_array(
+    file_path: Path, header: str, var_name: str, items: List[Dict[str, Any]]
+) -> None:
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    body = f"window.DATA.{var_name} = " + json.dumps(items, ensure_ascii=False, indent=2) + ";\n"
+    file_path.write_text(header + body, encoding="utf-8")
+
+
+def _read_software_list() -> List[Dict[str, Any]]:
+    return _read_js_array(DATA_FILE, "phanMem")
+
+
 def _write_software_list(items: List[Dict[str, Any]]) -> None:
-    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    body = "window.DATA.phanMem = " + json.dumps(items, ensure_ascii=False, indent=2) + ";\n"
-    DATA_FILE.write_text(HEADER_COMMENT + body, encoding="utf-8")
+    _write_js_array(DATA_FILE, HEADER_COMMENT, "phanMem", items)
+
+
+def _read_modules_list() -> List[Dict[str, Any]]:
+    return _read_js_array(MODULES_FILE, "bsvnModules")
+
+
+def _write_modules_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(MODULES_FILE, MODULES_HEADER_COMMENT, "bsvnModules", items)
 
 
 def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str) -> str:
@@ -130,6 +144,16 @@ def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str
     out_name = f"{prefix}-{int(time.time() * 1000)}{ext}"
     out_path = folder / out_name
     out_path.write_bytes(base64.b64decode(b64))
+    return out_path.relative_to(ROOT_DIR).as_posix()
+
+
+def _copy_local_image(folder: Path, prefix: str, src_path: Path) -> str:
+    if not src_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy file ảnh: {src_path}")
+    folder.mkdir(parents=True, exist_ok=True)
+    ext = src_path.suffix.lower() or ".png"
+    out_path = folder / f"{prefix}-{int(time.time() * 1000)}{ext}"
+    shutil.copy2(src_path, out_path)
     return out_path.relative_to(ROOT_DIR).as_posix()
 
 
@@ -234,12 +258,90 @@ def _git_push_changes(commit_msg: str, stream_cli: bool = False) -> Dict[str, An
     }
 
 
+def upsert_bsvn_module(
+    ma: str,
+    ten: Optional[str] = None,
+    gioi_thieu: Optional[str] = None,
+    youtube: Optional[str] = None,
+    gia: Optional[str] = None,
+    anh_path: Optional[str] = None,
+    edit_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Create or update a child product in BSVN BIM Tools (data/bsvn-modules.js)."""
+    modules = _read_modules_list()
+    clean_ma = ma.strip().upper()
+    if not clean_ma:
+        raise ValueError("Mã sản phẩm không được để trống (ví dụ: BSVN-GT).")
+
+    target_idx = -1
+    for i, m in enumerate(modules):
+        if edit_id and m.get("id") == edit_id:
+            target_idx = i
+            break
+        if str(m.get("ma") or "").strip().upper() == clean_ma:
+            target_idx = i
+            break
+
+    if target_idx >= 0:
+        entry = dict(modules[target_idx])
+        entry["ma"] = clean_ma
+        if ten is not None and ten.strip():
+            entry["ten"] = ten.strip()
+        if gioi_thieu is not None:
+            entry["gioiThieu"] = gioi_thieu.strip()
+        if youtube is not None:
+            entry["youtube"] = youtube.strip()
+        if gia is not None:
+            entry["gia"] = gia.strip() or "Liên hệ"
+        if anh_path is not None:
+            entry["anh"] = anh_path
+        modules[target_idx] = entry
+    else:
+        base_id = _slugify_vi(clean_ma)
+        existing_ids = {str(x.get("id") or "") for x in modules}
+        mod_id = base_id
+        n = 2
+        while mod_id in existing_ids:
+            mod_id = f"{base_id}-{n}"
+            n += 1
+        entry = {
+            "id": mod_id,
+            "ma": clean_ma,
+            "ten": (ten or clean_ma).strip(),
+            "gioiThieu": (gioi_thieu or "").strip(),
+            "youtube": (youtube or "").strip(),
+            "gia": (gia or "Liên hệ").strip() or "Liên hệ",
+            "anh": anh_path or "",
+        }
+        modules.append(entry)
+
+    _write_modules_list(modules)
+    return entry
+
+
+def delete_bsvn_module(mod_id_or_ma: str) -> bool:
+    modules = _read_modules_list()
+    key = mod_id_or_ma.strip().lower()
+    remaining = [
+        m
+        for m in modules
+        if str(m.get("id") or "").lower() != key and str(m.get("ma") or "").lower() != key
+    ]
+    if len(remaining) == len(modules):
+        return False
+    _write_modules_list(remaining)
+    img_dir = MODULE_IMAGES_ROOT / _slugify_vi(mod_id_or_ma)
+    if img_dir.is_dir():
+        shutil.rmtree(img_dir, ignore_errors=True)
+    return True
+
+
 ADMIN_HTML = r"""<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý Tab Phần mềm · BIMTechVN</title>
+  <title>Quản lý Tab Phần mềm & BSVN BIM Tools · BIMTechVN</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #0f172a; color: #e2e8f0; }
@@ -250,10 +352,21 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     header h1 { margin: 0; font-size: 18px; color: #f8fafc; }
     header p { margin: 2px 0 0; font-size: 12.5px; color: #94a3b8; }
     .head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .wrap { max-width: 1220px; margin: 20px auto; padding: 0 18px; display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 20px; }
+    .mode-bar {
+      max-width: 1220px; margin: 16px auto 0; padding: 0 18px;
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-tab {
+      padding: 9px 16px; border-radius: 9px; border: 1px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .mode-tab.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .wrap { max-width: 1220px; margin: 16px auto 28px; padding: 0 18px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    .wrap.hidden { display: none; }
     @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
     .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
-    .panel h2 { margin: 0 0 14px; font-size: 16px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    .panel h2 { margin: 0 0 14px; font-size: 16px; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
     label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #cbd5e1; margin-bottom: 12px; }
@@ -292,7 +405,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 99px;
       border: 0; background: rgba(220,38,38,0.9); color: #fff; font-size: 11px; cursor: pointer;
     }
-    .sw-list { display: flex; flex-direction: column; gap: 10px; max-height: 78vh; overflow-y: auto; }
+    .sw-list { display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
     .sw-row {
       display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 9px;
       background: #0f172a; border: 1px solid #334155;
@@ -300,30 +413,116 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     .sw-row img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; background: #1e293b; flex-shrink: 0; }
     .sw-row-info { flex: 1; min-width: 0; }
     .sw-row-info strong { display: block; font-size: 14px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sw-row-info span { font-size: 12px; color: #94a3b8; }
+    .sw-row-info span { font-size: 12px; color: #94a3b8; display: block; }
     .sw-row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .mod-pill { display: inline-block; background: rgba(220,38,38,0.22); color: #fca5a5; padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 11.5px; margin-right: 6px; }
+    .cli-hint { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #0f172a; border: 1px dashed #475569; font-size: 12px; color: #94a3b8; }
+    .cli-hint code { color: #93c5fd; word-break: break-all; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Quản lý Tab Phần mềm — Website BIMTechVN</h1>
-      <p>Thêm phần mềm kèm ảnh, link YouTube, giới thiệu chi tiết -> Lưu tự động và đẩy thẳng lên GitHub</p>
+      <h1>Quản lý Phần mềm &amp; Bộ BSVN BIM Tools · BIMTechVN</h1>
+      <p>Thêm hoặc sửa nhanh BSVN-GT, SN, TN, ATGT, HG, THEP (Giới thiệu · Link Video · Giá cả) và đẩy tự động lên GitHub</p>
     </div>
     <div class="head-actions">
-      <a class="btn btn-ghost" href="/site/phan-mem.html" target="_blank">Xem trước Tab Phần mềm</a>
-      <button class="btn btn-primary" type="button" onclick="resetForm()">+ Thêm phần mềm mới</button>
+      <a class="btn btn-ghost" href="/site/phan-mem.html" target="_blank">Xem thử Tab Phần mềm</a>
+      <button class="btn btn-success" type="button" onclick="pushOnly()">Đẩy toàn bộ Web lên GitHub</button>
     </div>
   </header>
 
-  <main class="wrap">
+  <div class="mode-bar">
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tab-btn-modules" onclick="switchMode('modules')">
+        Bộ sản phẩm BSVN BIM Tools (GT · SN · TN · ATGT · HG · THEP)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-software" onclick="switchMode('software')">
+        Danh sách Phần mềm chung
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== MODE 1: BỘ SẢN PHẨM CON BSVN BIM TOOLS ========== -->
+  <main class="wrap" id="pane-modules">
     <section class="panel">
-      <h2 id="form-heading">Thêm phần mềm mới</h2>
+      <h2>
+        <span id="mod-heading">Thêm / Sửa sản phẩm BSVN BIM Tools</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetModuleForm()">+ Thêm mới</button>
+      </h2>
+      <form id="mod-form">
+        <input type="hidden" id="mod-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Mã sản phẩm *
+            <input type="text" id="mod-ma" required placeholder="VD: BSVN-GT" />
+          </label>
+          <label>
+            Giá cả *
+            <input type="text" id="mod-gia" value="Liên hệ" placeholder="VD: 2.500.000đ / năm hoặc Liên hệ" />
+          </label>
+        </div>
+
+        <label>
+          Tên sản phẩm *
+          <input type="text" id="mod-ten" required placeholder="VD: Thiết kế Giao thông (Đường & Tuyến)" />
+        </label>
+
+        <label>
+          Giới thiệu chức năng *
+          <textarea id="mod-gioiThieu" rows="4" required placeholder="Mô tả ngắn gọn công dụng, điểm mạnh của module này..."></textarea>
+        </label>
+
+        <label>
+          Link Video YouTube hướng dẫn / demo
+          <input type="url" id="mod-youtube" placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..." oninput="updateModYtPreview()" />
+          <div id="mod-yt-preview" class="yt-preview"></div>
+        </label>
+
+        <label>
+          Ảnh minh họa nhỏ (tùy chọn)
+          <input type="file" id="mod-anhFile" accept="image/*" />
+          <div id="mod-anh-preview" class="thumb-row"></div>
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitModule(false)">
+            1. Lưu sản phẩm (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitModule(true)">
+            2. Lưu &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="mod-status-box" class="status-box"></div>
+
+        <div class="cli-hint">
+          <strong>Lệnh thêm/sửa nhanh qua Terminal:</strong><br/>
+          <code>Them-Sua-BSVN-Tools.bat --ma "BSVN-GT" --gioi-thieu "..." --youtube "https://youtu.be/..." --gia "2.500.000đ/năm" --push</code>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách sản phẩm BSVN (<span id="mod-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/phan-mem/chi-tiet.html?id=bsvn-bim-tools" target="_blank">Xem trang BSVN BIM Tools</a>
+      </h2>
+      <div id="mod-list" class="sw-list"></div>
+    </section>
+  </main>
+
+  <!-- ========== MODE 2: PHẦN MỀM CHUNG ========== -->
+  <main class="wrap hidden" id="pane-software">
+    <section class="panel">
+      <h2>
+        <span id="form-heading">Thêm phần mềm mới</span>
+        <button class="btn btn-primary btn-mini" type="button" onclick="resetForm()">+ Thêm mới</button>
+      </h2>
       <form id="sw-form">
         <input type="hidden" id="edit-id" value="" />
         <label>
           Tên phần mềm *
-          <input type="text" id="tieuDe" required placeholder="VD: BSVN BIM-GIS Viewer Pro" />
+          <input type="text" id="tieuDe" required placeholder="VD: BSVN BIM Tools" />
         </label>
 
         <div class="grid2">
@@ -364,7 +563,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         </label>
 
         <label>
-          Link Video YouTube (dán mọi dạng link youtube.com hoặc youtu.be)
+          Link Video YouTube
           <input type="url" id="youtube" placeholder="https://www.youtube.com/watch?v=..." oninput="updateYtPreview()" />
           <div id="yt-preview" class="yt-preview"></div>
         </label>
@@ -383,18 +582,18 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         </div>
 
         <label>
-          Mô tả ngắn (hiện ở khung ngoài danh sách) *
+          Mô tả ngắn *
           <textarea id="moTa" rows="2" required placeholder="1-2 câu tóm tắt công dụng của phần mềm..."></textarea>
         </label>
 
         <label>
-          Bài giới thiệu chi tiết (hiện đầy đủ khi bấm vào xem phần mềm)
+          Bài giới thiệu chi tiết
           <textarea id="gioiThieu" rows="5" placeholder="Viết giới thiệu chi tiết, xuống dòng thành từng đoạn rõ ràng..."></textarea>
         </label>
 
         <label>
-          Tính năng nổi bật (mỗi dòng 1 ý, tùy chọn)
-          <textarea id="tinhNang" rows="3" placeholder="Tự động chuyển đổi tọa độ VN-2000&#10;Hiển thị 3D trên nền bản đồ vệ tinh"></textarea>
+          Tính năng nổi bật (mỗi dòng 1 ý)
+          <textarea id="tinhNang" rows="3" placeholder="Tính năng 1&#10;Tính năng 2"></textarea>
         </label>
 
         <label class="check-inline">
@@ -417,7 +616,6 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     <section class="panel">
       <h2>
         <span>Danh sách phần mềm (<span id="sw-count">0</span>)</span>
-        <button type="button" class="btn btn-success btn-mini" onclick="pushOnly()">Đẩy toàn bộ Web lên GitHub</button>
       </h2>
       <div id="sw-list" class="sw-list"></div>
     </section>
@@ -425,10 +623,20 @@ ADMIN_HTML = r"""<!DOCTYPE html>
 
   <script>
     let allItems = [];
+    let allModules = [];
     let currentCoverPath = "";
     let currentGallery = [];
     let pendingCoverData = null;
     let pendingGalleryData = [];
+    let currentModImg = "";
+    let pendingModImg = null;
+
+    function switchMode(mode) {
+      document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
+      document.getElementById("pane-software").classList.toggle("hidden", mode !== "software");
+      document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
+      document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
+    }
 
     function extractYtId(raw) {
       const s = String(raw || "").trim();
@@ -438,9 +646,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       return m ? m[1] : "";
     }
 
-    function updateYtPreview() {
-      const box = document.getElementById("yt-preview");
-      const id = extractYtId(document.getElementById("youtube").value);
+    function updatePreviewBox(inputId, boxId) {
+      const box = document.getElementById(boxId);
+      const id = extractYtId(document.getElementById(inputId).value);
       if (!id) {
         box.style.display = "none";
         box.innerHTML = "";
@@ -449,6 +657,8 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       box.style.display = "block";
       box.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?rel=0" allowfullscreen></iframe>`;
     }
+    const updateYtPreview = () => updatePreviewBox("youtube", "yt-preview");
+    const updateModYtPreview = () => updatePreviewBox("mod-youtube", "mod-yt-preview");
 
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -458,6 +668,13 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         r.readAsDataURL(file);
       });
     }
+
+    document.getElementById("mod-anhFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingModImg = await readFileAsDataUrl(f);
+      renderModThumb();
+    });
 
     document.getElementById("coverFile").addEventListener("change", async (e) => {
       const f = e.target.files[0];
@@ -473,6 +690,12 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       }
       renderThumbs();
     });
+
+    function renderModThumb() {
+      const box = document.getElementById("mod-anh-preview");
+      const src = pendingModImg ? pendingModImg.dataUrl : (currentModImg ? `/site/${currentModImg}` : "");
+      box.innerHTML = src ? `<div class="thumb-wrap"><img src="${src}"></div>` : "";
+    }
 
     function renderThumbs() {
       const cBox = document.getElementById("cover-preview");
@@ -490,20 +713,112 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       gBox.innerHTML = html;
     }
 
-    function removeExistingGallery(idx) {
-      currentGallery.splice(idx, 1);
-      renderThumbs();
-    }
+    function removeExistingGallery(idx) { currentGallery.splice(idx, 1); renderThumbs(); }
+    function removePendingGallery(idx) { pendingGalleryData.splice(idx, 1); renderThumbs(); }
 
-    function removePendingGallery(idx) {
-      pendingGalleryData.splice(idx, 1);
-      renderThumbs();
-    }
-
-    function showStatus(msg, ok) {
-      const box = document.getElementById("status-box");
+    function showStatus(boxId, msg, ok) {
+      const box = document.getElementById(boxId);
       box.className = "status-box " + (ok ? "ok" : "err");
       box.textContent = msg;
+    }
+
+    async function loadModules() {
+      const res = await fetch("/api/modules");
+      const data = await res.json();
+      allModules = data.items || [];
+      document.getElementById("mod-count").textContent = allModules.length;
+      const list = document.getElementById("mod-list");
+      list.innerHTML = allModules.map((m) => {
+        const thumb = m.anh ? `/site/${m.anh}` : "/site/assets/images/TKXTools.png";
+        return `
+          <div class="sw-row">
+            <img src="${thumb}" alt="" />
+            <div class="sw-row-info">
+              <strong><span class="mod-pill">${m.ma}</span>${m.ten}</strong>
+              <span>Giá: ${m.gia || "Liên hệ"} ${m.youtube ? "· Có video YouTube" : "· Chưa có video"}</span>
+            </div>
+            <div class="sw-row-btns">
+              <button type="button" class="btn btn-primary btn-mini" onclick="editModule('${m.id}')">Sửa</button>
+              <button type="button" class="btn btn-danger" onclick="deleteModule('${m.id}', '${(m.ma || "").replace(/'/g, "")}')">Xóa</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function resetModuleForm() {
+      document.getElementById("mod-form").reset();
+      document.getElementById("mod-edit-id").value = "";
+      document.getElementById("mod-gia").value = "Liên hệ";
+      document.getElementById("mod-heading").textContent = "Thêm sản phẩm BSVN BIM Tools mới";
+      currentModImg = "";
+      pendingModImg = null;
+      renderModThumb();
+      updateModYtPreview();
+    }
+
+    function editModule(id) {
+      const m = allModules.find((x) => x.id === id);
+      if (!m) return;
+      document.getElementById("mod-edit-id").value = m.id || "";
+      document.getElementById("mod-heading").textContent = "Đang sửa: " + (m.ma || m.ten);
+      document.getElementById("mod-ma").value = m.ma || "";
+      document.getElementById("mod-ten").value = m.ten || "";
+      document.getElementById("mod-gioiThieu").value = m.gioiThieu || "";
+      document.getElementById("mod-youtube").value = m.youtube || "";
+      document.getElementById("mod-gia").value = m.gia || "Liên hệ";
+      currentModImg = m.anh || "";
+      pendingModImg = null;
+      renderModThumb();
+      updateModYtPreview();
+      switchMode("modules");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteModule(id, ma) {
+      if (!confirm(`Xóa sản phẩm "${ma}" khỏi bộ BSVN BIM Tools?`)) return;
+      const res = await fetch("/api/modules/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      showStatus("mod-status-box", data.message || "Đã xóa.", res.ok);
+      if (document.getElementById("mod-edit-id").value === id) resetModuleForm();
+      await loadModules();
+    }
+
+    async function submitModule(pushToGithub) {
+      const ma = document.getElementById("mod-ma").value.trim();
+      const ten = document.getElementById("mod-ten").value.trim();
+      const gioiThieu = document.getElementById("mod-gioiThieu").value.trim();
+      if (!ma || !ten || !gioiThieu) {
+        showStatus("mod-status-box", "Vui lòng nhập Mã sản phẩm, Tên sản phẩm và Giới thiệu.", false);
+        return;
+      }
+      showStatus("mod-status-box", pushToGithub ? "Đang lưu & đẩy lên GitHub..." : "Đang lưu...", true);
+      const res = await fetch("/api/modules/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("mod-edit-id").value.trim(),
+          ma,
+          ten,
+          gioiThieu,
+          youtube: document.getElementById("mod-youtube").value.trim(),
+          gia: document.getElementById("mod-gia").value.trim() || "Liên hệ",
+          existingImg: currentModImg,
+          anhImage: pendingModImg,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("mod-status-box", data.message, true);
+        if (data.item) editModule(data.item.id);
+        await loadModules();
+      } else {
+        showStatus("mod-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
     }
 
     async function loadList() {
@@ -567,6 +882,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       pendingGalleryData = [];
       renderThumbs();
       updateYtPreview();
+      switchMode("software");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -578,7 +894,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         body: JSON.stringify({ id }),
       });
       const data = await res.json();
-      showStatus(data.message || "Đã xóa.", res.ok);
+      showStatus("status-box", data.message || "Đã xóa.", res.ok);
       if ((document.getElementById("edit-id").value || "") === id) resetForm();
       await loadList();
     }
@@ -587,10 +903,10 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       const tieuDe = document.getElementById("tieuDe").value.trim();
       const moTa = document.getElementById("moTa").value.trim();
       if (!tieuDe || !moTa) {
-        showStatus("Vui lòng nhập Tên phần mềm và Mô tả ngắn.", false);
+        showStatus("status-box", "Vui lòng nhập Tên phần mềm và Mô tả ngắn.", false);
         return;
       }
-      showStatus(pushToGithub ? "Đang lưu và đẩy lên GitHub..." : "Đang lưu vào Website...", true);
+      showStatus("status-box", pushToGithub ? "Đang lưu và đẩy lên GitHub..." : "Đang lưu vào Website...", true);
 
       const payload = {
         editId: document.getElementById("edit-id").value.trim(),
@@ -619,21 +935,23 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        showStatus(data.message, true);
+        showStatus("status-box", data.message, true);
         if (data.item) editItem(data.item.id);
         await loadList();
       } else {
-        showStatus(data.message || "Có lỗi xảy ra.", false);
+        showStatus("status-box", data.message || "Có lỗi xảy ra.", false);
       }
     }
 
     async function pushOnly() {
-      showStatus("Đang đồng bộ và đẩy toàn bộ thay đổi lên GitHub...", true);
+      const targetBox = document.getElementById("pane-modules").classList.contains("hidden") ? "status-box" : "mod-status-box";
+      showStatus(targetBox, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
-      showStatus(data.log || data.message || "", Boolean(data.ok));
+      showStatus(targetBox, data.log || data.message || "", Boolean(data.ok));
     }
 
+    loadModules();
     loadList();
   </script>
 </body>
@@ -672,10 +990,16 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(raw)
             return
 
+        if path == "/api/modules":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_modules_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
         if path == "/api/software":
             try:
-                items = _read_software_list()
-                self._send_json(200, {"ok": True, "items": items})
+                self._send_json(200, {"ok": True, "items": _read_software_list()})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
@@ -705,6 +1029,51 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if path == "/api/modules/save":
+            try:
+                payload = self._read_json()
+                ma = str(payload.get("ma") or "").strip()
+                img_path = str(payload.get("existingImg") or "").strip()
+                if payload.get("anhImage"):
+                    ai = payload["anhImage"]
+                    img_path = _save_data_url_image(
+                        MODULE_IMAGES_ROOT / _slugify_vi(ma), "thumb", ai["name"], ai["dataUrl"]
+                    )
+                saved = upsert_bsvn_module(
+                    ma=ma,
+                    ten=payload.get("ten"),
+                    gioi_thieu=payload.get("gioiThieu"),
+                    youtube=payload.get("youtube"),
+                    gia=payload.get("gia"),
+                    anh_path=img_path,
+                    edit_id=payload.get("editId"),
+                )
+                msg = f"Đã lưu sản phẩm '{saved['ma']} - {saved['ten']}'! Xem thử tại /site/phan-mem.html#bsvn-bim-tools"
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat BSVN BIM Tools: {saved['ma']}")
+                    self._send_json(
+                        200,
+                        {"ok": push_res["ok"], "item": saved, "message": msg + "\n\n--- GITHUB ---\n" + push_res["log"]},
+                    )
+                    return
+                self._send_json(200, {"ok": True, "item": saved, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/modules/delete":
+            try:
+                payload = self._read_json()
+                del_id = str(payload.get("id") or "").strip()
+                ok = delete_bsvn_module(del_id)
+                self._send_json(
+                    200 if ok else 404,
+                    {"ok": ok, "message": f"Đã xóa '{del_id}'." if ok else "Không tìm thấy sản phẩm."},
+                )
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
 
         if path == "/api/software/save":
             try:
@@ -813,7 +1182,7 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if path == "/api/git-push":
-            res = _git_push_changes("Cap nhat tab Phan mem website BIMTechVN")
+            res = _git_push_changes("Cap nhat website BIMTechVN")
             self._send_json(200 if res["ok"] else 500, res)
             return
 
@@ -825,8 +1194,57 @@ class ReusableServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
+def _run_module_cli(args: argparse.Namespace) -> int:
+    if not args.ma:
+        print("[LOI] Can truyen --ma (vi du: --ma BSVN-GT)")
+        return 1
+
+    if args.delete:
+        deleted = delete_bsvn_module(args.ma)
+        print(f"Da xoa '{args.ma}'." if deleted else f"Khong tim thay '{args.ma}'.")
+        if not deleted:
+            return 1
+    else:
+        img_rel = None
+        if args.anh:
+            img_rel = _copy_local_image(
+                MODULE_IMAGES_ROOT / _slugify_vi(args.ma), "thumb", Path(args.anh)
+            )
+        entry = upsert_bsvn_module(
+            ma=args.ma,
+            ten=args.ten,
+            gioi_thieu=args.gioi_thieu,
+            youtube=args.youtube,
+            gia=args.gia,
+            anh_path=img_rel,
+        )
+        print(f"Da luu san pham: {entry['ma']} | {entry['ten']} | Gia: {entry['gia']}")
+
+    if args.push:
+        res = _git_push_changes(f"Cap nhat BSVN BIM Tools: {args.ma}", stream_cli=True)
+        if res.get("log"):
+            print(res["log"])
+        return 0 if res.get("ok") else 1
+    return 0
+
+
 def main() -> None:
-    if "--push" in sys.argv:
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--push", action="store_true", help="Day toan bo website len GitHub")
+    parser.add_argument("--module", action="store_true", help="Them/sua san pham BSVN BIM Tools qua dong lenh")
+    parser.add_argument("--ma", help="Ma san pham (vi du: BSVN-GT)")
+    parser.add_argument("--ten", help="Ten san pham")
+    parser.add_argument("--gioi-thieu", dest="gioi_thieu", help="Noi dung gioi thieu")
+    parser.add_argument("--youtube", help="Link video YouTube")
+    parser.add_argument("--gia", help="Gia ban (vi du: 2.500.000d/nam hoac Lien he)")
+    parser.add_argument("--anh", help="Duong dan file anh tren may (tuy chon)")
+    parser.add_argument("--delete", action="store_true", help="Xoa san pham theo --ma")
+    args = parser.parse_args()
+
+    if args.module:
+        sys.exit(_run_module_cli(args))
+
+    if args.push:
         res = _git_push_changes("Cap nhat website BIMTechVN", stream_cli=True)
         if res.get("log"):
             print(res["log"])
