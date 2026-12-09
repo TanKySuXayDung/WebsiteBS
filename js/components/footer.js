@@ -16,6 +16,8 @@
         <div class="footer-grid">
           <div>
             <h4><span class="red">BIM</span><span class="blue-light">TECH</span> SOLUTION</h4>
+            ${c.legalName ? `<p style="font-weight:700;color:#f8fafc;margin-bottom:4px;">${c.legalName}</p>` : ""}
+            ${c.taxId ? `<p style="font-size:13px;opacity:.85;margin-bottom:8px;">MST: ${c.taxId}${c.englishName ? ` · ${c.englishName}` : ""}</p>` : ""}
             <p>${c.slogan}</p>
             <div class="footer-social">
               <a href="${c.facebook}" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
@@ -46,7 +48,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© ${new Date().getFullYear()} ${c.company}. All rights reserved.</span>
+          <span>© ${new Date().getFullYear()} ${c.legalName || c.company}${c.taxId ? ` (MST: ${c.taxId})` : ""}. All rights reserved.</span>
           <span style="margin-left:14px;opacity:.72">·
             <a href="#toggle-admin" id="bsvn-admin-toggle" style="color:inherit;text-decoration:underline">${window.isAdminMode && window.isAdminMode() ? "Đang bật Quản trị (Tắt)" : "Quản trị"}</a>${window.isAdminMode && window.isAdminMode() ? ` · <a href="http://127.0.0.1:8090/" target="_blank" style="color:inherit;text-decoration:underline">Mở trình quản lý nội dung</a>` : ""}
           </span>
