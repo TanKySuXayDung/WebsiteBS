@@ -23,7 +23,10 @@
     return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("vi-VN");
   }
 
-  function mergePublicProjects(publishedProjects, fallbackList) {
+  // publishedLoaded = true khi doc duoc bimgis/published/projects.json:
+  // khi do CHI hien cac du an dang xuat ban (du an da xoa se bien mat),
+  // danh sach mau chi dung de bo sung anh / mo ta, hoac khi mo offline.
+  function mergePublicProjects(publishedProjects, fallbackList, publishedLoaded) {
     const fallbackMap = {};
     (fallbackList || []).forEach((x) => { fallbackMap[x.id] = x; });
 
@@ -47,11 +50,13 @@
       });
     });
 
-    (fallbackList || []).forEach((x) => {
-      if (x.id && !seen.has(x.id)) {
-        merged.push(x);
-      }
-    });
+    if (!publishedLoaded) {
+      (fallbackList || []).forEach((x) => {
+        if (x.id && !seen.has(x.id)) {
+          merged.push(x);
+        }
+      });
+    }
 
     return merged;
   }
@@ -113,6 +118,10 @@
   }
 
   function renderKeyProjects(box, items) {
+    if (!items.length) {
+      box.innerHTML = `<p class="empty">Chưa có dự án trọng điểm nào đang được xuất bản.</p>`;
+      return;
+    }
     box.innerHTML = `
       <div class="card-grid">
         ${items
@@ -222,19 +231,23 @@
     const secBox = document.getElementById("bimgis-security-section");
 
     let published = [];
-    if (pubBox) {
+    let publishedLoaded = false;
+    if (pubBox || keyBox) {
       try {
         const res = await fetch(url("bimgis/published/projects.json"), { cache: "no-store" });
         if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json.projects)) {
             published = json.projects;
+            publishedLoaded = true;
           }
         }
       } catch (_err) {
         // Fallback sang danh sách mẫu khi mở offline qua file://
       }
-      const projects = mergePublicProjects(published, window.DATA.bimGisFallback || []);
+    }
+    if (pubBox) {
+      const projects = mergePublicProjects(published, window.DATA.bimGisFallback || [], publishedLoaded);
       renderPublicProjects(pubBox, projects);
       if (adminBar) {
         if (isLocalHost) {
@@ -251,7 +264,12 @@
     }
 
     if (keyBox) {
-      renderKeyProjects(keyBox, window.DATA.bimGisTrongDiem || []);
+      // Du an trong diem tro toi du an da xoa -> an di (tru khi mo offline)
+      const liveIds = new Set(published.map((p) => String(p.id || "").trim()));
+      const keyList = (window.DATA.bimGisTrongDiem || []).filter(
+        (it) => !publishedLoaded || !it.duAnId || liveIds.has(it.duAnId)
+      );
+      renderKeyProjects(keyBox, keyList);
     }
 
     if (secBox) {
