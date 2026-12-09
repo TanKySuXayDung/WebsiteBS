@@ -2910,6 +2910,7 @@ def _run_module_cli(args: argparse.Namespace) -> int:
             youtube=args.youtube,
             gia=args.gia,
             anh_path=img_rel,
+            link_tai=args.link_tai,
         )
         print(f"Da luu san pham: {entry['ma']} | {entry['ten']} | Gia: {entry['gia']}")
 
@@ -2929,6 +2930,7 @@ def main() -> None:
     parser.add_argument("--ten", help="Ten san pham")
     parser.add_argument("--gioi-thieu", dest="gioi_thieu", help="Noi dung gioi thieu")
     parser.add_argument("--youtube", help="Link video YouTube")
+    parser.add_argument("--link-tai", dest="link_tai", help="Link tai ung dung / bo cai")
     parser.add_argument("--gia", help="Gia ban (vi du: 2.500.000d/nam hoac Lien he)")
     parser.add_argument("--anh", help="Duong dan file anh tren may (tuy chon)")
     parser.add_argument("--delete", action="store_true", help="Xoa san pham theo --ma")

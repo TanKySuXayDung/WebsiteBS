@@ -11,8 +11,8 @@ window.DATA.bsvnModules = [
     "ma": "BSVN-GT",
     "ten": "Thiết kế Giao thông (Đường & Tuyến)",
     "gioiThieu": "Tự động hóa thiết kế tuyến đường, trắc dọc, trắc ngang, cắm cong và xuất hồ sơ giao thông trên Civil 3D.",
-    "youtube": "",
-    "linkTai": "",
+    "youtube": "https://www.youtube.com/watch?v=a9LUF2t092k&list=PLs-EqaeGmHQQtEJaYWP5eOZRi1CJEHBVz&index=11",
+    "linkTai": "https://drive.google.com/drive/folders/1FmCIFmCPrz0Xkx-UB6A_Qr8k37rTvIZQ?usp=drive_link",
     "gia": "695.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-gt.jpg"
   },
