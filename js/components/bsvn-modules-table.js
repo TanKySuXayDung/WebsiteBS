@@ -143,7 +143,9 @@
           const downloadHref = String(m.linkTai || "").trim();
           const downloadCell = downloadHref
             ? `<a class="btn btn-primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;" href="${url(downloadHref)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Tải về ↗</a>`
-            : `<span style="color:var(--muted);font-size:13px;">Đang cập nhật</span>`;
+            : (isLocalHost && m.id
+                ? `<a class="btn btn-ghost" style="padding:5px 10px;font-size:12.5px;white-space:nowrap;" href="${MANAGER_MODULES_URL}&edit=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">+ Gắn link tải</a>`
+                : `<span style="color:var(--muted);font-size:13px;">Đang cập nhật</span>`);
 
           return `
             <tr>
