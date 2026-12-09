@@ -30,10 +30,9 @@
 
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const isLocalHost =
-    location.hostname === "127.0.0.1" ||
-    location.hostname === "localhost" ||
-    location.protocol === "file:";
+  const isLocalHost = window.isAdminMode
+    ? window.isAdminMode()
+    : (location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.protocol === "file:");
 
   function card(it, style, source) {
     if (style === "logo") {
@@ -41,11 +40,18 @@
       return `<div class="logo-card" title="${esc(it.tieuDe)}">${it.link ? `<a href="${url(it.link)}" target="_blank" rel="noopener">${img}</a>` : img}</div>`;
     }
 
-    const detailBase = source === "duAn" ? "du-an-chi-tiet.html" : "phan-mem/chi-tiet.html";
+    const detailBase =
+      source === "duAn"
+        ? "du-an-chi-tiet.html"
+        : source === "tinTuc"
+          ? "tin-tuc-chi-tiet.html"
+          : "phan-mem/chi-tiet.html";
     const hasRichDetail = Boolean(
       it.id &&
       (source === "duAn" ||
+        source === "tinTuc" ||
         it.gioiThieu ||
+        it.noiDung ||
         it.youtube ||
         (it.hinhAnh && it.hinhAnh.length) ||
         (it.tinhNang && it.tinhNang.length))
@@ -55,7 +61,10 @@
     const info = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
     const rawBtns = (it.nut || []).slice().filter((b) => !(source === "thuVien" && (!b.href || b.href === "#danh-sach")));
     if (!rawBtns.some((b) => b.href === detailHref) && detailHref && !it.link) {
-      rawBtns.unshift({ text: it.youtube ? "Giới thiệu & Video" : "Xem chi tiết", href: detailHref });
+      const btnLabel = source === "tinTuc"
+        ? (it.youtube ? "Xem bài & Video" : "Đọc chi tiết")
+        : (it.youtube ? "Giới thiệu & Video" : "Xem chi tiết");
+      rawBtns.unshift({ text: btnLabel, href: detailHref });
     }
     if (source === "thuVien" && !rawBtns.length) {
       rawBtns.push({ text: "Đang cập nhật link tải", href: "#danh-sach" });
@@ -64,7 +73,10 @@
       rawBtns.push({ text: "Sửa dự án", href: `http://127.0.0.1:8090/?tab=projects&edit=${encodeURIComponent(it.id)}` });
     }
     if (isLocalHost && source === "thuVien" && it.id) {
-      rawBtns.push({ text: "Sửa link tải", href: `http://127.0.0.1:8090/?tab=library&edit=${encodeURIComponent(it.id)}` });
+      rawBtns.push({ text: "Sửa · Gắn link", href: `http://127.0.0.1:8090/?tab=library&edit=${encodeURIComponent(it.id)}` });
+    }
+    if (isLocalHost && source === "tinTuc" && it.id) {
+      rawBtns.push({ text: "Sửa tin tức", href: `http://127.0.0.1:8090/?tab=news&edit=${encodeURIComponent(it.id)}` });
     }
     const btns = rawBtns.map((b, i) =>
       `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(b.text)}</a>`
@@ -146,7 +158,22 @@
              <p style="font-size:14px;color:var(--muted);">Tải nhiều ảnh · Gắn video YouTube · Nhập giới thiệu chi tiết &amp; Đẩy GitHub</p>
            </a>`
         : "";
-      const cardsOut = list.map((x) => card(x, style, sourceName)).join("") + addProjectCard;
+      const libCatParam = state.phanMem ? `&cat=${encodeURIComponent(state.phanMem)}` : "";
+      const addLibCard = isLocalHost && sourceName === "thuVien"
+        ? `<a class="card member-add-slot" href="http://127.0.0.1:8090/?tab=library${libCatParam}" target="_blank" rel="noopener" style="border:1.5px dashed #93c5fd;background:#f8fafc;text-decoration:none;color:inherit;justify-content:center;align-items:center;text-align:center;padding:28px 20px;min-height:220px;">
+             <div class="member-plus-circle" style="margin:0 auto 14px;"><i class="fas fa-plus"></i></div>
+             <h3 style="font-size:18px;margin-bottom:6px;">Thêm ${esc(state.phanMem || "Tài liệu / Bảng tính")} mới</h3>
+             <p style="font-size:14px;color:var(--muted);">Nhập tên, mô tả, gắn link tải Free &amp; tự động đẩy GitHub</p>
+           </a>`
+        : "";
+      const addNewsCard = isLocalHost && sourceName === "tinTuc"
+        ? `<a class="card member-add-slot" href="http://127.0.0.1:8090/?tab=news" target="_blank" rel="noopener" style="border:1.5px dashed #93c5fd;background:#f8fafc;text-decoration:none;color:inherit;justify-content:center;align-items:center;text-align:center;padding:28px 20px;min-height:240px;">
+             <div class="member-plus-circle" style="margin:0 auto 14px;"><i class="fas fa-plus"></i></div>
+             <h3 style="font-size:18px;margin-bottom:6px;">Thêm Tin tức / Bài viết mới</h3>
+             <p style="font-size:14px;color:var(--muted);">Đăng bài viết, tải ảnh, gắn video YouTube &amp; đẩy GitHub</p>
+           </a>`
+        : "";
+      const cardsOut = list.map((x) => card(x, style, sourceName)).join("") + addProjectCard + addLibCard + addNewsCard;
       grid.innerHTML = cardsOut ? cardsOut : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
     }
 

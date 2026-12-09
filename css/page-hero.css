@@ -1,15 +1,49 @@
 /* ===================== TIÊU ĐỀ ĐẦU TRANG CON ===================== */
 
 .page-hero {
+  position: relative;
+  overflow: hidden;
   margin-top: var(--header-h);
-  padding: 56px 20px 48px;
-  text-align: center; color: #fff;
-  background: linear-gradient(120deg, rgba(15, 27, 51, 0.92), rgba(39, 82, 150, 0.85)),
-              url("../assets/images/background1.png") center/cover;
+  padding: 60px 20px 52px;
+  text-align: center;
+  color: #fff;
+  background-color: #0b162c;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(191, 32, 38, 0.24), transparent 44%),
+    radial-gradient(circle at 82% 76%, rgba(39, 82, 150, 0.42), transparent 50%),
+    linear-gradient(125deg, rgba(8, 16, 36, 0.94) 0%, rgba(22, 46, 88, 0.88) 100%),
+    url("../assets/images/background1.png");
+  background-size: cover;
+  background-position: center;
+  border-bottom: 3px solid var(--red);
 }
-.page-hero h1 { font-size: clamp(26px, 4vw, 42px); line-height: 1.25; text-wrap: balance; margin-bottom: 10px; }
-.page-hero p { max-width: 760px; margin: 0 auto; font-size: 17px; opacity: 0.92; }
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page-hero > * { position: relative; z-index: 1; }
+.page-hero h1 { font-size: clamp(27px, 4vw, 44px); font-weight: 800; line-height: 1.22; text-wrap: balance; margin-bottom: 12px; letter-spacing: -0.02em; }
+.page-hero p { max-width: 780px; margin: 0 auto; font-size: clamp(15.5px, 1.8vw, 17.5px); line-height: 1.65; color: #dbeafe; }
 
-.breadcrumb { font-size: 14px; margin-bottom: 12px; opacity: 0.85; }
-.breadcrumb a { color: #fff; text-decoration: none; }
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13.5px;
+  margin-bottom: 16px;
+  color: #e2e8f0;
+}
+.breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
 .breadcrumb a:hover { text-decoration: underline; }

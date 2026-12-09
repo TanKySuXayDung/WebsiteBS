@@ -35,6 +35,7 @@ const FILES = [
   "js/components/team-list.js",
   "js/components/project-detail.js",
   "js/components/library-page.js",
+  "js/components/news-detail.js",
 ];
 
 /* ---- Không cần sửa phần dưới ---- */
@@ -42,6 +43,24 @@ window.DATA = window.DATA || {};
 window.SITE_ROOT = new URL("..", document.currentScript.src).href;   // thư mục gốc website
 window.siteUrl = (href) =>
   !href || /^(https?:|mailto:|tel:|#|data:)/.test(href) ? href : window.SITE_ROOT + href;
+
+// Chế độ quản trị: tự bật trên localhost/127.0.0.1/file:, hoặc bật qua ?admin=1 / nút Quản trị ở cuối trang
+window.isAdminMode = (toggle) => {
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.get("admin") === "1") localStorage.setItem("bsvnAdmin", "1");
+    else if (qp.get("admin") === "0") localStorage.removeItem("bsvnAdmin");
+    if (typeof toggle === "boolean") {
+      if (toggle) localStorage.setItem("bsvnAdmin", "1");
+      else localStorage.removeItem("bsvnAdmin");
+    }
+    const h = location.hostname;
+    const isLocal = location.protocol === "file:" || h === "127.0.0.1" || h === "localhost" || !h;
+    return isLocal || localStorage.getItem("bsvnAdmin") === "1";
+  } catch (e) {
+    return location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  }
+};
 
 // Chạy hàm khi trang đã tải xong HTML (dùng trong các component)
 window.onReady = (fn) =>

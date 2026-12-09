@@ -28,12 +28,14 @@ CDE_FILE = ROOT_DIR / "data" / "cde.js"
 TEAM_FILE = ROOT_DIR / "data" / "nhan-su.js"
 PROJECTS_FILE = ROOT_DIR / "data" / "du-an.js"
 LIBRARY_FILE = ROOT_DIR / "data" / "thu-vien.js"
+NEWS_FILE = ROOT_DIR / "data" / "tin-tuc.js"
 BIMGIS_FILE = ROOT_DIR / "data" / "bimgis-du-an.js"
 BIMGIS_PUBLISHED_JSON = ROOT_DIR / "bimgis" / "published" / "projects.json"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
 MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
 TEAM_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "nhan-su"
 PROJECT_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "du-an"
+NEWS_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "tin-tuc"
 BIMGIS_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bimgis-projects"
 PORT = 8090
 
@@ -84,6 +86,14 @@ LIBRARY_HEADER_COMMENT = """/* =================================================
    DỮ LIỆU: THƯ VIỆN TÀI LIỆU MIỄN PHÍ  (trang thu-vien.html)
    ---------------------------------------------------------------------
    Thêm tài liệu / gắn link tải tự động tại http://127.0.0.1:8090/?tab=library
+   ===================================================================== */
+
+"""
+
+NEWS_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: TIN TỨC & KIẾN THỨC BIM  (trang tin-tuc.html, tin-tuc-chi-tiet.html)
+   ---------------------------------------------------------------------
+   Thêm / sửa tự động tại http://127.0.0.1:8090/?tab=news hoặc sửa tại đây.
    ===================================================================== */
 
 """
@@ -236,6 +246,14 @@ def _read_library_list() -> List[Dict[str, Any]]:
 
 def _write_library_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(LIBRARY_FILE, LIBRARY_HEADER_COMMENT, "thuVien", items)
+
+
+def _read_news_list() -> List[Dict[str, Any]]:
+    return _read_js_array(NEWS_FILE, "tinTuc")
+
+
+def _write_news_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(NEWS_FILE, NEWS_HEADER_COMMENT, "tinTuc", items)
 
 
 def _read_bimgis_data() -> Dict[str, Any]:
@@ -645,6 +663,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </button>
       <button type="button" class="mode-tab" id="tab-btn-bimgis" onclick="switchMode('bimgis')">
         BIM GIS 3D (Ảnh · Mô tả)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-news" onclick="switchMode('news')">
+        Tin tức (Ảnh · Video · Bài viết)
       </button>
     </div>
   </div>
@@ -1095,6 +1116,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
           <label>
             Phần mềm *
             <select id="lib-phanMem">
+              <option value="Bảng tính">Bảng tính (Excel)</option>
               <option value="AutoCAD">AutoCAD</option>
               <option value="Revit">Revit</option>
               <option value="Civil 3D">Civil 3D</option>
@@ -1107,6 +1129,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
             Danh mục *
             <select id="lib-danhMuc">
               <option value="CAD">CAD / Lisp &amp; Block</option>
+              <option value="Bảng tính">Bảng tính Excel</option>
               <option value="Revit Family">Revit Family</option>
               <option value="Template">Template</option>
               <option value="Tài liệu thiết kế">Tài liệu thiết kế</option>
@@ -1252,6 +1275,87 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE 8: QUẢN LÝ TIN TỨC & BÀI VIẾT ========== -->
+  <main class="wrap hidden" id="pane-news">
+    <section class="panel">
+      <h2>
+        <span id="news-heading">Thêm / Sửa Tin tức &amp; Bài viết</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetNewsForm()">+ Thêm tin tức mới</button>
+      </h2>
+      <form id="news-form">
+        <input type="hidden" id="news-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Tiêu đề bài viết *
+            <input type="text" id="news-tieuDe" required placeholder="VD: Phát hành BSVN-CAU hỗ trợ Civil 3D &amp; Revit" />
+          </label>
+          <label>
+            Danh mục *
+            <select id="news-danhMuc">
+              <option value="Tin doanh nghiệp">Tin doanh nghiệp</option>
+              <option value="Kiến thức BIM">Kiến thức BIM</option>
+              <option value="Hướng dẫn phần mềm">Hướng dẫn phần mềm</option>
+              <option value="Sự kiện &amp; Hội thảo">Sự kiện &amp; Hội thảo</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Link Video YouTube (tùy chọn)
+            <input type="url" id="news-youtube" placeholder="https://www.youtube.com/watch?v=..." oninput="updateNewsYtPreview()" />
+          </label>
+          <label>
+            Link bài viết ngoài (nếu muốn bấm vào chuyển sang YouTube/trang khác)
+            <input type="text" id="news-link" placeholder="Để trống nếu muốn mở trang chi tiết trên website" />
+          </label>
+        </div>
+        <div id="news-yt-preview" class="yt-box"></div>
+
+        <label>
+          Mô tả ngắn (hiện trên thẻ tin tức) *
+          <textarea id="news-moTa" rows="2" required placeholder="Tóm tắt nội dung chính của bài viết..."></textarea>
+        </label>
+
+        <label>
+          Nội dung chi tiết bài viết (xuống dòng 2 lần để tách đoạn)
+          <textarea id="news-noiDung" rows="6" placeholder="Nhập toàn bộ nội dung bài viết, hướng dẫn kỹ thuật hoặc thông báo chi tiết..."></textarea>
+        </label>
+
+        <div class="grid2">
+          <label>
+            Ảnh đại diện bài viết
+            <input type="file" id="news-coverFile" accept="image/*" />
+            <div id="news-cover-preview" class="thumb-row"></div>
+          </label>
+          <label>
+            Thư viện hình ảnh đính kèm (tùy chọn)
+            <input type="file" id="news-galleryFiles" accept="image/*" multiple />
+            <div id="news-gallery-preview" class="thumb-row"></div>
+          </label>
+        </div>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitNews(false)">
+            1. Lưu Tin tức (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitNews(true)">
+            2. Lưu Tin tức &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="news-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách Tin tức (<span id="news-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/tin-tuc.html" target="_blank">Xem trang Tin tức</a>
+      </h2>
+      <div id="news-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -1276,6 +1380,11 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let allBimgisKey = [];
     let currentBgImg = "";
     let pendingBgImg = null;
+    let allNews = [];
+    let currentNewsCover = "";
+    let currentNewsGallery = [];
+    let pendingNewsCover = null;
+    let pendingNewsGallery = [];
 
     function switchMode(mode) {
       document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
@@ -1285,6 +1394,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("pane-projects").classList.toggle("hidden", mode !== "projects");
       document.getElementById("pane-library").classList.toggle("hidden", mode !== "library");
       document.getElementById("pane-bimgis").classList.toggle("hidden", mode !== "bimgis");
+      document.getElementById("pane-news").classList.toggle("hidden", mode !== "news");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
       document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
@@ -1292,6 +1402,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("tab-btn-projects").classList.toggle("active", mode === "projects");
       document.getElementById("tab-btn-library").classList.toggle("active", mode === "library");
       document.getElementById("tab-btn-bimgis").classList.toggle("active", mode === "bimgis");
+      document.getElementById("tab-btn-news").classList.toggle("active", mode === "news");
     }
 
     function extractYtId(raw) {
@@ -1338,6 +1449,21 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       if (!f) return;
       pendingTeamImg = await readFileAsDataUrl(f);
       renderTeamThumb();
+    });
+
+    document.getElementById("news-coverFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingNewsCover = await readFileAsDataUrl(f);
+      renderNewsThumbs();
+    });
+
+    document.getElementById("news-galleryFiles").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        pendingNewsGallery.push(await readFileAsDataUrl(f));
+      }
+      renderNewsThumbs();
     });
 
     document.getElementById("proj-coverFile").addEventListener("change", async (e) => {
@@ -1730,7 +1856,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
                 ? "lib-status-box"
                 : !document.getElementById("pane-bimgis").classList.contains("hidden")
                   ? "bg-status-box"
-                  : "status-box";
+                  : !document.getElementById("pane-news").classList.contains("hidden")
+                    ? "news-status-box"
+                    : "status-box";
       showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
@@ -2189,20 +2317,162 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       await loadBimgis();
     }
 
+    // ---------- MODE 8: TIN TỨC ----------
+    function updateNewsYtPreview() {
+      updatePreviewBox("news-youtube", "news-yt-preview");
+    }
+
+    function renderNewsThumbs() {
+      const cBox = document.getElementById("news-cover-preview");
+      const coverSrc = pendingNewsCover ? pendingNewsCover.dataUrl : (currentNewsCover ? `/site/${currentNewsCover}` : "");
+      cBox.innerHTML = coverSrc ? `<div class="thumb-wrap"><img src="${coverSrc}"></div>` : "";
+
+      const gBox = document.getElementById("news-gallery-preview");
+      let html = "";
+      currentNewsGallery.forEach((p, idx) => {
+        html += `<div class="thumb-wrap"><img src="/site/${p}"><button type="button" class="thumb-del" onclick="removeExistingNewsGallery(${idx})">x</button></div>`;
+      });
+      pendingNewsGallery.forEach((obj, idx) => {
+        html += `<div class="thumb-wrap"><img src="${obj.dataUrl}"><button type="button" class="thumb-del" onclick="removePendingNewsGallery(${idx})">x</button></div>`;
+      });
+      gBox.innerHTML = html;
+    }
+
+    function removeExistingNewsGallery(idx) { currentNewsGallery.splice(idx, 1); renderNewsThumbs(); }
+    function removePendingNewsGallery(idx) { pendingNewsGallery.splice(idx, 1); renderNewsThumbs(); }
+
+    function resetNewsForm() {
+      document.getElementById("news-form").reset();
+      document.getElementById("news-edit-id").value = "";
+      document.getElementById("news-heading").textContent = "Thêm Tin tức & Bài viết mới";
+      currentNewsCover = "";
+      currentNewsGallery = [];
+      pendingNewsCover = null;
+      pendingNewsGallery = [];
+      updateNewsYtPreview();
+      renderNewsThumbs();
+    }
+
+    function editNews(id) {
+      const it = allNews.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("news-edit-id").value = it.id || "";
+      document.getElementById("news-heading").textContent = "Đang sửa bài viết: " + (it.tieuDe || "");
+      document.getElementById("news-tieuDe").value = it.tieuDe || "";
+      document.getElementById("news-danhMuc").value = it.danhMuc || "Tin doanh nghiệp";
+      document.getElementById("news-youtube").value = it.youtube || "";
+      document.getElementById("news-link").value = it.link || "";
+      document.getElementById("news-moTa").value = it.moTa || "";
+      document.getElementById("news-noiDung").value = it.noiDung || "";
+      currentNewsCover = it.anh || "";
+      currentNewsGallery = Array.isArray(it.hinhAnh) ? it.hinhAnh.slice() : [];
+      pendingNewsCover = null;
+      pendingNewsGallery = [];
+      updateNewsYtPreview();
+      renderNewsThumbs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadNews() {
+      const res = await fetch("/api/news");
+      const data = await res.json();
+      allNews = data.items || [];
+      document.getElementById("news-count").textContent = allNews.length;
+      const box = document.getElementById("news-list");
+      box.innerHTML = allNews.map((it) => {
+        const href = it.link
+          ? (/^https?:/.test(it.link) ? it.link : `/site/${it.link}`)
+          : `/site/tin-tuc-chi-tiet.html?id=${encodeURIComponent(it.id || "")}`;
+        return `
+          <div class="sw-item">
+            <div>
+              <strong>${it.tieuDe || ""}</strong>
+              <small>${it.danhMuc || ""}${it.ngay ? " · " + it.ngay : ""}${it.youtube ? " · Video" : ""}</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <a class="btn btn-ghost btn-mini" href="${href}" target="_blank">Xem</a>
+              <button type="button" class="btn btn-primary btn-mini" onclick='editNews(${JSON.stringify(it.id || "")})'>Sửa</button>
+              <button type="button" class="btn btn-danger btn-mini" onclick='deleteNews(${JSON.stringify(it.id || "")}, ${JSON.stringify(it.tieuDe || "")})'>Xóa</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function submitNews(pushToGithub) {
+      const tieuDe = document.getElementById("news-tieuDe").value.trim();
+      const moTa = document.getElementById("news-moTa").value.trim();
+      if (!tieuDe || !moTa) {
+        showStatus("news-status-box", "Vui lòng nhập Tiêu đề bài viết và Mô tả ngắn.", false);
+        return;
+      }
+      showStatus("news-status-box", pushToGithub ? "Đang lưu tin tức & đẩy lên GitHub..." : "Đang lưu tin tức...", true);
+      const res = await fetch("/api/news/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("news-edit-id").value.trim(),
+          tieuDe,
+          danhMuc: document.getElementById("news-danhMuc").value,
+          youtube: document.getElementById("news-youtube").value.trim(),
+          link: document.getElementById("news-link").value.trim(),
+          moTa,
+          noiDung: document.getElementById("news-noiDung").value.trim(),
+          existingCover: currentNewsCover,
+          existingGallery: currentNewsGallery,
+          coverImage: pendingNewsCover,
+          galleryImages: pendingNewsGallery,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("news-status-box", data.message, true);
+        pendingNewsCover = null;
+        pendingNewsGallery = [];
+        await loadNews();
+      } else {
+        showStatus("news-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteNews(id, name) {
+      if (!confirm(`Xóa bài viết '${name}'?`)) return;
+      const res = await fetch("/api/news/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      showStatus("news-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadNews();
+    }
+
     (async function initApp() {
-      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib(), loadBimgis()]);
+      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib(), loadBimgis(), loadNews()]);
       const qp = new URLSearchParams(location.search);
       const tab = qp.get("tab");
-      if (tab && ["modules", "software", "cde", "team", "projects", "library", "bimgis"].includes(tab)) {
+      if (tab && ["modules", "software", "cde", "team", "projects", "library", "bimgis", "news"].includes(tab)) {
         switchMode(tab);
       }
       const editId = qp.get("edit");
       const kind = qp.get("kind") || "public";
+      const cat = qp.get("cat");
       if (tab === "modules" && editId) editModule(editId);
       if (tab === "team" && editId) editTeam(editId);
       if (tab === "projects" && editId) editProject(editId);
+      if (tab === "library" && cat) {
+        const pmSel = document.getElementById("lib-phanMem");
+        if (pmSel) pmSel.value = cat;
+        if (cat === "Bảng tính") {
+          const dmSel = document.getElementById("lib-danhMuc");
+          const dfSel = document.getElementById("lib-dinhDang");
+          if (dmSel) dmSel.value = "Bảng tính";
+          if (dfSel) dfSel.value = "XLSX";
+        }
+      }
       if (tab === "library" && editId) editLib(editId);
       if (tab === "bimgis" && editId) editBimgis(kind, editId);
+      if (tab === "news" && editId) editNews(editId);
     })();
   </script>
 </body>
@@ -2286,6 +2556,13 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
         if path == "/api/bimgis":
             try:
                 self._send_json(200, {"ok": True, **_merged_bimgis_payload()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/news":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_news_list()})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
@@ -2870,6 +3147,90 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                     data["bimGisFallback"] = [x for x in arr if str(x.get("id") or "") != del_id]
                 _write_bimgis_data(data)
                 self._send_json(200, {"ok": True, "message": f"Đã xóa '{del_id}' khỏi danh sách hiển thị."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/news/save":
+            try:
+                payload = self._read_json()
+                tieu_de = str(payload.get("tieuDe") or "").strip()
+                mo_ta = str(payload.get("moTa") or "").strip()
+                if not tieu_de or not mo_ta:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Tiêu đề bài viết hoặc Mô tả ngắn."})
+                    return
+
+                items = _read_news_list()
+                edit_id = str(payload.get("editId") or "").strip()
+                item_id = edit_id or _slugify_vi(tieu_de)
+                if not edit_id:
+                    existing_ids = {str(x.get("id") or "") for x in items}
+                    base_id = item_id
+                    n = 2
+                    while item_id in existing_ids:
+                        item_id = f"{base_id}-{n}"
+                        n += 1
+
+                img_folder = NEWS_IMAGES_ROOT / _slugify_vi(item_id)
+                cover_path = str(payload.get("existingCover") or "assets/images/background1.png").strip()
+                if payload.get("coverImage"):
+                    ci = payload["coverImage"]
+                    cover_path = _save_data_url_image(img_folder, "cover", ci["name"], ci["dataUrl"])
+
+                gallery = [str(p).strip() for p in (payload.get("existingGallery") or []) if str(p).strip()]
+                for idx_img, gi in enumerate(payload.get("galleryImages") or [], start=1):
+                    gallery.append(_save_data_url_image(img_folder, f"gallery-{idx_img}", gi["name"], gi["dataUrl"]))
+
+                new_item: Dict[str, Any] = {
+                    "id": item_id,
+                    "tieuDe": tieu_de,
+                    "anh": cover_path,
+                    "hinhAnh": gallery,
+                    "danhMuc": str(payload.get("danhMuc") or "Tin doanh nghiệp").strip(),
+                    "moTa": mo_ta,
+                    "noiDung": str(payload.get("noiDung") or "").strip(),
+                    "youtube": str(payload.get("youtube") or "").strip(),
+                    "link": str(payload.get("link") or "").strip(),
+                    "ngay": time.strftime("%Y-%m-%d"),
+                }
+
+                idx_pos = next((i for i, x in enumerate(items) if str(x.get("id") or "") == edit_id), -1) if edit_id else -1
+                if idx_pos >= 0:
+                    items[idx_pos] = new_item
+                else:
+                    items.insert(0, new_item)
+
+                _write_news_list(items)
+                msg = f"Đã lưu bài viết '{tieu_de}' vào data/tin-tuc.js! Xem thử tại /site/tin-tuc-chi-tiet.html?id={item_id}"
+
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat tin tuc: {tieu_de}")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": push_res["ok"],
+                            "item": new_item,
+                            "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"],
+                        },
+                    )
+                    return
+
+                self._send_json(200, {"ok": True, "item": new_item, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/news/delete":
+            try:
+                payload = self._read_json()
+                del_id = str(payload.get("id") or "").strip()
+                items = _read_news_list()
+                remaining = [x for x in items if str(x.get("id") or "") != del_id]
+                _write_news_list(remaining)
+                img_dir = NEWS_IMAGES_ROOT / del_id
+                if img_dir.is_dir():
+                    shutil.rmtree(img_dir, ignore_errors=True)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa bài viết '{del_id}'."})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return

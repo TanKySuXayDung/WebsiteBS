@@ -45,8 +45,24 @@
             <p><i class="fas fa-envelope"></i> <a href="mailto:${c.email}">${c.email}</a></p>
           </div>
         </div>
-        <div class="footer-bottom">© ${new Date().getFullYear()} ${c.company}. All rights reserved.</div>
+        <div class="footer-bottom">
+          <span>© ${new Date().getFullYear()} ${c.company}. All rights reserved.</span>
+          <span style="margin-left:14px;opacity:.72">·
+            <a href="#toggle-admin" id="bsvn-admin-toggle" style="color:inherit;text-decoration:underline">${window.isAdminMode && window.isAdminMode() ? "Đang bật Quản trị (Tắt)" : "Quản trị"}</a>${window.isAdminMode && window.isAdminMode() ? ` · <a href="http://127.0.0.1:8090/" target="_blank" style="color:inherit;text-decoration:underline">Mở trình quản lý nội dung</a>` : ""}
+          </span>
+        </div>
       </footer>`;
+    const toggleBtn = document.getElementById("bsvn-admin-toggle");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const cur = window.isAdminMode ? window.isAdminMode() : false;
+        if (window.isAdminMode) window.isAdminMode(!cur);
+        const url = new URL(location.href);
+        url.searchParams.delete("admin");
+        location.href = url.toString();
+      });
+    }
   }
 
   window.onReady(render);

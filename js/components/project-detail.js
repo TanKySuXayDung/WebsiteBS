@@ -9,10 +9,9 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const isLocalHost =
-    location.hostname === "127.0.0.1" ||
-    location.hostname === "localhost" ||
-    location.protocol === "file:";
+  const isLocalHost = window.isAdminMode
+    ? window.isAdminMode()
+    : (location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.protocol === "file:");
 
   const MANAGER_PROJECTS_URL = "http://127.0.0.1:8090/?tab=projects";
 
