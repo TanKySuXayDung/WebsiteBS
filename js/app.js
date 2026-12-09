@@ -13,6 +13,7 @@ const FILES = [
   // Dữ liệu danh sách (mỗi nhóm 1 file)
   "data/du-an.js",
   "data/phan-mem.js",
+  "data/bsvn-modules.js",
   "data/thu-vien.js",
   "data/tin-tuc.js",
   "data/doi-tac.js",
@@ -24,6 +25,7 @@ const FILES = [
   "js/components/carousel.js",
   "js/components/contact-form.js",
   "js/components/tabs.js",
+  "js/components/bsvn-modules-table.js",
   "js/components/software-detail.js",
 ];
 
