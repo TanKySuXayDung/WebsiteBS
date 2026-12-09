@@ -8,6 +8,7 @@
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const PRESET_CATS = [
+    { key: "Bảng tính", label: "Bảng tính", icon: "fas fa-file-excel", desc: "Cống hộp, Hố ga, Tường chắn, Áo đường" },
     { key: "AutoCAD", label: "AutoCAD", icon: "fas fa-drafting-compass", desc: "Lisp, Block động, Hatch, Template DWT" },
     { key: "Revit", label: "Revit", icon: "fas fa-building", desc: "Revit Family, Template RVT, Video" },
     { key: "Civil 3D", label: "Civil 3D", icon: "fas fa-road", desc: "Template đường, Subassembly PKT, Style" },
@@ -16,10 +17,9 @@
     { key: "Chung", label: "BIM & CDE chung", icon: "fas fa-book-open", desc: "Tiêu chuẩn, BEP, Biểu mẫu ISO 19650" },
   ];
 
-  const isLocalHost =
-    location.hostname === "127.0.0.1" ||
-    location.hostname === "localhost" ||
-    location.protocol === "file:";
+  const isLocalHost = window.isAdminMode
+    ? window.isAdminMode()
+    : (location.hostname === "127.0.0.1" || location.hostname === "localhost" || location.protocol === "file:");
 
   const MANAGER_LIB_URL = "http://127.0.0.1:8090/?tab=library";
 

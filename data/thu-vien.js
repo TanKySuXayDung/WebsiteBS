@@ -274,5 +274,140 @@ window.DATA.thuVien = [
         "href": "#danh-sach"
       }
     ]
+  },
+  {
+    "id": "bang-tinh-cong-hop",
+    "tieuDe": "Bảng tính Thiết kế Cống hộp (Cống đơn / Đôi)",
+    "danhMuc": "Bảng tính",
+    "dinhDang": "XLSX",
+    "phi": "Miễn phí",
+    "phanMem": "Bảng tính",
+    "nhan": "Free · Public",
+    "mauNhan": "xanh",
+    "moTa": "Bảng tính Excel tính toán thủy lực, tải trọng hoạt tải HL93, nội lực và kiểm toán cốt thép cống hộp thoát nước ngang đường.",
+    "the": [
+      "Bảng tính",
+      "Cống hộp",
+      "XLSX"
+    ],
+    "thongTin": [
+      "Excel / XLSX",
+      "Tải tự do"
+    ],
+    "ngay": "2026-12-09",
+    "nut": [
+      {
+        "text": "Đang cập nhật link tải",
+        "href": "#danh-sach"
+      }
+    ]
+  },
+  {
+    "id": "bang-tinh-ho-ga",
+    "tieuDe": "Bảng tính Thiết kế Hố ga thoát nước",
+    "danhMuc": "Bảng tính",
+    "dinhDang": "XLSX",
+    "phi": "Miễn phí",
+    "phanMem": "Bảng tính",
+    "nhan": "Free · Public",
+    "mauNhan": "xanh",
+    "moTa": "Bảng tính Excel kiểm toán thành hố ga, nắp đan chịu tải trọng xe, bản đáy và thống kê khối lượng bê tông cốt thép.",
+    "the": [
+      "Bảng tính",
+      "Hố ga",
+      "XLSX"
+    ],
+    "thongTin": [
+      "Excel / XLSX",
+      "Tải tự do"
+    ],
+    "ngay": "2026-12-09",
+    "nut": [
+      {
+        "text": "Đang cập nhật link tải",
+        "href": "#danh-sach"
+      }
+    ]
+  },
+  {
+    "id": "bang-tinh-tuong-chan",
+    "tieuDe": "Bảng tính Thiết kế Tường chắn đất",
+    "danhMuc": "Bảng tính",
+    "dinhDang": "XLSX",
+    "phi": "Miễn phí",
+    "phanMem": "Bảng tính",
+    "nhan": "Free · Public",
+    "mauNhan": "xanh",
+    "moTa": "Bảng tính Excel kiểm tra ổn định lật, trượt, sức chịu tải nền đất và tính toán cốt thép tường chắn trọng lực / tường chắn chữ L.",
+    "the": [
+      "Bảng tính",
+      "Tường chắn",
+      "XLSX"
+    ],
+    "thongTin": [
+      "Excel / XLSX",
+      "Tải tự do"
+    ],
+    "ngay": "2026-12-09",
+    "nut": [
+      {
+        "text": "Đang cập nhật link tải",
+        "href": "#danh-sach"
+      }
+    ]
+  },
+  {
+    "id": "bang-tinh-ao-duong-mem",
+    "tieuDe": "Bảng tính Kết cấu Áo đường mềm",
+    "danhMuc": "Bảng tính",
+    "dinhDang": "XLSX",
+    "phi": "Miễn phí",
+    "phanMem": "Bảng tính",
+    "nhan": "Free · Public",
+    "mauNhan": "xanh",
+    "moTa": "Bảng tính kiểm toán mô đun đàn hồi chung, ứng suất kéo uốn, trượt cắt và độ lún kết cấu áo đường mềm theo tiêu chuẩn Việt Nam.",
+    "the": [
+      "Bảng tính",
+      "Áo đường mềm",
+      "XLSX"
+    ],
+    "thongTin": [
+      "Excel / XLSX",
+      "Tải tự do"
+    ],
+    "ngay": "2026-12-09",
+    "nut": [
+      {
+        "text": "Đang cập nhật link tải",
+        "href": "#danh-sach"
+      }
+    ]
+  },
+  {
+    "id": "bang-tinh-ao-duong-cung",
+    "tieuDe": "Bảng tính Kết cấu Áo đường cứng (BTXM)",
+    "danhMuc": "Bảng tính",
+    "dinhDang": "XLSX",
+    "phi": "Miễn phí",
+    "phanMem": "Bảng tính",
+    "nhan": "Free · Public",
+    "mauNhan": "xanh",
+    "moTa": "Bảng tính chiều dày tấm bê tông xi măng, kiểm toán ứng suất tải trọng xe kết hợp nhiệt độ, khe co giãn và thanh truyền lực.",
+    "the": [
+      "Bảng tính",
+      "Áo đường cứng",
+      "XLSX"
+    ],
+    "thongTin": [
+      "Excel / XLSX",
+      "Tải tự do"
+    ],
+    "ngay": "2026-12-09",
+    "nut": [
+      {
+        "text": "Đang cập nhật link tải",
+        "href": "#danh-sach"
+      }
+    ]
   }
 ];

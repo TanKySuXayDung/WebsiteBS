@@ -37,6 +37,7 @@ window.MENU = [
 
   { text: "Thư viện", href: "thu-vien.html", sub: [
     { text: "Tất cả tài liệu", href: "thu-vien.html" },
+    { text: "Bảng tính", href: "thu-vien.html?phanMem=B%E1%BA%A3ng%20t%C3%ADnh#danh-sach" },
     { text: "AutoCAD", href: "thu-vien.html?phanMem=AutoCAD#danh-sach" },
     { text: "Revit", href: "thu-vien.html?phanMem=Revit#danh-sach" },
     { text: "Civil 3D", href: "thu-vien.html?phanMem=Civil%203D#danh-sach" },

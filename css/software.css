@@ -139,3 +139,146 @@
   margin-bottom: 18px;
 }
 .lib-active-bar strong { color: var(--primary); }
+
+/* ----- Khối 3 giải pháp trọng tâm có ảnh (giai-phap-bim.html) ----- */
+.sol-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: stretch;
+}
+@media (min-width: 1120px) {
+  .sol-grid.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+}
+.sol-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.sol-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 42px rgba(39, 82, 150, 0.14);
+  border-color: #93c5fd;
+}
+.sol-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0f172a;
+}
+.sol-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+.sol-card:hover .sol-media img {
+  transform: scale(1.06);
+}
+.sol-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 30%, rgba(15, 23, 42, 0.68) 100%);
+  pointer-events: none;
+}
+.sol-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: rgba(39, 82, 150, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+.sol-card.is-red .sol-badge { background: rgba(191, 32, 38, 0.92); }
+.sol-card.is-teal .sol-badge { background: rgba(14, 116, 144, 0.92); }
+.sol-media-title {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+.sol-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(6px);
+  font-size: 18px;
+}
+.sol-media-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.sol-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 22px 22px;
+}
+.sol-body p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.sol-points {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sol-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.sol-points li i {
+  color: #16a34a;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.sol-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sol-actions .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  font-size: 13.5px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}

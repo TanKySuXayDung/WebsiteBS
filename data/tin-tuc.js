@@ -12,6 +12,7 @@
 
 window.DATA.tinTuc = [
   {
+    id: "ra-mat-website-moi",
     tieuDe: "BIMTECH ra mắt website mới",
     anh: "assets/images/background1.png",
     danhMuc: "Tin doanh nghiệp",
@@ -20,6 +21,7 @@ window.DATA.tinTuc = [
     ngay: "2026-12-05",
   },
   {
+    id: "kenh-youtube-kienthucxaydung",
     tieuDe: "Kênh YouTube Kiến thức xây dựng 4.0",
     anh: "assets/images/Daotao.png",
     danhMuc: "Hướng dẫn phần mềm",
