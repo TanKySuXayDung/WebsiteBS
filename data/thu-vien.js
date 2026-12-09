@@ -152,18 +152,18 @@ window.DATA.thuVien = [
     "moTa": "Thư viện mặt cắt điển hình .pkt tùy biến taluy đào/đắp, rãnh dọc, vỉa hè và bó vỉa trong Subassembly Composer.",
     "the": [
       "Civil 3D",
-      "PKT",
+      "ZIP",
       "Miễn phí"
     ],
     "thongTin": [
       "Civil 3D 2022+",
       "Tải tự do"
     ],
-    "ngay": "2026-12-02",
+    "ngay": "2026-12-09",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/1kmugwzvJOHFAjjBkbdxDVp2dVEzR0ebw?usp=drive_link"
       }
     ]
   },
