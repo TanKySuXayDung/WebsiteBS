@@ -1,16 +1,28 @@
 /* ===================== MỤC PHẦN MỀM ===================== */
 
 /* Ô danh mục có icon (bấm để lọc) */
-.sw-cats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.sw-cats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
 .sw-cat {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 20px 12px; text-decoration: none; color: var(--text); transition: 0.2s;
+  background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--blue); border-radius: 16px;
+  padding: 22px 14px; text-decoration: none; color: var(--text);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
-.sw-cat:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: var(--shadow); }
-.sw-cat i { font-size: 28px; color: var(--primary); }
-.sw-cat b { font-size: 15px; }
-.sw-cat span { font-size: 13px; color: var(--muted); }
+.sw-cat:nth-child(even) { border-top-color: var(--red); }
+.sw-cat:hover { border-color: #93c5fd; transform: translateY(-4px); box-shadow: 0 16px 32px rgba(39, 82, 150, 0.12); }
+.sw-cat i {
+  width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #275296 0%, #3b82f6 100%);
+  color: #fff; font-size: 21px; margin-bottom: 2px;
+  box-shadow: 0 6px 14px rgba(39, 82, 150, 0.22);
+}
+.sw-cat:nth-child(even) i {
+  background: linear-gradient(135deg, #bf2026 0%, #ef4444 100%);
+  box-shadow: 0 6px 14px rgba(191, 32, 38, 0.22);
+}
+.sw-cat b { font-size: 15.5px; font-weight: 700; }
+.sw-cat span { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
 /* Chú thích màu nhãn */
 .sw-legend { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: center; margin: 24px 0 8px; font-size: 14px; color: var(--muted); }
