@@ -31,8 +31,8 @@ window.DATA.bsvnModules = [
     "ma": "BSVN-TN",
     "ten": "Thiết kế Thoát nước hạ tầng",
     "gioiThieu": "Dựng mạng lưới cống thoát nước mưa/nước thải, kiểm tra độ dốc, hố thu và xuất trắc dọc thoát nước tự động.",
-    "youtube": "",
-    "linkTai": "",
+    "youtube": "https://www.youtube.com/watch?v=_a-_I-mHBZU&list=PLs-EqaeGmHQQtbZXx5ugJ_Bw1uxRZgdna",
+    "linkTai": "https://drive.google.com/drive/folders/1dGQlBYhYqMP8p-Ap8XNQuMHRVGo_ATvr?usp=drive_link",
     "gia": "595.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-tn.jpg"
   },
