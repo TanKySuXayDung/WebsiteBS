@@ -41,8 +41,8 @@ window.DATA.bsvnModules = [
     "ma": "BSVN-ATGT",
     "ten": "An toàn Giao thông (Biển báo & Vạch sơn)",
     "gioiThieu": "Bố trí tự động hệ thống biển báo, vạch sơn kẻ đường, hộ lan tôn sóng, cột km và thống kê khối lượng ATGT.",
-    "youtube": "",
-    "linkTai": "",
+    "youtube": "https://www.youtube.com/watch?v=R4VNfBsR5K0&list=PLs-EqaeGmHQQIP92me8z2K3kvtjaaSgkA",
+    "linkTai": "https://drive.google.com/drive/folders/13vei6GL7TITglNFhD3T_cjAiKv5U6eny?usp=drive_link",
     "gia": "250.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-atgt.jpg"
   },
