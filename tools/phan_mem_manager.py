@@ -28,10 +28,13 @@ CDE_FILE = ROOT_DIR / "data" / "cde.js"
 TEAM_FILE = ROOT_DIR / "data" / "nhan-su.js"
 PROJECTS_FILE = ROOT_DIR / "data" / "du-an.js"
 LIBRARY_FILE = ROOT_DIR / "data" / "thu-vien.js"
+BIMGIS_FILE = ROOT_DIR / "data" / "bimgis-du-an.js"
+BIMGIS_PUBLISHED_JSON = ROOT_DIR / "bimgis" / "published" / "projects.json"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
 MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
 TEAM_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "nhan-su"
 PROJECT_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "du-an"
+BIMGIS_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bimgis-projects"
 PORT = 8090
 
 HEADER_COMMENT = """/* =====================================================================
@@ -81,6 +84,15 @@ LIBRARY_HEADER_COMMENT = """/* =================================================
    DỮ LIỆU: THƯ VIỆN TÀI LIỆU MIỄN PHÍ  (trang thu-vien.html)
    ---------------------------------------------------------------------
    Thêm tài liệu / gắn link tải tự động tại http://127.0.0.1:8090/?tab=library
+   ===================================================================== */
+
+"""
+
+BIMGIS_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: DỰ ÁN BIM GIS 3D & DỰ ÁN TRỌNG ĐIỂM (trang bim-gis-3d.html)
+   ---------------------------------------------------------------------
+   - Thêm / sửa ảnh, mô tả tự động tại http://127.0.0.1:8090/?tab=bimgis
+   - Danh sách công khai đồng bộ với bimgis/published/projects.json (nếu có).
    ===================================================================== */
 
 """
@@ -224,6 +236,83 @@ def _read_library_list() -> List[Dict[str, Any]]:
 
 def _write_library_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(LIBRARY_FILE, LIBRARY_HEADER_COMMENT, "thuVien", items)
+
+
+def _read_bimgis_data() -> Dict[str, Any]:
+    out: Dict[str, Any] = {"bimGisFallback": [], "bimGisTrongDiem": [], "bimGisBaoMat": {}}
+    if BIMGIS_FILE.exists():
+        node_exe = _find_exe(
+            [
+                "node",
+                r"C:\Program Files\nodejs\node.exe",
+                r"C:\Program Files (x86)\nodejs\node.exe",
+            ]
+        )
+        if node_exe:
+            js = (
+                "globalThis.window = { DATA: {} };"
+                f"require({json.dumps(str(BIMGIS_FILE))});"
+                "console.log(JSON.stringify({"
+                "bimGisFallback: window.DATA.bimGisFallback || [],"
+                "bimGisTrongDiem: window.DATA.bimGisTrongDiem || [],"
+                "bimGisBaoMat: window.DATA.bimGisBaoMat || {}"
+                "}));"
+            )
+            proc = subprocess.run(
+                [node_exe, "-e", js],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                cwd=str(ROOT_DIR),
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                out = json.loads(proc.stdout.strip())
+    return out
+
+
+def _write_bimgis_data(data: Dict[str, Any]) -> None:
+    BIMGIS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    parts = [
+        "window.DATA.bimGisFallback = " + json.dumps(data.get("bimGisFallback", []), ensure_ascii=False, indent=2) + ";",
+        "window.DATA.bimGisTrongDiem = " + json.dumps(data.get("bimGisTrongDiem", []), ensure_ascii=False, indent=2) + ";",
+        "window.DATA.bimGisBaoMat = " + json.dumps(data.get("bimGisBaoMat", {}), ensure_ascii=False, indent=2) + ";",
+    ]
+    BIMGIS_FILE.write_text(BIMGIS_HEADER_COMMENT + "\n\n".join(parts) + "\n", encoding="utf-8")
+
+
+def _merged_bimgis_payload() -> Dict[str, Any]:
+    raw = _read_bimgis_data()
+    published: List[Dict[str, Any]] = []
+    if BIMGIS_PUBLISHED_JSON.exists():
+        try:
+            pj = json.loads(BIMGIS_PUBLISHED_JSON.read_text(encoding="utf-8-sig"))
+            if isinstance(pj.get("projects"), list):
+                published = pj["projects"]
+        except Exception:
+            pass
+    pub_map = {str(p.get("id") or ""): p for p in published if p.get("id")}
+    fallback = list(raw.get("bimGisFallback") or [])
+    fb_map = {str(x.get("id") or ""): x for x in fallback if x.get("id")}
+    seen = set()
+    public_items: List[Dict[str, Any]] = []
+    for pid, p in pub_map.items():
+        seen.add(pid)
+        c = fb_map.get(pid, {})
+        public_items.append({
+            "id": pid,
+            "name": c.get("name") or p.get("name") or pid,
+            "anh": c.get("anh") or "assets/images/hero-bim-tech.jpg",
+            "model_count": p.get("model_count", c.get("model_count", 1)),
+            "created_at": p.get("created_at") or c.get("created_at") or "",
+            "moTa": c.get("moTa") or "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS.",
+            "heToaDo": c.get("heToaDo") or "WGS84 / VN-2000",
+            "linkUrl": c.get("linkUrl") or "",
+        })
+    for c in fallback:
+        cid = str(c.get("id") or "")
+        if cid and cid not in seen:
+            public_items.append(c)
+    return {"public": public_items, "key": list(raw.get("bimGisTrongDiem") or [])}
 
 
 def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str) -> str:
@@ -549,6 +638,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </button>
       <button type="button" class="mode-tab" id="tab-btn-library" onclick="switchMode('library')">
         Thư viện Free (Link tải)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-bimgis" onclick="switchMode('bimgis')">
+        BIM GIS 3D (Ảnh · Mô tả)
       </button>
     </div>
   </div>
@@ -1074,6 +1166,83 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE 7: QUẢN LÝ DỰ ÁN BIM GIS 3D ========== -->
+  <main class="wrap hidden" id="pane-bimgis">
+    <section class="panel">
+      <h2>
+        <span id="bg-heading">Thêm / Sửa Dự án BIM GIS 3D</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetBimgisForm()">+ Thêm dự án 3D mới</button>
+      </h2>
+      <form id="bg-form">
+        <input type="hidden" id="bg-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Nhóm hiển thị *
+            <select id="bg-kind" onchange="toggleBimgisKind()">
+              <option value="public">Danh sách dự án BIM GIS 3D công khai</option>
+              <option value="key">Khu vực Các dự án trọng điểm</option>
+            </select>
+          </label>
+          <label id="bg-id-wrap">
+            Mã dự án 3D (?duan=...) *
+            <input type="text" id="bg-id" placeholder="VD: vinh-hy hoặc cau-nhat-tan" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Tên dự án *
+            <input type="text" id="bg-name" required placeholder="VD: Cầu &amp; Tuyến đường Vĩnh Hy 3D" />
+          </label>
+          <label id="bg-meta2-wrap">
+            Hệ tọa độ / Khu vực
+            <input type="text" id="bg-meta2" value="WGS84 / VN-2000" placeholder="VD: WGS84 / VN-2000 hoặc Hạ tầng giao thông" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label id="bg-count-wrap">
+            Số lượng mô hình thành phần
+            <input type="number" id="bg-count" value="1" min="0" />
+          </label>
+          <label id="bg-link-wrap">
+            Link mở 3D tùy chọn (để trống sẽ tự mở bimgis/index.html?duan=...)
+            <input type="text" id="bg-linkUrl" placeholder="VD: bimgis/index.html?duan=vinh-hy" />
+          </label>
+        </div>
+
+        <label>
+          Mô tả dự án BIM GIS 3D *
+          <textarea id="bg-moTa" rows="4" required placeholder="Mô tả phạm vi mô hình IFC/BIM, tuyến đường, cầu, cao độ VN-2000 và tính năng trình diễn..."></textarea>
+        </label>
+
+        <label>
+          Ảnh minh họa dự án 3D (tải từ máy tính)
+          <input type="file" id="bg-anhFile" accept="image/*" />
+          <div id="bg-anh-preview" class="thumb-row"></div>
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitBimgis(false)">
+            1. Lưu BIM GIS 3D (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitBimgis(true)">
+            2. Lưu &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="bg-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách BIM GIS 3D (<span id="bg-total-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/bim-gis-3d.html" target="_blank">Xem trang BIM GIS 3D</a>
+      </h2>
+      <div id="bg-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -1094,6 +1263,10 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let pendingProjCover = null;
     let pendingProjGallery = [];
     let allLib = [];
+    let allBimgisPublic = [];
+    let allBimgisKey = [];
+    let currentBgImg = "";
+    let pendingBgImg = null;
 
     function switchMode(mode) {
       document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
@@ -1102,12 +1275,14 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("pane-team").classList.toggle("hidden", mode !== "team");
       document.getElementById("pane-projects").classList.toggle("hidden", mode !== "projects");
       document.getElementById("pane-library").classList.toggle("hidden", mode !== "library");
+      document.getElementById("pane-bimgis").classList.toggle("hidden", mode !== "bimgis");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
       document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
       document.getElementById("tab-btn-team").classList.toggle("active", mode === "team");
       document.getElementById("tab-btn-projects").classList.toggle("active", mode === "projects");
       document.getElementById("tab-btn-library").classList.toggle("active", mode === "library");
+      document.getElementById("tab-btn-bimgis").classList.toggle("active", mode === "bimgis");
     }
 
     function extractYtId(raw) {
@@ -1542,7 +1717,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
               ? "proj-status-box"
               : !document.getElementById("pane-library").classList.contains("hidden")
                 ? "lib-status-box"
-                : "status-box";
+                : !document.getElementById("pane-bimgis").classList.contains("hidden")
+                  ? "bg-status-box"
+                  : "status-box";
       showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
@@ -1874,18 +2051,147 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       await loadLib();
     }
 
+    // ---------- MODE 7: DỰ ÁN BIM GIS 3D ----------
+    document.getElementById("bg-anhFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingBgImg = await readFileAsDataUrl(f);
+      renderBgThumb();
+    });
+
+    function renderBgThumb() {
+      const box = document.getElementById("bg-anh-preview");
+      const src = pendingBgImg ? pendingBgImg.dataUrl : (currentBgImg ? `/site/${currentBgImg}` : "");
+      box.innerHTML = src ? `<div class="thumb-wrap"><img src="${src}"></div>` : "";
+    }
+
+    function toggleBimgisKind() {
+      const kind = document.getElementById("bg-kind").value;
+      document.getElementById("bg-count-wrap").style.display = kind === "public" ? "block" : "none";
+      document.getElementById("bg-id").placeholder = kind === "public" ? "VD: vinh-hy hoặc du-an-moi" : "VD: vinh-hy (mã ?duan mở từ Trọng điểm)";
+    }
+
+    function resetBimgisForm() {
+      document.getElementById("bg-form").reset();
+      document.getElementById("bg-edit-id").value = "";
+      document.getElementById("bg-heading").textContent = "Thêm Dự án BIM GIS 3D mới";
+      document.getElementById("bg-meta2").value = "WGS84 / VN-2000";
+      document.getElementById("bg-count").value = 1;
+      currentBgImg = "";
+      pendingBgImg = null;
+      toggleBimgisKind();
+      renderBgThumb();
+    }
+
+    function editBimgis(kind, id) {
+      const list = kind === "key" ? allBimgisKey : allBimgisPublic;
+      const it = list.find((x, idx) => (x.id || `trong-diem-${idx + 1}`) === id);
+      if (!it) return;
+      document.getElementById("bg-kind").value = kind;
+      toggleBimgisKind();
+      document.getElementById("bg-edit-id").value = id;
+      document.getElementById("bg-heading").textContent = `Đang sửa (${kind === "key" ? "Trọng điểm" : "BIM-GIS"}): ` + (it.name || it.tieuDe || id);
+      document.getElementById("bg-id").value = kind === "key" ? (it.duAnId || "") : (it.id || id);
+      document.getElementById("bg-name").value = it.name || it.tieuDe || "";
+      document.getElementById("bg-meta2").value = it.heToaDo || it.khuVuc || "WGS84 / VN-2000";
+      document.getElementById("bg-count").value = Number(it.model_count ?? 1);
+      document.getElementById("bg-linkUrl").value = it.linkUrl || "";
+      document.getElementById("bg-moTa").value = it.moTa || "";
+      currentBgImg = it.anh || "";
+      pendingBgImg = null;
+      renderBgThumb();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadBimgis() {
+      const res = await fetch("/api/bimgis");
+      const data = await res.json();
+      allBimgisPublic = data.public || [];
+      allBimgisKey = data.key || [];
+      document.getElementById("bg-total-count").textContent = allBimgisPublic.length + allBimgisKey.length;
+      const box = document.getElementById("bg-list");
+      const rows = [
+        ...allBimgisPublic.map((x) => ({ kind: "public", id: x.id, title: x.name || x.id, sub: `Công khai · ${x.model_count || 1} mô hình · ${x.heToaDo || "WGS84 / VN-2000"}`, img: x.anh || "assets/images/hero-bim-tech.jpg" })),
+        ...allBimgisKey.map((x, idx) => ({ kind: "key", id: x.id || `trong-diem-${idx + 1}`, title: x.tieuDe || "", sub: `Trọng điểm · ${x.khuVuc || ""}`, img: x.anh || "assets/images/hero-bim-tech.jpg" })),
+      ];
+      box.innerHTML = rows.map((r) => `
+        <div class="sw-item">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="/site/${r.img}" alt="" style="width:58px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #334155;" />
+            <div>
+              <strong>${r.title}</strong>
+              <small>${r.sub}</small>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button type="button" class="btn btn-primary btn-mini" onclick='editBimgis(${JSON.stringify(r.kind)}, ${JSON.stringify(r.id)})'>Sửa · Ảnh</button>
+            <button type="button" class="btn btn-danger btn-mini" onclick='deleteBimgis(${JSON.stringify(r.kind)}, ${JSON.stringify(r.id)}, ${JSON.stringify(r.title)})'>Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitBimgis(pushToGithub) {
+      const name = document.getElementById("bg-name").value.trim();
+      const moTa = document.getElementById("bg-moTa").value.trim();
+      if (!name || !moTa) {
+        showStatus("bg-status-box", "Vui lòng nhập Tên dự án và Mô tả dự án.", false);
+        return;
+      }
+      showStatus("bg-status-box", pushToGithub ? "Đang lưu BIM GIS 3D & đẩy lên GitHub..." : "Đang lưu BIM GIS 3D...", true);
+      const res = await fetch("/api/bimgis/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: document.getElementById("bg-kind").value,
+          editId: document.getElementById("bg-edit-id").value.trim(),
+          projectId: document.getElementById("bg-id").value.trim(),
+          name,
+          meta2: document.getElementById("bg-meta2").value.trim(),
+          modelCount: Number(document.getElementById("bg-count").value || 1),
+          linkUrl: document.getElementById("bg-linkUrl").value.trim(),
+          moTa,
+          existingImg: currentBgImg,
+          anhImage: pendingBgImg,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("bg-status-box", data.message, true);
+        pendingBgImg = null;
+        await loadBimgis();
+      } else {
+        showStatus("bg-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteBimgis(kind, id, title) {
+      if (!confirm(`Xóa dự án BIM-GIS '${title}'?`)) return;
+      const res = await fetch("/api/bimgis/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, id }),
+      });
+      const data = await res.json();
+      showStatus("bg-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadBimgis();
+    }
+
     (async function initApp() {
-      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib()]);
+      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib(), loadBimgis()]);
       const qp = new URLSearchParams(location.search);
       const tab = qp.get("tab");
-      if (tab && ["modules", "software", "cde", "team", "projects", "library"].includes(tab)) {
+      if (tab && ["modules", "software", "cde", "team", "projects", "library", "bimgis"].includes(tab)) {
         switchMode(tab);
       }
       const editId = qp.get("edit");
+      const kind = qp.get("kind") || "public";
       if (tab === "modules" && editId) editModule(editId);
       if (tab === "team" && editId) editTeam(editId);
       if (tab === "projects" && editId) editProject(editId);
       if (tab === "library" && editId) editLib(editId);
+      if (tab === "bimgis" && editId) editBimgis(kind, editId);
     })();
   </script>
 </body>
@@ -1962,6 +2268,13 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
         if path == "/api/library":
             try:
                 self._send_json(200, {"ok": True, "items": _read_library_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/bimgis":
+            try:
+                self._send_json(200, {"ok": True, **_merged_bimgis_payload()})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
@@ -2447,6 +2760,104 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                 remaining = [x for x in items if str(x.get("id") or "") != del_id]
                 _write_library_list(remaining)
                 self._send_json(200, {"ok": True, "message": f"Đã xóa tài liệu '{del_id}'."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/bimgis/save":
+            try:
+                payload = self._read_json()
+                kind = str(payload.get("kind") or "public").strip()
+                name = str(payload.get("name") or "").strip()
+                mo_ta = str(payload.get("moTa") or "").strip()
+                if not name or not mo_ta:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Tên dự án hoặc Mô tả."})
+                    return
+
+                data = _read_bimgis_data()
+                edit_id = str(payload.get("editId") or "").strip()
+                proj_id = str(payload.get("projectId") or "").strip()
+                item_id = edit_id or proj_id or _slugify_vi(name)
+                img_path = str(payload.get("existingImg") or "assets/images/hero-bim-tech.jpg").strip()
+                if payload.get("anhImage"):
+                    ai = payload["anhImage"]
+                    img_path = _save_data_url_image(
+                        BIMGIS_IMAGES_ROOT / _slugify_vi(item_id), "cover", ai["name"], ai["dataUrl"]
+                    )
+
+                if kind == "key":
+                    arr = list(data.get("bimGisTrongDiem") or [])
+                    item_obj = {
+                        "id": item_id,
+                        "tieuDe": name,
+                        "anh": img_path,
+                        "khuVuc": str(payload.get("meta2") or "Dự án trọng điểm").strip(),
+                        "nhan": "Trọng điểm",
+                        "moTa": mo_ta,
+                        "duAnId": proj_id or "vinh-hy",
+                        "thongTin": ["IFC / GLB 3D", "Hệ tọa độ VN-2000"],
+                    }
+                    idx_pos = next((i for i, x in enumerate(arr) if (x.get("id") or f"trong-diem-{i + 1}") == edit_id), -1) if edit_id else -1
+                    if idx_pos >= 0:
+                        existing_info = arr[idx_pos].get("thongTin")
+                        if isinstance(existing_info, list) and existing_info:
+                            item_obj["thongTin"] = existing_info
+                        arr[idx_pos] = item_obj
+                    else:
+                        arr.insert(0, item_obj)
+                    data["bimGisTrongDiem"] = arr
+                else:
+                    arr = list(data.get("bimGisFallback") or [])
+                    pid = proj_id or item_id
+                    item_obj = {
+                        "id": pid,
+                        "name": name,
+                        "anh": img_path,
+                        "model_count": int(payload.get("modelCount") or 1),
+                        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        "moTa": mo_ta,
+                        "heToaDo": str(payload.get("meta2") or "WGS84 / VN-2000").strip(),
+                        "linkUrl": str(payload.get("linkUrl") or "").strip(),
+                    }
+                    idx_pos = next((i for i, x in enumerate(arr) if str(x.get("id") or "") == (edit_id or pid)), -1)
+                    if idx_pos >= 0:
+                        if arr[idx_pos].get("created_at"):
+                            item_obj["created_at"] = arr[idx_pos]["created_at"]
+                        arr[idx_pos] = item_obj
+                    else:
+                        arr.insert(0, item_obj)
+                    data["bimGisFallback"] = arr
+
+                _write_bimgis_data(data)
+                msg = f"Đã lưu dự án BIM-GIS '{name}'! Xem thử tại /site/bim-gis-3d.html"
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat du an BIM-GIS: {name}")
+                    self._send_json(
+                        200,
+                        {"ok": push_res["ok"], "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"]},
+                    )
+                    return
+                self._send_json(200, {"ok": True, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/bimgis/delete":
+            try:
+                payload = self._read_json()
+                kind = str(payload.get("kind") or "public").strip()
+                del_id = str(payload.get("id") or "").strip()
+                data = _read_bimgis_data()
+                if kind == "key":
+                    arr = list(data.get("bimGisTrongDiem") or [])
+                    data["bimGisTrongDiem"] = [
+                        x for i, x in enumerate(arr) if (x.get("id") or f"trong-diem-{i + 1}") != del_id
+                    ]
+                else:
+                    arr = list(data.get("bimGisFallback") or [])
+                    data["bimGisFallback"] = [x for x in arr if str(x.get("id") or "") != del_id]
+                _write_bimgis_data(data)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa '{del_id}' khỏi danh sách hiển thị."})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
