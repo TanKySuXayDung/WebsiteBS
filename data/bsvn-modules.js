@@ -12,6 +12,7 @@ window.DATA.bsvnModules = [
     "ten": "Thiết kế Giao thông (Đường & Tuyến)",
     "gioiThieu": "Tự động hóa thiết kế tuyến đường, trắc dọc, trắc ngang, cắm cong và xuất hồ sơ giao thông trên Civil 3D.",
     "youtube": "",
+    "linkTai": "",
     "gia": "695.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-gt.jpg"
   },
@@ -21,6 +22,7 @@ window.DATA.bsvnModules = [
     "ten": "Thiết kế San nền & Khối lượng",
     "gioiThieu": "Chia lưới ô vuông, nội suy cao độ tự nhiên – thiết kế, tính toán cân bằng đào đắp và taluy san nền nhanh chóng.",
     "youtube": "",
+    "linkTai": "",
     "gia": "200.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-sn.jpg"
   },
@@ -30,6 +32,7 @@ window.DATA.bsvnModules = [
     "ten": "Thiết kế Thoát nước hạ tầng",
     "gioiThieu": "Dựng mạng lưới cống thoát nước mưa/nước thải, kiểm tra độ dốc, hố thu và xuất trắc dọc thoát nước tự động.",
     "youtube": "",
+    "linkTai": "",
     "gia": "595.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-tn.jpg"
   },
@@ -39,6 +42,7 @@ window.DATA.bsvnModules = [
     "ten": "An toàn Giao thông (Biển báo & Vạch sơn)",
     "gioiThieu": "Bố trí tự động hệ thống biển báo, vạch sơn kẻ đường, hộ lan tôn sóng, cột km và thống kê khối lượng ATGT.",
     "youtube": "",
+    "linkTai": "",
     "gia": "250.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-atgt.jpg"
   },
@@ -48,6 +52,7 @@ window.DATA.bsvnModules = [
     "ten": "Hố ga & Cống ngang đường chi tiết",
     "gioiThieu": "Tự động hóa thiết kế hố ga, cống ngang đường (cống tròn/cống hộp), cửa xả định hình và xuất bản vẽ chi tiết kèm khối lượng.",
     "youtube": "",
+    "linkTai": "",
     "gia": "680.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-hg.jpg"
   },
@@ -57,6 +62,7 @@ window.DATA.bsvnModules = [
     "ten": "Thiết kế Cầu & Kết cấu Cốt thép (Revit / CAD)",
     "gioiThieu": "Tự động hóa dựng mô hình kết cấu cầu, mố trụ, dầm bản, bố trí cốt thép và xuất bảng thống kê chuẩn TCVN.",
     "youtube": "",
+    "linkTai": "",
     "gia": "Liên hệ",
     "anh": "assets/images/bsvn-modules/bsvn-cau.jpg"
   }

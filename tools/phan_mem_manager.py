@@ -453,6 +453,7 @@ def upsert_bsvn_module(
     gia: Optional[str] = None,
     anh_path: Optional[str] = None,
     edit_id: Optional[str] = None,
+    link_tai: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Create or update a child product in BSVN BIM Tools (data/bsvn-modules.js)."""
     modules = _read_modules_list()
@@ -478,6 +479,8 @@ def upsert_bsvn_module(
             entry["gioiThieu"] = gioi_thieu.strip()
         if youtube is not None:
             entry["youtube"] = youtube.strip()
+        if link_tai is not None:
+            entry["linkTai"] = link_tai.strip()
         if gia is not None:
             entry["gia"] = gia.strip() or "Liên hệ"
         if anh_path is not None:
@@ -497,6 +500,7 @@ def upsert_bsvn_module(
             "ten": (ten or clean_ma).strip(),
             "gioiThieu": (gioi_thieu or "").strip(),
             "youtube": (youtube or "").strip(),
+            "linkTai": (link_tai or "").strip(),
             "gia": (gia or "Liên hệ").strip() or "Liên hệ",
             "anh": anh_path or "",
         }
@@ -686,6 +690,11 @@ ADMIN_HTML = r"""<!DOCTYPE html>
           Link Video YouTube hướng dẫn / demo
           <input type="url" id="mod-youtube" placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..." oninput="updateModYtPreview()" />
           <div id="mod-yt-preview" class="yt-preview"></div>
+        </label>
+
+        <label>
+          Link tải ứng dụng / bộ cài (URL đi tới trang tải khác: Google Drive, OneDrive, Website khác...)
+          <input type="url" id="mod-linkTai" placeholder="https://drive.google.com/... hoặc https://..." />
         </label>
 
         <label>
@@ -1405,7 +1414,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
             <img src="${thumb}" alt="" />
             <div class="sw-row-info">
               <strong><span class="mod-pill">${m.ma}</span>${m.ten}</strong>
-              <span>Giá: ${m.gia || "Liên hệ"} ${m.youtube ? "· Có video YouTube" : "· Chưa có video"}</span>
+              <span>Giá: ${m.gia || "Liên hệ"} · ${m.linkTai ? "Có link tải ↗" : "Chưa có link tải"} ${m.youtube ? "· Có video" : ""}</span>
             </div>
             <div class="sw-row-btns">
               <button type="button" class="btn btn-primary btn-mini" onclick="editModule('${m.id}')">Sửa</button>
@@ -1435,6 +1444,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("mod-ten").value = m.ten || "";
       document.getElementById("mod-gioiThieu").value = m.gioiThieu || "";
       document.getElementById("mod-youtube").value = m.youtube || "";
+      document.getElementById("mod-linkTai").value = m.linkTai || "";
       document.getElementById("mod-gia").value = m.gia || "Liên hệ";
       currentModImg = m.anh || "";
       pendingModImg = null;
@@ -1475,6 +1485,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
           ten,
           gioiThieu,
           youtube: document.getElementById("mod-youtube").value.trim(),
+          linkTai: document.getElementById("mod-linkTai").value.trim(),
           gia: document.getElementById("mod-gia").value.trim() || "Liên hệ",
           existingImg: currentModImg,
           anhImage: pendingModImg,
@@ -2356,6 +2367,7 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                     gia=payload.get("gia"),
                     anh_path=img_path,
                     edit_id=payload.get("editId"),
+                    link_tai=payload.get("linkTai"),
                 )
                 msg = f"Đã lưu sản phẩm '{saved['ma']} - {saved['ten']}'! Xem thử tại /site/cung-cap-bsvn-bim.html"
                 if payload.get("pushToGithub"):

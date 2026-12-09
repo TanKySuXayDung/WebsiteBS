@@ -91,10 +91,11 @@
         <table class="bsvn-mod-table">
           <thead>
             <tr>
-              <th style="width:22%;">Sản phẩm</th>
-              <th style="width:40%;">Giới thiệu</th>
-              <th style="width:15%;">Link Video</th>
-              <th style="width:13%;">Giá cả</th>
+              <th style="width:20%;">Sản phẩm</th>
+              <th style="width:32%;">Giới thiệu</th>
+              <th style="width:13%;">Link Video</th>
+              <th style="width:13%;">Link tải</th>
+              <th style="width:12%;">Giá cả</th>
               <th style="width:10%;">Liên hệ</th>
             </tr>
           </thead>
@@ -117,7 +118,7 @@
 
       countEl.textContent = rows.length;
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty">Không tìm thấy sản phẩm phù hợp.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">Không tìm thấy sản phẩm phù hợp.</td></tr>`;
         return;
       }
 
@@ -139,6 +140,11 @@
                </div>`
             : `<span style="color:var(--muted);font-size:13px;">Đang cập nhật</span>`;
 
+          const downloadHref = String(m.linkTai || "").trim();
+          const downloadCell = downloadHref
+            ? `<a class="btn btn-primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;" href="${url(downloadHref)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Tải về ↗</a>`
+            : `<span style="color:var(--muted);font-size:13px;">Đang cập nhật</span>`;
+
           return `
             <tr>
               <td>
@@ -148,6 +154,7 @@
               </td>
               <td>${esc(m.gioiThieu)}</td>
               <td>${videoCell}</td>
+              <td>${downloadCell}</td>
               <td><span class="bsvn-mod-price">${esc(m.gia || "Liên hệ")}</span></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -215,12 +222,17 @@
                   <p>${esc(m.gioiThieu)}</p>
                   <div class="card-actions">
                     ${
+                      m.linkTai
+                        ? `<a class="btn btn-primary" href="${url(m.linkTai)}" target="_blank" rel="noopener"><i class="fas fa-download"></i> Tải ứng dụng ↗</a>`
+                        : ""
+                    }
+                    ${
                       ytId
-                        ? `<button type="button" class="btn btn-primary bsvn-video-btn" data-yt="${esc(ytId)}" data-title="${esc(productLabel)}"><i class="fab fa-youtube"></i> Xem video</button>`
-                        : `<a class="btn btn-primary" href="${contactHref}">Đăng ký demo</a>`
+                        ? `<button type="button" class="btn ${m.linkTai ? "btn-ghost" : "btn-primary"} bsvn-video-btn" data-yt="${esc(ytId)}" data-title="${esc(productLabel)}"><i class="fab fa-youtube"></i> Xem video</button>`
+                        : (!m.linkTai ? `<a class="btn btn-primary" href="${contactHref}">Đăng ký demo</a>` : "")
                     }
                     <a class="btn btn-ghost" href="${contactHref}">Báo giá</a>
-                    ${isLocalHost && m.id ? `<a class="btn btn-ghost" href="${MANAGER_MODULES_URL}&edit=${encodeURIComponent(m.id)}" target="_blank" rel="noopener"><i class="fas fa-pen"></i> Sửa · Ảnh · Giá</a>` : ""}
+                    ${isLocalHost && m.id ? `<a class="btn btn-ghost" href="${MANAGER_MODULES_URL}&edit=${encodeURIComponent(m.id)}" target="_blank" rel="noopener"><i class="fas fa-pen"></i> Sửa · Link · Giá</a>` : ""}
                   </div>
                 </div>
               </article>`;
