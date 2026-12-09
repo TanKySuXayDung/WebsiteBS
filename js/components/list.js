@@ -53,12 +53,18 @@
     const detailHref = it.link || (hasRichDetail ? `${detailBase}?id=${encodeURIComponent(it.id)}` : "");
     const tags = (it.the || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
     const info = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
-    const rawBtns = (it.nut || []).slice();
+    const rawBtns = (it.nut || []).slice().filter((b) => !(source === "thuVien" && (!b.href || b.href === "#danh-sach")));
     if (!rawBtns.some((b) => b.href === detailHref) && detailHref && !it.link) {
       rawBtns.unshift({ text: it.youtube ? "Giới thiệu & Video" : "Xem chi tiết", href: detailHref });
     }
+    if (source === "thuVien" && !rawBtns.length) {
+      rawBtns.push({ text: "Đang cập nhật link tải", href: "#danh-sach" });
+    }
     if (isLocalHost && source === "duAn" && it.id) {
       rawBtns.push({ text: "Sửa dự án", href: `http://127.0.0.1:8090/?tab=projects&edit=${encodeURIComponent(it.id)}` });
+    }
+    if (isLocalHost && source === "thuVien" && it.id) {
+      rawBtns.push({ text: "Sửa link tải", href: `http://127.0.0.1:8090/?tab=library&edit=${encodeURIComponent(it.id)}` });
     }
     const btns = rawBtns.map((b, i) =>
       `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(b.text)}</a>`

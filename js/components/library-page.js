@@ -16,7 +16,29 @@
     { key: "Chung", label: "BIM & CDE chung", icon: "fas fa-book-open", desc: "Tiêu chuẩn, BEP, Biểu mẫu ISO 19650" },
   ];
 
+  const isLocalHost =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+
+  const MANAGER_LIB_URL = "http://127.0.0.1:8090/?tab=library";
+
   window.onReady(() => {
+    const adminBar = document.getElementById("lib-admin-bar");
+    if (adminBar) {
+      if (isLocalHost) {
+        const count = (window.DATA.thuVien || []).length;
+        adminBar.hidden = false;
+        adminBar.innerHTML = `
+          <span><i class="fas fa-download" style="color:var(--primary)"></i> Thư viện Free — đang có <strong>${count}</strong> tài liệu &amp; công cụ miễn phí</span>
+          <a class="btn btn-primary" href="${MANAGER_LIB_URL}" target="_blank" rel="noopener">
+            <i class="fas fa-plus"></i> Thêm tài liệu &amp; Link tải
+          </a>`;
+      } else {
+        adminBar.hidden = true;
+      }
+    }
+
     const catsBox = document.getElementById("lib-cats");
     const statusBox = document.getElementById("lib-active-bar");
     const dataBox = document.querySelector('.data-list[data-source="thuVien"]');

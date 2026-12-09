@@ -75,7 +75,8 @@
             <h2>${esc(cde.tieuDe || "Giải pháp Cung cấp CDE")}</h2>
             ${renderParagraphs(cde.gioiThieu)}
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-              <a class="btn btn-primary" href="${url("lien-he.html?loai=demo&sanpham=Cung%20c%E1%BA%A5p%20CDE")}">Đăng ký demo CDE</a>
+              ${cde.loginUrl ? `<a class="btn btn-primary" href="${esc(cde.loginUrl)}" target="_blank" rel="noopener"><i class="fas fa-sign-in-alt"></i> Truy cập Hệ thống CDE →</a>` : ""}
+              <a class="btn ${cde.loginUrl ? "btn-ghost" : "btn-primary"}" href="${url("lien-he.html?loai=demo&sanpham=Cung%20c%E1%BA%A5p%20CDE")}">Đăng ký demo CDE</a>
               <a class="btn btn-ghost" href="${url("lien-he.html?loai=bao-gia&sanpham=Cung%20c%E1%BA%A5p%20CDE")}">Yêu cầu báo giá</a>
             </div>
           </div>
@@ -140,7 +141,8 @@
               <p>BIMTECH hỗ trợ thiết lập quy trình ISO 19650 và đào tạo sử dụng trọn gói cho đội ngũ dự án.</p>
             </div>
             <div class="actions">
-              <a class="btn btn-white" href="${url("lien-he.html?loai=demo&sanpham=Cung%20c%E1%BA%A5p%20CDE")}">Đăng ký demo</a>
+              ${cde.loginUrl ? `<a class="btn btn-white" href="${esc(cde.loginUrl)}" target="_blank" rel="noopener"><i class="fas fa-sign-in-alt"></i> Đăng nhập Hệ thống CDE →</a>` : ""}
+              <a class="btn btn-outline-white" href="${url("lien-he.html?loai=demo&sanpham=Cung%20c%E1%BA%A5p%20CDE")}">Đăng ký demo</a>
               <a class="btn btn-outline-white" href="${url("giai-phap-bim.html")}">Xem Giải pháp BIM</a>
             </div>
           </div>

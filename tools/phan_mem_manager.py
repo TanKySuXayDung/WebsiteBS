@@ -1,6 +1,6 @@
 """Local admin + CLI tool for BSVN-WEBSITE:
 - Manage general software list (data/phan-mem.js)
-- Manage BSVN BIM Tools suite modules: BSVN-GT, SN, TN, ATGT, HG, THEP (data/bsvn-modules.js)
+- Manage BSVN BIM Tools suite modules: BSVN-GT, SN, TN, ATGT, HG, CAU (data/bsvn-modules.js)
 - Auto commit & push changes to GitHub (WebsiteBS)
 """
 
@@ -27,6 +27,7 @@ MODULES_FILE = ROOT_DIR / "data" / "bsvn-modules.js"
 CDE_FILE = ROOT_DIR / "data" / "cde.js"
 TEAM_FILE = ROOT_DIR / "data" / "nhan-su.js"
 PROJECTS_FILE = ROOT_DIR / "data" / "du-an.js"
+LIBRARY_FILE = ROOT_DIR / "data" / "thu-vien.js"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
 MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
 TEAM_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "nhan-su"
@@ -43,7 +44,7 @@ HEADER_COMMENT = """/* =========================================================
 
 MODULES_HEADER_COMMENT = """/* =====================================================================
    DỮ LIỆU: BỘ SẢN PHẨM CON TRONG BSVN BIM TOOLS
-   (BSVN-GT, BSVN-SN, BSVN-TN, BSVN-ATGT, BSVN-HG, BSVN-THEP...)
+   (BSVN-GT, BSVN-SN, BSVN-TN, BSVN-ATGT, BSVN-HG, BSVN-CAU...)
    ---------------------------------------------------------------------
    Thêm hoặc sửa tự động bằng http://127.0.0.1:8090/ hoặc lệnh --module.
    ===================================================================== */
@@ -72,6 +73,14 @@ PROJECTS_HEADER_COMMENT = """/* ================================================
    DỮ LIỆU: DỰ ÁN  (trang du-an.html, du-an-chi-tiet.html và trang chủ)
    ---------------------------------------------------------------------
    Thêm / sửa tự động tại http://127.0.0.1:8090/?tab=projects hoặc sửa tại đây.
+   ===================================================================== */
+
+"""
+
+LIBRARY_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: THƯ VIỆN TÀI LIỆU MIỄN PHÍ  (trang thu-vien.html)
+   ---------------------------------------------------------------------
+   Thêm tài liệu / gắn link tải tự động tại http://127.0.0.1:8090/?tab=library
    ===================================================================== */
 
 """
@@ -207,6 +216,14 @@ def _read_team_list() -> List[Dict[str, Any]]:
 
 def _write_team_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(TEAM_FILE, TEAM_HEADER_COMMENT, "nhanSu", items)
+
+
+def _read_library_list() -> List[Dict[str, Any]]:
+    return _read_js_array(LIBRARY_FILE, "thuVien")
+
+
+def _write_library_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(LIBRARY_FILE, LIBRARY_HEADER_COMMENT, "thuVien", items)
 
 
 def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str) -> str:
@@ -505,7 +522,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
   <header>
     <div>
       <h1>Quản lý Phần mềm &amp; Bộ BSVN BIM Tools · BIMTechVN</h1>
-      <p>Thêm hoặc sửa nhanh BSVN-GT, SN, TN, ATGT, HG, THEP (Giới thiệu · Link Video · Giá cả) và đẩy tự động lên GitHub</p>
+      <p>Thêm hoặc sửa nhanh BSVN-GT, SN, TN, ATGT, HG, CAU (Giới thiệu · Link Video · Giá cả) và đẩy tự động lên GitHub</p>
     </div>
     <div class="head-actions">
       <a class="btn btn-ghost" href="/site/cung-cap-bsvn-bim.html" target="_blank">Xem thử Cung cấp BSVN BIM</a>
@@ -516,7 +533,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
   <div class="mode-bar">
     <div class="mode-tabs">
       <button type="button" class="mode-tab active" id="tab-btn-modules" onclick="switchMode('modules')">
-        Bộ sản phẩm BSVN BIM Tools (GT · SN · TN · ATGT · HG · THEP)
+        Bộ sản phẩm BSVN BIM Tools (GT · SN · TN · ATGT · HG · CAU)
       </button>
       <button type="button" class="mode-tab" id="tab-btn-software" onclick="switchMode('software')">
         Danh sách Phần mềm chung
@@ -529,6 +546,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </button>
       <button type="button" class="mode-tab" id="tab-btn-projects" onclick="switchMode('projects')">
         Dự án (Ảnh · Video · Giới thiệu)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-library" onclick="switchMode('library')">
+        Thư viện Free (Link tải)
       </button>
     </div>
   </div>
@@ -548,8 +568,15 @@ ADMIN_HTML = r"""<!DOCTYPE html>
             <input type="text" id="mod-ma" required placeholder="VD: BSVN-GT" />
           </label>
           <label>
-            Giá cả *
+            Giá cả theo năm *
             <input type="text" id="mod-gia" value="Liên hệ" placeholder="VD: 2.500.000đ / năm hoặc Liên hệ" />
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+              <button type="button" class="btn btn-ghost btn-mini" onclick="document.getElementById('mod-gia').value='1.500.000đ / năm'">1.500.000đ / năm</button>
+              <button type="button" class="btn btn-ghost btn-mini" onclick="document.getElementById('mod-gia').value='2.500.000đ / năm'">2.500.000đ / năm</button>
+              <button type="button" class="btn btn-ghost btn-mini" onclick="document.getElementById('mod-gia').value='3.500.000đ / năm'">3.500.000đ / năm</button>
+              <button type="button" class="btn btn-ghost btn-mini" onclick="document.getElementById('mod-gia').value='5.000.000đ / năm'">5.000.000đ / năm</button>
+              <button type="button" class="btn btn-ghost btn-mini" onclick="document.getElementById('mod-gia').value='Liên hệ'">Liên hệ</button>
+            </div>
           </label>
         </div>
 
@@ -722,6 +749,10 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         <label>
           Tiêu đề chính
           <input type="text" id="cde-tieuDe" required />
+        </label>
+        <label>
+          Link đăng nhập nền tảng CDE (URL)
+          <input type="url" id="cde-loginUrl" placeholder="https://lachongcde.com/Login" />
         </label>
         <label>
           Mô tả ngắn đầu trang
@@ -945,6 +976,104 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE 6: QUẢN LÝ THƯ VIỆN FREE & LINK TẢI ========== -->
+  <main class="wrap hidden" id="pane-library">
+    <section class="panel">
+      <h2>
+        <span id="lib-heading">Thêm / Gắn Link tải Thư viện (Free Public)</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetLibForm()">+ Thêm tài liệu mới</button>
+      </h2>
+      <form id="lib-form">
+        <input type="hidden" id="lib-edit-id" value="" />
+        <label>
+          Tên tài liệu / Công cụ *
+          <input type="text" id="lib-tieuDe" required placeholder="VD: Bộ Lisp AutoCAD xuất bảng tọa độ" />
+        </label>
+
+        <div class="grid2">
+          <label>
+            Phần mềm *
+            <select id="lib-phanMem">
+              <option value="AutoCAD">AutoCAD</option>
+              <option value="Revit">Revit</option>
+              <option value="Civil 3D">Civil 3D</option>
+              <option value="InfraWorks">InfraWorks</option>
+              <option value="Navisworks">Navisworks</option>
+              <option value="Chung">Chung (BIM / CDE)</option>
+            </select>
+          </label>
+          <label>
+            Danh mục *
+            <select id="lib-danhMuc">
+              <option value="CAD">CAD / Lisp &amp; Block</option>
+              <option value="Revit Family">Revit Family</option>
+              <option value="Template">Template</option>
+              <option value="Tài liệu thiết kế">Tài liệu thiết kế</option>
+              <option value="Tài liệu BIM">Tài liệu BIM</option>
+              <option value="Biểu mẫu">Biểu mẫu</option>
+              <option value="Ebook">Ebook</option>
+              <option value="Video hướng dẫn">Video hướng dẫn</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Định dạng
+            <select id="lib-dinhDang">
+              <option value="ZIP">ZIP</option>
+              <option value="DWG">DWG</option>
+              <option value="RVT">RVT</option>
+              <option value="LSP">LSP</option>
+              <option value="PDF">PDF</option>
+              <option value="DOCX">DOCX</option>
+              <option value="XLSX">XLSX</option>
+              <option value="Video">Video</option>
+            </select>
+          </label>
+          <label>
+            Thông tin phụ (phiên bản, dung lượng)
+            <input type="text" id="lib-thongTin" placeholder="VD: Civil 3D 2024+ · 25 MB" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Link tải trực tiếp / Google Drive / OneDrive / YouTube *
+            <input type="url" id="lib-linkTai" placeholder="https://drive.google.com/... hoặc https://youtu.be/..." />
+          </label>
+          <label>
+            Chữ trên nút bấm (mặc định: Tải về miễn phí)
+            <input type="text" id="lib-nutText" value="Tải về miễn phí" placeholder="VD: Tải về miễn phí hoặc Xem video" />
+          </label>
+        </div>
+
+        <label>
+          Mô tả ngắn *
+          <textarea id="lib-moTa" rows="3" required placeholder="Mô tả công dụng tài liệu / bộ file để mọi người tải về dùng ngay..."></textarea>
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitLib(false)">
+            1. Lưu Thư viện (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitLib(true)">
+            2. Lưu Thư viện &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="lib-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách Thư viện Free (<span id="lib-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/thu-vien.html" target="_blank">Xem trang Thư viện</a>
+      </h2>
+      <div id="lib-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -964,6 +1093,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let currentProjGallery = [];
     let pendingProjCover = null;
     let pendingProjGallery = [];
+    let allLib = [];
 
     function switchMode(mode) {
       document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
@@ -971,11 +1101,13 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("pane-cde").classList.toggle("hidden", mode !== "cde");
       document.getElementById("pane-team").classList.toggle("hidden", mode !== "team");
       document.getElementById("pane-projects").classList.toggle("hidden", mode !== "projects");
+      document.getElementById("pane-library").classList.toggle("hidden", mode !== "library");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
       document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
       document.getElementById("tab-btn-team").classList.toggle("active", mode === "team");
       document.getElementById("tab-btn-projects").classList.toggle("active", mode === "projects");
+      document.getElementById("tab-btn-library").classList.toggle("active", mode === "library");
     }
 
     function extractYtId(raw) {
@@ -1092,7 +1224,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("mod-count").textContent = allModules.length;
       const list = document.getElementById("mod-list");
       list.innerHTML = allModules.map((m) => {
-        const thumb = m.anh ? `/site/${m.anh}` : "/site/assets/images/TKXTools.png";
+        const thumb = m.anh ? `/site/${m.anh}` : "/site/assets/images/BSVNTools.jpg";
         return `
           <div class="sw-row">
             <img src="${thumb}" alt="" />
@@ -1362,6 +1494,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       const data = await res.json();
       cdeData = data.cde || {};
       document.getElementById("cde-tieuDe").value = cdeData.tieuDe || "";
+      document.getElementById("cde-loginUrl").value = cdeData.loginUrl || "https://lachongcde.com/Login";
       document.getElementById("cde-moTaNgan").value = cdeData.moTaNgan || "";
       document.getElementById("cde-gioiThieu").value = cdeData.gioiThieu || "";
       document.getElementById("cde-loiIch").value = Array.isArray(cdeData.loiIch) ? cdeData.loiIch.join("\n") : "";
@@ -1376,6 +1509,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tieuDe: document.getElementById("cde-tieuDe").value.trim(),
+          loginUrl: document.getElementById("cde-loginUrl").value.trim(),
           moTaNgan: document.getElementById("cde-moTaNgan").value.trim(),
           gioiThieu: document.getElementById("cde-gioiThieu").value.trim(),
           loiIch: document.getElementById("cde-loiIch").value.split("\n").map((s) => s.trim()).filter(Boolean),
@@ -1406,7 +1540,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
             ? "team-status-box"
             : !document.getElementById("pane-projects").classList.contains("hidden")
               ? "proj-status-box"
-              : "status-box";
+              : !document.getElementById("pane-library").classList.contains("hidden")
+                ? "lib-status-box"
+                : "status-box";
       showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
@@ -1645,20 +1781,111 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       await loadProjects();
     }
 
+    // ---------- MODE 6: THƯ VIỆN FREE ----------
+    function resetLibForm() {
+      document.getElementById("lib-form").reset();
+      document.getElementById("lib-edit-id").value = "";
+      document.getElementById("lib-heading").textContent = "Thêm / Gắn Link tải Thư viện (Free Public)";
+      document.getElementById("lib-nutText").value = "Tải về miễn phí";
+    }
+
+    function editLib(id) {
+      const it = allLib.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("lib-edit-id").value = it.id || "";
+      document.getElementById("lib-heading").textContent = "Đang sửa tài liệu: " + (it.tieuDe || "");
+      document.getElementById("lib-tieuDe").value = it.tieuDe || "";
+      document.getElementById("lib-phanMem").value = it.phanMem || "AutoCAD";
+      document.getElementById("lib-danhMuc").value = it.danhMuc || "CAD";
+      document.getElementById("lib-dinhDang").value = it.dinhDang || "ZIP";
+      document.getElementById("lib-thongTin").value = Array.isArray(it.thongTin) ? it.thongTin.filter((v) => v !== "Tải tự do" && v !== "Xem tự do").join(" · ") : "";
+      const btn = Array.isArray(it.nut) && it.nut[0] ? it.nut[0] : null;
+      document.getElementById("lib-linkTai").value = btn && btn.href && btn.href !== "#danh-sach" ? btn.href : "";
+      document.getElementById("lib-nutText").value = btn && btn.href && btn.href !== "#danh-sach" ? btn.text : "Tải về miễn phí";
+      document.getElementById("lib-moTa").value = it.moTa || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadLib() {
+      const res = await fetch("/api/library");
+      const data = await res.json();
+      allLib = data.items || [];
+      document.getElementById("lib-count").textContent = allLib.length;
+      const box = document.getElementById("lib-list");
+      box.innerHTML = allLib.map((it) => {
+        const href = Array.isArray(it.nut) && it.nut[0] ? it.nut[0].href : "";
+        const hasLink = href && href !== "#danh-sach";
+        return `
+          <div class="sw-item">
+            <div>
+              <strong>${it.tieuDe || ""}</strong>
+              <small>${it.phanMem || ""} · ${it.danhMuc || ""} · ${hasLink ? "Đã gắn link tải" : "Chưa gắn link tải"}</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button type="button" class="btn btn-primary btn-mini" onclick='editLib(${JSON.stringify(it.id || "")})'>Gắn link / Sửa</button>
+              <button type="button" class="btn btn-danger btn-mini" onclick='deleteLib(${JSON.stringify(it.id || "")}, ${JSON.stringify(it.tieuDe || "")})'>Xóa</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function submitLib(pushToGithub) {
+      const tieuDe = document.getElementById("lib-tieuDe").value.trim();
+      const moTa = document.getElementById("lib-moTa").value.trim();
+      if (!tieuDe || !moTa) {
+        showStatus("lib-status-box", "Vui lòng nhập Tên tài liệu và Mô tả ngắn.", false);
+        return;
+      }
+      showStatus("lib-status-box", pushToGithub ? "Đang lưu thư viện & đẩy lên GitHub..." : "Đang lưu thư viện...", true);
+      const res = await fetch("/api/library/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("lib-edit-id").value.trim(),
+          tieuDe,
+          phanMem: document.getElementById("lib-phanMem").value,
+          danhMuc: document.getElementById("lib-danhMuc").value,
+          dinhDang: document.getElementById("lib-dinhDang").value,
+          thongTinRaw: document.getElementById("lib-thongTin").value.trim(),
+          linkTai: document.getElementById("lib-linkTai").value.trim(),
+          nutText: document.getElementById("lib-nutText").value.trim(),
+          moTa,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("lib-status-box", data.message, true);
+        await loadLib();
+      } else {
+        showStatus("lib-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteLib(id, name) {
+      if (!confirm(`Xóa tài liệu '${name}'?`)) return;
+      const res = await fetch("/api/library/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      showStatus("lib-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadLib();
+    }
+
     (async function initApp() {
-      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects()]);
+      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib()]);
       const qp = new URLSearchParams(location.search);
       const tab = qp.get("tab");
-      if (tab && ["modules", "software", "cde", "team", "projects"].includes(tab)) {
+      if (tab && ["modules", "software", "cde", "team", "projects", "library"].includes(tab)) {
         switchMode(tab);
       }
       const editId = qp.get("edit");
-      if (tab === "team" && editId) {
-        editTeam(editId);
-      }
-      if (tab === "projects" && editId) {
-        editProject(editId);
-      }
+      if (tab === "modules" && editId) editModule(editId);
+      if (tab === "team" && editId) editTeam(editId);
+      if (tab === "projects" && editId) editProject(editId);
+      if (tab === "library" && editId) editLib(editId);
     })();
   </script>
 </body>
@@ -1732,6 +1959,13 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
 
+        if path == "/api/library":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_library_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
         if path == "/site" or path.startswith("/site/"):
             rel = urllib.parse.unquote(path[len("/site") :].lstrip("/")) or "index.html"
             target = (ROOT_DIR / rel).resolve()
@@ -1769,6 +2003,7 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
 
                 updated = {
                     "tieuDe": str(payload.get("tieuDe") or existing.get("tieuDe") or "").strip(),
+                    "loginUrl": str(payload.get("loginUrl") or existing.get("loginUrl") or "").strip(),
                     "moTaNgan": str(payload.get("moTaNgan") or "").strip(),
                     "anh": img_path,
                     "gioiThieu": str(payload.get("gioiThieu") or "").strip(),
@@ -2126,6 +2361,92 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                 if img_dir.is_dir():
                     shutil.rmtree(img_dir, ignore_errors=True)
                 self._send_json(200, {"ok": True, "message": f"Đã xóa dự án '{del_id}'."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/library/save":
+            try:
+                payload = self._read_json()
+                tieu_de = str(payload.get("tieuDe") or "").strip()
+                mo_ta = str(payload.get("moTa") or "").strip()
+                if not tieu_de or not mo_ta:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Tên tài liệu hoặc Mô tả ngắn."})
+                    return
+
+                items = _read_library_list()
+                edit_id = str(payload.get("editId") or "").strip()
+                item_id = edit_id or _slugify_vi(tieu_de)
+                if not edit_id:
+                    existing_ids = {str(x.get("id") or "") for x in items}
+                    base_id = item_id
+                    n = 2
+                    while item_id in existing_ids:
+                        item_id = f"{base_id}-{n}"
+                        n += 1
+
+                phan_mem = str(payload.get("phanMem") or "AutoCAD").strip()
+                danh_muc = str(payload.get("danhMuc") or "CAD").strip()
+                dinh_dang = str(payload.get("dinhDang") or "ZIP").strip()
+                link_tai = str(payload.get("linkTai") or "").strip()
+                nut_text = str(payload.get("nutText") or "").strip() or (
+                    "Xem video miễn phí" if dinh_dang == "Video" else "Tải về miễn phí"
+                )
+                mau_nhan = "do" if phan_mem == "AutoCAD" else ("vang" if phan_mem == "Civil 3D" else ("xam" if phan_mem in ("Navisworks", "Chung") else "xanh"))
+                thong_tin_raw = str(payload.get("thongTinRaw") or "").strip()
+                thong_tin = [s.strip() for s in re.split(r"[·|]", thong_tin_raw) if s.strip()]
+                thong_tin.append("Tải tự do")
+
+                new_item: Dict[str, Any] = {
+                    "id": item_id,
+                    "tieuDe": tieu_de,
+                    "danhMuc": danh_muc,
+                    "dinhDang": dinh_dang,
+                    "phi": "Miễn phí",
+                    "phanMem": phan_mem,
+                    "nhan": "Free · Public",
+                    "mauNhan": mau_nhan,
+                    "moTa": mo_ta,
+                    "the": [phan_mem, dinh_dang, "Miễn phí"],
+                    "thongTin": thong_tin,
+                    "ngay": time.strftime("%Y-%m-%d"),
+                    "nut": [{"text": nut_text if link_tai else "Đang cập nhật link tải", "href": link_tai or "#danh-sach"}],
+                }
+
+                idx_pos = next((i for i, x in enumerate(items) if str(x.get("id") or "") == edit_id), -1) if edit_id else -1
+                if idx_pos >= 0:
+                    items[idx_pos] = new_item
+                else:
+                    items.insert(0, new_item)
+
+                _write_library_list(items)
+                msg = f"Đã lưu tài liệu Free '{tieu_de}' vào data/thu-vien.js! Xem thử tại /site/thu-vien.html"
+
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat thu vien free: {tieu_de}")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": push_res["ok"],
+                            "item": new_item,
+                            "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"],
+                        },
+                    )
+                    return
+
+                self._send_json(200, {"ok": True, "item": new_item, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/library/delete":
+            try:
+                payload = self._read_json()
+                del_id = str(payload.get("id") or "").strip()
+                items = _read_library_list()
+                remaining = [x for x in items if str(x.get("id") or "") != del_id]
+                _write_library_list(remaining)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa tài liệu '{del_id}'."})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
