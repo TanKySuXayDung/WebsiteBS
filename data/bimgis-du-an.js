@@ -12,7 +12,7 @@ window.DATA.bimGisFallback = [
     anh: "assets/images/hero-bim-tech.jpg",
     model_count: 1,
     created_at: "2026-12-08T12:08:06.078444+00:00",
-    moTa: "Mô hình công trình hạ tầng khu vực Vĩnh Hy tích hợp trên nền bản đồ địa hình 3D CesiumJS.",
+    moTa: "Mô hình công trình hạ tầng khu vực Vĩnh Hy tích hợp trên nền bản đồ số 3D BIM-GIS.",
     heToaDo: "WGS84 / VN-2000",
   },
   {

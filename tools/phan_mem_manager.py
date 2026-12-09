@@ -304,7 +304,7 @@ def _merged_bimgis_payload() -> Dict[str, Any]:
             "anh": c.get("anh") or "assets/images/hero-bim-tech.jpg",
             "model_count": p.get("model_count", c.get("model_count", 1)),
             "created_at": p.get("created_at") or c.get("created_at") or "",
-            "moTa": c.get("moTa") or "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS.",
+            "moTa": c.get("moTa") or "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ số 3D (WGS84 / VN-2000).",
             "heToaDo": c.get("heToaDo") or "WGS84 / VN-2000",
             "linkUrl": c.get("linkUrl") or "",
         })
