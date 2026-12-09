@@ -48,7 +48,7 @@ window.DATA.bsvnModules = [
     "ten": "Hố ga & Cống ngang đường chi tiết",
     "gioiThieu": "Tự động hóa thiết kế hố ga, cống ngang đường (cống tròn/cống hộp), cửa xả định hình và xuất bản vẽ chi tiết kèm khối lượng.",
     "youtube": "",
-    "gia": "680.000đ / năm",
+    "gia": "Liên hệ",
     "anh": "assets/images/bsvn-modules/bsvn-hg.jpg"
   },
   {
