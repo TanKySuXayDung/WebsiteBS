@@ -139,7 +139,15 @@
         (!q || JSON.stringify(x).toLowerCase().includes(q))
       );
       if (limit) list = list.slice(0, limit);
-      grid.innerHTML = list.length ? list.map((x) => card(x, style, sourceName)).join("") : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
+      const addProjectCard = isLocalHost && sourceName === "duAn"
+        ? `<a class="card member-add-slot" href="http://127.0.0.1:8090/?tab=projects" target="_blank" rel="noopener" style="border:1.5px dashed #93c5fd;background:#f8fafc;text-decoration:none;color:inherit;justify-content:center;align-items:center;text-align:center;padding:28px 20px;min-height:240px;">
+             <div class="member-plus-circle" style="margin:0 auto 14px;"><i class="fas fa-plus"></i></div>
+             <h3 style="font-size:18px;margin-bottom:6px;">Thêm / Chỉnh sửa Dự án</h3>
+             <p style="font-size:14px;color:var(--muted);">Tải nhiều ảnh · Gắn video YouTube · Nhập giới thiệu chi tiết &amp; Đẩy GitHub</p>
+           </a>`
+        : "";
+      const cardsOut = list.map((x) => card(x, style, sourceName)).join("") + addProjectCard;
+      grid.innerHTML = cardsOut ? cardsOut : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
     }
 
     if (html) {
