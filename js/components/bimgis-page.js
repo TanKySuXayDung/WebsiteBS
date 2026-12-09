@@ -44,7 +44,7 @@
         anh: custom.anh || "assets/images/hero-bim-tech.jpg",
         model_count: p.model_count ?? custom.model_count ?? 1,
         created_at: p.created_at || custom.created_at || "",
-        moTa: custom.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS (WGS84 / VN-2000).",
+        moTa: custom.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ số 3D (WGS84 / VN-2000).",
         heToaDo: custom.heToaDo || "WGS84 / VN-2000",
         linkUrl: custom.linkUrl || "",
       });
@@ -97,7 +97,7 @@
                     <span class="badge badge-xanh">${count} mô hình</span>
                   </div>
                   <h3><a href="${openHref}" target="_blank" rel="noopener">${esc(p.name || p.id)}</a></h3>
-                  <p>${esc(p.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS (WGS84 / VN-2000).")}</p>
+                  <p>${esc(p.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ số 3D (WGS84 / VN-2000).")}</p>
                   <div class="meta">
                     ${dateStr ? `<span><i class="far fa-calendar"></i> ${esc(dateStr)}</span>` : ""}
                     <span><i class="fas fa-hashtag"></i> ${esc(p.id)}</span>
