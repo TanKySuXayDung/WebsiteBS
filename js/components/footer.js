@@ -24,10 +24,11 @@
             </div>
           </div>
           <div>
-            <h4>Lĩnh vực</h4>
-            <a href="${url("giai-phap-bim.html")}">Giải pháp BIM</a>
-            <a href="${url("phan-mem.html")}">Phần mềm &amp; Công cụ</a>
-            <a href="${url("giai-phap-bim.html#dao-tao")}">Đào tạo &amp; Chuyển giao</a>
+            <h4>Giải pháp &amp; Dịch vụ</h4>
+            <a href="${url("cung-cap-bsvn-bim.html")}">Bộ công cụ BSVN BIM</a>
+            <a href="${url("cung-cap-cde.html")}">Nền tảng CDE</a>
+            <a href="${url("bim-gis-3d.html")}">BIM GIS 3D</a>
+            <a href="${url("dich-vu.html")}">Dịch vụ tư vấn BIM</a>
           </div>
           <div>
             <h4>Tài nguyên</h4>

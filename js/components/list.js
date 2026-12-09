@@ -30,22 +30,35 @@
 
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  function card(it, style) {
+  const isLocalHost =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+
+  function card(it, style, source) {
     if (style === "logo") {
       const img = `<img src="${url(it.anh)}" alt="${esc(it.tieuDe)}">`;
       return `<div class="logo-card" title="${esc(it.tieuDe)}">${it.link ? `<a href="${url(it.link)}" target="_blank" rel="noopener">${img}</a>` : img}</div>`;
     }
 
-    const detailHref =
-      it.link ||
-      (it.id && (it.gioiThieu || it.youtube || (it.hinhAnh && it.hinhAnh.length) || (it.tinhNang && it.tinhNang.length))
-        ? `phan-mem/chi-tiet.html?id=${encodeURIComponent(it.id)}`
-        : "");
+    const detailBase = source === "duAn" ? "du-an-chi-tiet.html" : "phan-mem/chi-tiet.html";
+    const hasRichDetail = Boolean(
+      it.id &&
+      (source === "duAn" ||
+        it.gioiThieu ||
+        it.youtube ||
+        (it.hinhAnh && it.hinhAnh.length) ||
+        (it.tinhNang && it.tinhNang.length))
+    );
+    const detailHref = it.link || (hasRichDetail ? `${detailBase}?id=${encodeURIComponent(it.id)}` : "");
     const tags = (it.the || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
     const info = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
     const rawBtns = (it.nut || []).slice();
     if (!rawBtns.some((b) => b.href === detailHref) && detailHref && !it.link) {
       rawBtns.unshift({ text: it.youtube ? "Giới thiệu & Video" : "Xem chi tiết", href: detailHref });
+    }
+    if (isLocalHost && source === "duAn" && it.id) {
+      rawBtns.push({ text: "Sửa dự án", href: `http://127.0.0.1:8090/?tab=projects&edit=${encodeURIComponent(it.id)}` });
     }
     const btns = rawBtns.map((b, i) =>
       `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(b.text)}</a>`
@@ -74,7 +87,8 @@
   }
 
   function setup(box) {
-    const all = (window.DATA[box.dataset.source] || []).slice();
+    const sourceName = box.dataset.source;
+    const all = (window.DATA[sourceName] || []).slice();
     const style = box.dataset.style || "";
     const limit = parseInt(box.dataset.limit || "0", 10);
     const fields = (box.dataset.filter || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -119,7 +133,7 @@
         (!q || JSON.stringify(x).toLowerCase().includes(q))
       );
       if (limit) list = list.slice(0, limit);
-      grid.innerHTML = list.length ? list.map((x) => card(x, style)).join("") : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
+      grid.innerHTML = list.length ? list.map((x) => card(x, style, sourceName)).join("") : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
     }
 
     if (html) {

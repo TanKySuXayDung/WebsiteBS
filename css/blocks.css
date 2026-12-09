@@ -62,6 +62,51 @@
 .member .role { color: var(--primary); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .member p { font-size: 15px; color: var(--muted); }
 .member .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.member-placeholder {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.member-add-slot {
+  text-decoration: none;
+  color: inherit;
+  transition: 0.2s;
+}
+.member-add-slot:hover {
+  border-color: var(--primary);
+  background: #eff6ff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.member-plus-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--primary);
+  background: #eef4ff;
+  color: var(--primary);
+  font-size: 28px;
+}
+.member-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-mini-link { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+.team-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14.5px;
+}
 
 /* Bổ sung trang Giới thiệu chuyên sâu */
 .hero-sublinks { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

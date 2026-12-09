@@ -7,7 +7,7 @@ window.CONTACT = {
   slogan: "Giải pháp Thiết kế – BIM – Công nghệ – Phần mềm xây dựng",
   address: "Số 40, ngách 896/72 Đ. Nguyễn Khoái, Hà Nội, Việt Nam",
   phone: "0948293222",
-  email: "civinabimtech@gmail.com",
+  email: "bimsolutionvietnam.ltd@gmail.com",
 
   facebook: "https://www.facebook.com/BIM360Group",
   zalo: "https://zalo.me/0948293222",

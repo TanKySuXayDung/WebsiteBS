@@ -104,3 +104,38 @@
 }
 .bsvn-modal-close { background: none; border: 0; color: #cbd5e1; font-size: 20px; cursor: pointer; }
 .bsvn-modal-close:hover { color: #fff; }
+
+/* Thẻ danh mục Thư viện theo phần mềm */
+.sw-cat.active {
+  border-color: var(--primary);
+  background: #eff6ff;
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.sw-cat .lib-count {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+.sw-cat.active .lib-count {
+  background: var(--primary);
+  color: #fff;
+}
+.lib-active-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.lib-active-bar strong { color: var(--primary); }
