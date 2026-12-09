@@ -1,11 +1,5 @@
 <!DOCTYPE html>
 <html lang="vi">
-<!-- <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BIMTECH SOLUTION</title>
-    <link rel="stylesheet" href="style.css">
-</head> -->
 <head>
      <!-- ================= BASIC ================= -->
     <meta charset="UTF-8">
@@ -22,9 +16,9 @@
     <meta name="robots" content="index, follow">
 
   <!-- ================= FAVICON (RẤT QUAN TRỌNG) ================= -->
-  <link rel="icon" href="/assets/images/icon/favicon-48.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/images/icon/favicon-48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/icon/apple-touch-icon.png">
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/images/icon/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/icon/apple-touch-icon.png">
 
     <!-- ================= OPEN GRAPH (HIỂN THỊ ĐẸP KHI SHARE) ================= -->
     <meta property="og:title" content="BIMTechVN | Tư vấn BIM – Chuyển đổi số xây dựng">
@@ -69,37 +63,18 @@
     }
     </script>
 
-    <!-- 🔹 Open Graph (hiển thị đẹp khi share Facebook / Zalo) -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="BIMTechVN | Tư vấn BIM & Chuyển đổi số xây dựng">
-    <meta property="og:description"
-          content="Tiên phong ứng dụng BIM, Revit, Civil 3D và lập trình API cho các dự án xây dựng.">
-    <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
-    <meta property="og:url" content="https://bimtechvn.com">
-
     <!-- 🔹 CSS -->
      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/main.css">   <!-- CSS chung -->
+    <link rel="stylesheet" href="css/home.css">   <!-- CSS riêng trang chủ -->
+    <script src="js/app.js"></script>             <!-- nạp menu, chân trang, dữ liệu -->
 </head>
 
 <body>
 
-<!-- HEADER -->
-<header class="header">
-    <div class="logo">
-        <img src="assets/images/BS-Logo.png" alt="BIMTECH">
-        <span class="red">BIM<span class="blue">TECH</span></span>
-    </div>
-    <nav class="menu">
-        <a href="#home">Trang chủ</a>
-        <a href="#about">Giới thiệu</a>
-        <a href="#services">Dịch vụ</a>
-        <a href="#projects">Dự án</a>
-        <a href="#team">Đội ngũ</a>
-        <a href="#contact">Liên hệ</a>
-    </nav>
-</header>
+<!-- MENU: tự chèn từ js/config/menu.js -->
+<div id="site-header"></div>
 
 <!-- HERO -->
 <section id="home" class="hero">
@@ -110,8 +85,28 @@
             Tiên phong ứng dụng công nghệ BIM, tối ưu hiệu quả<br>
             và tiết kiệm chi phí cho các dự án xây dựng.
         </p>
-        <a href="#about" class="btn-hero">Tìm hiểu ngay</a>
+        <a href="#linh-vuc" class="btn-hero">Tìm hiểu ngay</a>
+        <a href="lien-he.html?loai=tu-van" class="btn-hero btn-hero-outline">Nhận tư vấn</a>
     </div>
+</section>
+
+
+<!-- ========== LĨNH VỰC HOẠT ĐỘNG (4 trụ cột) ========== -->
+<section id="linh-vuc" class="blk">
+  <div class="container">
+    <h2 class="blk-title">Giải pháp Thiết kế – BIM – Công nghệ – Phần mềm</h2>
+    <p class="blk-lead">Bốn lĩnh vực hoạt động chính của BIMTECH.</p>
+    <div class="grid">
+      <a class="feature pillar" href="thiet-ke-tu-van.html"><div class="ico"><i class="fas fa-pen-ruler"></i></div>
+        <h3>Thiết kế & Tư vấn</h3><p>Kiến trúc, kết cấu, MEP, thẩm tra và giám sát thiết kế.</p></a>
+      <a class="feature pillar" href="giai-phap-bim.html"><div class="ico"><i class="fas fa-cube"></i></div>
+        <h3>Giải pháp BIM</h3><p>Mô hình, phối hợp, Clash Detection, BIM 4D/5D, đào tạo.</p></a>
+      <a class="feature pillar" href="cong-nghe.html"><div class="ico"><i class="fas fa-microchip"></i></div>
+        <h3>Công nghệ</h3><p>Chuyển đổi số, tự động hóa thiết kế, Digital Twin.</p></a>
+      <a class="feature pillar" href="phan-mem.html"><div class="ico"><i class="fas fa-laptop-code"></i></div>
+        <h3>Phần mềm</h3><p>TKX BIM Tools, tool API theo yêu cầu, tư vấn phần mềm.</p></a>
+    </div>
+  </div>
 </section>
 
 <!-- ABOUT -->
@@ -305,57 +300,9 @@
     Minh chứng cho năng lực và kinh nghiệm của chúng tôi qua các công trình thực tế.
   </p>
 
-  <div class="carousel">
-    <button class="nav prev">&#10094;</button>
-    <div class="carousel-viewport">
-      <div class="carousel-track">
-        <!-- Trang 1 -->
-        <div class="carousel-page">
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Landmark 81">
-            <h3>Landmark 81</h3>
-            <p>Phối hợp kết cấu & MEP</p>
-          </div>
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Sân Bay Long Thành">
-            <h3>Sân Bay Long Thành</h3>
-            <p>Mô phỏng 4D tiến độ thi công</p>
-          </div>
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="KĐT Ecopark">
-            <h3>KĐT Ecopark</h3>
-            <p>Quản lý hạ tầng bằng BIM</p>
-          </div>
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Dự án 4">
-            <h3>Dự án 4</h3>
-            <p>Mô tả dự án</p>
-          </div>
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Dự án 5">
-            <h3>Dự án 5</h3>
-            <p>Mô tả dự án</p>
-          </div>
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Dự án 6">
-            <h3>Dự án 6</h3>
-            <p>Mô tả dự án</p>
-          </div>
-        </div>
-
-        <!-- Trang 2 -->
-        <div class="carousel-page">
-          <div class="project-card">
-            <img src="assets/images/background.jpg" alt="Dự án 7">
-            <h3>Dự án 7</h3>
-            <p>Mô tả dự án</p>
-          </div>
-          <!-- thêm tối đa 5 dự án nữa -->
-        </div>
-      </div>
-    </div>
-    <button class="nav next">&#10095;</button>
-  </div>
+  <!-- Danh sách lấy từ data/du-an.js (các dự án có noiBat: true) -->
+  <div class="container"><div class="data-list" data-source="duAn" data-noi-bat="true" data-limit="6"></div>
+  <p style="margin-top:20px"><a class="btn btn-ghost" href="du-an.html">Xem tất cả dự án →</a></p></div>
 </section>
 
 <!-- Nen tang-->
@@ -528,56 +475,32 @@
     Chúng tôi tự hào được đồng hành cùng nhiều khách hàng uy tín đến từ nhiều vai trò khác nhau.
   </p>
 
-  <div class="carousel">
-    <button class="nav prev">&#10094;</button>
-
-    <div class="carousel-viewport">
-      <div class="carousel-track">
-
-        <!-- Trang 1 -->
-        <div class="carousel-page partner-page">
-          <div class="partner-card">
-            <img src="assets/images/UTC.png" alt="Partner 1">
-          </div>
-          <div class="partner-card">
-            <img src="assets/images/ThanhAn.png" alt="Partner 2">
-          </div>
-          <div class="partner-card">
-            <img src="assets/images/KTV.png" alt="Partner 3">
-          </div>
-          <div class="partner-card">
-            <img src="assets/images/Tedi.png" alt="Partner 4">
-          </div>
-          <div class="partner-card">
-            <img src="assets/images/TDP.png" alt="Partner 5">
-          </div>
-          <div class="partner-card">
-            <img src="assets/images/Heco.png" alt="Partner 6">
-          </div>
-           <div class="partner-card">
-            <img src="assets/images/TVTN.png" alt="Partner 6">
-          </div>
-           <div class="partner-card">
-            <img src="assets/images/BS-Logo.png" alt="Partner 6">
-          </div>
-           <div class="partner-card">
-            <img src="assets/images/BS-Logo.png" alt="Partner 6">
-          </div>
-        </div>
-
-        <!-- Trang 2 -->
-        <div class="carousel-page partner-page">
-          <div class="partner-card">
-            <img src="assets/images/BS-Logo.png" alt="Partner 7">
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <button class="nav next">&#10095;</button>
+  <!-- Logo lấy từ data/doi-tac.js -->
+  <div class="container"><div class="data-list" data-source="doiTac" data-style="logo"></div></div>
+</section>
+<!-- ========== PHẦN MỀM NỔI BẬT (data/phan-mem.js, noiBat: true) ========== -->
+<section class="blk soft">
+  <div class="container">
+    <h2 class="blk-title">Phần mềm nổi bật</h2>
+    <p class="blk-lead">Công cụ do BIMTECH phát triển và phần mềm chúng tôi tư vấn, đào tạo.</p>
+    <div class="data-list" data-source="phanMem" data-noi-bat="true" data-limit="3"></div>
+    <p style="text-align:center;margin-top:24px"><a class="btn btn-primary" href="phan-mem.html">Xem danh mục phần mềm →</a></p>
   </div>
 </section>
+
+<!-- ========== TÀI LIỆU + TIN TỨC MỚI ========== -->
+<section class="blk">
+  <div class="container">
+    <h2 class="blk-title">Tin tức & Tài liệu mới</h2>
+    <p class="blk-lead">Kiến thức BIM, hướng dẫn phần mềm và tài nguyên chuyên ngành.</p>
+    <div class="data-list" data-source="tinTuc" data-limit="3"></div>
+    <p style="text-align:center;margin-top:24px">
+      <a class="btn btn-ghost" href="tin-tuc.html">Tất cả tin tức</a>
+      <a class="btn btn-ghost" href="thu-vien.html">Thư viện tài liệu</a>
+    </p>
+  </div>
+</section>
+
 <hr>
 <!-- CONTACT -->
 <section id="contact" class="contact-section">
@@ -615,30 +538,16 @@
 <!-- Cột phải: Form -->
 <div class="contact-form">
   <h3>Gửi yêu cầu tư vấn</h3>
-<form action="https://formspree.io/f/mbdjngbq" method="POST"> 
+<form class="js-contact-form" action="https://formspree.io/f/mbdjngbq" method="POST"> 
   <input type="text" name="name" placeholder="Họ và Tên *" required> 
   <input type="email" name="email" placeholder="Email *" required> 
   <input type="tel" name="phone" placeholder="Số điện thoại"> 
   <textarea name="message" placeholder="Nội dung yêu cầu của bạn..." rows="5"></textarea> 
-  <button type="submit">Gửi đi</button> </form>
-
-  <!-- Thông báo -->
-  <p id="formMessage" style="display:none; color:green; margin-top:10px;">
-    ✅ Yêu cầu của bạn đã được gửi thành công!
-  </p>
+  <button type="submit">Gửi yêu cầu</button>
+  <p class="form-message"></p>
+</form>
 </div>
 
-<script>
-  const form = document.getElementById('contactForm');
-  const message = document.getElementById('formMessage');
-
-  form.addEventListener('submit', function() {
-    // Khi người dùng bấm nút gửi, hiện thông báo
-    message.style.display = 'block';
-    // Xóa nội dung form cho gọn
-    form.reset();
-  });
-</script>
 
   </div>
 </section>
@@ -649,6 +558,7 @@
 
 
 
-<script src="carousel.js"></script>
+<!-- CHÂN TRANG: tự chèn -->
+<div id="site-footer"></div>
 </body>
 </html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin tức & Kiến thức | BIMTechVN</title>
+  <meta name="description" content="Tin doanh nghiệp, tin ngành xây dựng, kiến thức BIM, hướng dẫn phần mềm và chia sẻ kỹ thuật.">
+  <meta property="og:title" content="Tin tức & Kiến thức | BIMTechVN">
+  <meta property="og:description" content="Tin doanh nghiệp, tin ngành xây dựng, kiến thức BIM, hướng dẫn phần mềm và chia sẻ kỹ thuật.">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<div id="site-header"></div>   <!-- menu tự chèn từ js/config/menu.js -->
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Tin tức & Kiến thức</span></div>
+  <h1>Tin tức & Kiến thức</h1>
+  <p>Tin doanh nghiệp, tin ngành, kiến thức BIM và hướng dẫn phần mềm.</p>
+</section>
+
+<section class="blk">
+  <div class="container">
+    <!-- Danh sách bài viết lấy từ data/tin-tuc.js -->
+    <div class="data-list" data-source="tinTuc" data-filter="danhMuc" data-search="true"></div>
+  </div>
+</section>
+
+<div id="site-footer"></div>   <!-- chân trang tự chèn -->
+
+</body>
+</html>

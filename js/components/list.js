@@ -1,0 +1,150 @@
+/* =====================================================================
+   LIST.JS — tự vẽ danh sách thẻ (card) từ các file trong thư mục data/
+   ---------------------------------------------------------------------
+   Cách dùng trong HTML:
+     <div class="data-list" data-source="duAn"></div>
+
+   Tùy chọn (thêm vào thẻ div):
+     data-source="duAn"            -> tên mảng dữ liệu (duAn, phanMem, thuVien, tinTuc, doiTac)
+     data-filter="danhMuc"         -> 1 trường  : hiện nút lọc dạng chip
+     data-filter="danhMuc,dinhDang"-> nhiều trường: hiện ô chọn (select)
+     data-search="true"            -> hiện ô tìm kiếm
+     data-limit="3"                -> chỉ hiện N mục đầu (dùng ở trang chủ)
+     data-style="logo"             -> kiểu thẻ chỉ có logo (đối tác)
+     data-noi-bat="true"           -> chỉ lấy mục có noiBat: true
+     data-danh-muc="Dự án BIM"     -> chỉ lấy mục thuộc 1 danh mục cố định
+   Mặc định danh sách sắp xếp theo "ngay" mới nhất (nếu có).
+   ===================================================================== */
+
+(function () {
+  const url = window.siteUrl;
+
+  // Tên hiển thị cho các bộ lọc
+  const FILTER_LABEL = {
+    danhMuc: "Danh mục",
+    dinhDang: "Định dạng",
+    phi: "Miễn phí / Trả phí",
+    phanMem: "Phần mềm",
+    nguon: "Nguồn",
+  };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function card(it, style) {
+    if (style === "logo") {
+      const img = `<img src="${url(it.anh)}" alt="${esc(it.tieuDe)}">`;
+      return `<div class="logo-card" title="${esc(it.tieuDe)}">${it.link ? `<a href="${url(it.link)}" target="_blank" rel="noopener">${img}</a>` : img}</div>`;
+    }
+
+    const detailHref =
+      it.link ||
+      (it.id && (it.gioiThieu || it.youtube || (it.hinhAnh && it.hinhAnh.length) || (it.tinhNang && it.tinhNang.length))
+        ? `phan-mem/chi-tiet.html?id=${encodeURIComponent(it.id)}`
+        : "");
+    const tags = (it.the || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+    const info = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
+    const rawBtns = (it.nut || []).slice();
+    if (!rawBtns.some((b) => b.href === detailHref) && detailHref && !it.link) {
+      rawBtns.unshift({ text: it.youtube ? "Giới thiệu & Video" : "Xem chi tiết", href: detailHref });
+    }
+    const btns = rawBtns.map((b, i) =>
+      `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(b.text)}</a>`
+    ).join("");
+    const ngay = it.ngay ? `<span><i class="far fa-calendar"></i> ${new Date(it.ngay).toLocaleDateString("vi-VN")}</span>` : "";
+    const ytBadge = it.youtube ? `<span class="badge badge-youtube"><i class="fab fa-youtube"></i> Video</span>` : "";
+
+    return `
+      <article class="card">
+        ${it.anh ? `<a class="card-img${it.anhLogo ? " is-logo" : ""}" href="${url(detailHref || "#")}"><img src="${url(it.anh)}" alt="${esc(it.tieuDe)}" loading="lazy"></a>` : ""}
+        <div class="card-body">
+          <div class="card-top">
+            ${it.danhMuc ? `<span class="cat">${esc(it.danhMuc)}</span>` : ""}
+            <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+              ${ytBadge}
+              ${it.nhan ? `<span class="badge badge-${esc(it.mauNhan || "xanh")}">${esc(it.nhan)}</span>` : ""}
+            </span>
+          </div>
+          <h3>${detailHref ? `<a href="${url(detailHref)}">${esc(it.tieuDe)}</a>` : esc(it.tieuDe)}</h3>
+          ${it.moTa ? `<p>${esc(it.moTa)}</p>` : ""}
+          ${tags ? `<div class="tags">${tags}</div>` : ""}
+          ${info || ngay ? `<div class="meta">${ngay}${info}</div>` : ""}
+          ${btns ? `<div class="card-actions">${btns}</div>` : ""}
+        </div>
+      </article>`;
+  }
+
+  function setup(box) {
+    const all = (window.DATA[box.dataset.source] || []).slice();
+    const style = box.dataset.style || "";
+    const limit = parseInt(box.dataset.limit || "0", 10);
+    const fields = (box.dataset.filter || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+    let items = box.dataset.noiBat === "true" ? all.filter((x) => x.noiBat) : all;
+    if (box.dataset.danhMuc) items = items.filter((x) => x.danhMuc === box.dataset.danhMuc);
+    items.sort((a, b) => (b.ngay || "").localeCompare(a.ngay || ""));
+
+    // Thanh công cụ: tìm kiếm + lọc
+    const state = { q: "" };
+    const tools = document.createElement("div");
+    tools.className = "list-tools";
+    let html = "";
+
+    if (box.dataset.search === "true") {
+      html += `<div class="search"><i class="fas fa-search"></i><input type="search" placeholder="Tìm kiếm theo tên, từ khóa..."></div>`;
+    }
+    const values = (f) => [...new Set(items.map((x) => x[f]).filter(Boolean))];
+
+    if (fields.length === 1) {
+      const f = fields[0];
+      state[f] = "";
+      html += `<div class="chips" data-field="${f}"><button class="chip active" data-v="">Tất cả</button>${values(f).map((v) => `<button class="chip" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`;
+    } else if (fields.length > 1) {
+      html += `<div class="selects">${fields.map((f) => {
+        state[f] = "";
+        return `<select data-field="${f}"><option value="">${FILTER_LABEL[f] || f}: tất cả</option>${values(f).map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+      }).join("")}</div>`;
+    }
+
+    // Cho phép mở sẵn bộ lọc qua đường dẫn, ví dụ: phan-mem.html?danhMuc=Plugin%20%26%20Add-in
+    const params = new URLSearchParams(location.search);
+    fields.forEach((f) => { if (params.get(f)) state[f] = params.get(f); });
+
+    const grid = document.createElement("div");
+    grid.className = style === "logo" ? "logo-grid" : "card-grid";
+
+    function draw() {
+      const q = state.q.toLowerCase();
+      let list = items.filter((x) =>
+        fields.every((f) => !state[f] || x[f] === state[f]) &&
+        (!q || JSON.stringify(x).toLowerCase().includes(q))
+      );
+      if (limit) list = list.slice(0, limit);
+      grid.innerHTML = list.length ? list.map((x) => card(x, style)).join("") : `<p class="empty">Chưa có nội dung phù hợp.</p>`;
+    }
+
+    if (html) {
+      tools.innerHTML = html;
+      box.appendChild(tools);
+      const input = tools.querySelector("input");
+      if (input) input.addEventListener("input", () => { state.q = input.value; draw(); });
+
+      tools.querySelectorAll(".chips").forEach((c) => {
+        const f = c.dataset.field;
+        c.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.v === state[f]));
+        c.addEventListener("click", (e) => {
+          const b = e.target.closest(".chip"); if (!b) return;
+          c.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active"); state[f] = b.dataset.v; draw();
+        });
+      });
+      tools.querySelectorAll("select").forEach((s) => {
+        s.value = state[s.dataset.field];
+        s.addEventListener("change", () => { state[s.dataset.field] = s.value; draw(); });
+      });
+    }
+    box.appendChild(grid);
+    draw();
+  }
+
+  window.onReady(() => document.querySelectorAll(".data-list").forEach(setup));
+})();

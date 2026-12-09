@@ -1,0 +1,50 @@
+/* ===================== BASE: màu, font, nút ===================== */
+
+/* 👉 Đổi màu thương hiệu tại đây */
+:root {
+  --red: #bf2026;          /* đỏ BIM */
+  --blue: #275296;         /* xanh TECH */
+  --primary: #0a66ff;      /* màu nút / liên kết */
+  --primary-dark: #084ec0;
+  --text: #1f2937;
+  --muted: #5b6474;
+  --bg-soft: #f5f7fb;
+  --border: #e3e7ee;
+  --radius: 12px;
+  --shadow: 0 6px 18px rgba(15, 30, 60, 0.08);
+  --header-h: 68px;
+  --max: 1200px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); }
+body { font-family: Arial, Helvetica, sans-serif; color: var(--text); line-height: 1.6; background: #fff; }
+img { max-width: 100%; }
+a { color: var(--primary); }
+
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.blue-light { color: #6ea8ff; }
+
+.container { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* Nút bấm */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 999px;
+  font-weight: 600; font-size: 15px; text-decoration: none;
+  border: 2px solid var(--primary); transition: 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-ghost { background: #fff; color: var(--primary); }
+.btn-ghost:hover { background: #eef4ff; }
+.btn-white { background: #fff; color: var(--primary); border-color: #fff; }
+.btn-white:hover { background: #eef4ff; }
+.btn-outline-white { background: transparent; color: #fff; border-color: #fff; }
+.btn-outline-white:hover { background: rgba(255,255,255,0.12); }
+
+.tag {
+  display: inline-block; background: #e0f2fe; color: #075985;
+  padding: 3px 10px; border-radius: 999px; font-size: 13px;
+}

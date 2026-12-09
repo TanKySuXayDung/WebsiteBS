@@ -1,0 +1,15 @@
+/* =====================================================================
+   MAIN.CSS — file CSS chung, mỗi trang chỉ cần link file này.
+   Thêm file CSS mới: thêm 1 dòng @import. Bỏ: xóa dòng tương ứng.
+   ===================================================================== */
+
+@import url("base.css");        /* màu sắc, font, nút bấm cơ bản */
+@import url("header.css");      /* thanh menu */
+@import url("footer.css");      /* chân trang */
+@import url("page-hero.css");   /* tiêu đề đầu mỗi trang con */
+@import url("blocks.css");      /* các khối nội dung: mục, lưới, CTA */
+@import url("cards.css");       /* thẻ danh sách (dự án, tin, tài liệu...) */
+@import url("list-tools.css");  /* tìm kiếm + bộ lọc */
+@import url("software.css");    /* riêng mục Phần mềm */
+@import url("forms.css");       /* form liên hệ */
+@import url("article.css");     /* trang bài viết */
