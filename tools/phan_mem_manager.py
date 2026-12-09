@@ -25,8 +25,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT_DIR / "data" / "phan-mem.js"
 MODULES_FILE = ROOT_DIR / "data" / "bsvn-modules.js"
 CDE_FILE = ROOT_DIR / "data" / "cde.js"
+TEAM_FILE = ROOT_DIR / "data" / "nhan-su.js"
+PROJECTS_FILE = ROOT_DIR / "data" / "du-an.js"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
 MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
+TEAM_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "nhan-su"
+PROJECT_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "du-an"
 PORT = 8090
 
 HEADER_COMMENT = """/* =====================================================================
@@ -51,6 +55,23 @@ CDE_HEADER_COMMENT = """/* =====================================================
    ---------------------------------------------------------------------
    Chỉnh giới thiệu, chi tiết và thêm/xóa các video hướng dẫn CDE tại
    http://127.0.0.1:8090/ (mục Cung cấp CDE) hoặc sửa trực tiếp tại đây.
+   ===================================================================== */
+
+"""
+
+TEAM_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: BAN LÃNH ĐẠO & NHÂN SỰ (trang gioi-thieu.html#nhan-su)
+   ---------------------------------------------------------------------
+   - Có thể thêm / thay người vào các ô dấu (+) tự động tại http://127.0.0.1:8090/?tab=team
+   - placeholder: true -> hiển thị dạng ô dấu (+) chờ cập nhật người thật
+   ===================================================================== */
+
+"""
+
+PROJECTS_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: DỰ ÁN  (trang du-an.html, du-an-chi-tiet.html và trang chủ)
+   ---------------------------------------------------------------------
+   Thêm / sửa tự động tại http://127.0.0.1:8090/?tab=projects hoặc sửa tại đây.
    ===================================================================== */
 
 """
@@ -138,6 +159,14 @@ def _write_modules_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(MODULES_FILE, MODULES_HEADER_COMMENT, "bsvnModules", items)
 
 
+def _read_projects_list() -> List[Dict[str, Any]]:
+    return _read_js_array(PROJECTS_FILE, "duAn")
+
+
+def _write_projects_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(PROJECTS_FILE, PROJECTS_HEADER_COMMENT, "duAn", items)
+
+
 def _read_cde_data() -> Dict[str, Any]:
     if not CDE_FILE.exists():
         return {}
@@ -170,6 +199,14 @@ def _write_cde_data(data: Dict[str, Any]) -> None:
     CDE_FILE.parent.mkdir(parents=True, exist_ok=True)
     body = "window.DATA.cde = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n"
     CDE_FILE.write_text(CDE_HEADER_COMMENT + body, encoding="utf-8")
+
+
+def _read_team_list() -> List[Dict[str, Any]]:
+    return _read_js_array(TEAM_FILE, "nhanSu")
+
+
+def _write_team_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(TEAM_FILE, TEAM_HEADER_COMMENT, "nhanSu", items)
 
 
 def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str) -> str:
@@ -471,7 +508,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       <p>Thêm hoặc sửa nhanh BSVN-GT, SN, TN, ATGT, HG, THEP (Giới thiệu · Link Video · Giá cả) và đẩy tự động lên GitHub</p>
     </div>
     <div class="head-actions">
-      <a class="btn btn-ghost" href="/site/phan-mem.html" target="_blank">Xem thử Tab Phần mềm</a>
+      <a class="btn btn-ghost" href="/site/cung-cap-bsvn-bim.html" target="_blank">Xem thử Cung cấp BSVN BIM</a>
       <button class="btn btn-success" type="button" onclick="pushOnly()">Đẩy toàn bộ Web lên GitHub</button>
     </div>
   </header>
@@ -486,6 +523,12 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </button>
       <button type="button" class="mode-tab" id="tab-btn-cde" onclick="switchMode('cde')">
         Cung cấp CDE (Giới thiệu &amp; Video)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-team" onclick="switchMode('team')">
+        Nhân sự (Ảnh · Nội dung)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-projects" onclick="switchMode('projects')">
+        Dự án (Ảnh · Video · Giới thiệu)
       </button>
     </div>
   </div>
@@ -552,7 +595,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     <section class="panel">
       <h2>
         <span>Danh sách sản phẩm BSVN (<span id="mod-count">0</span>)</span>
-        <a class="btn btn-ghost btn-mini" href="/site/phan-mem/chi-tiet.html?id=bsvn-bim-tools" target="_blank">Xem trang BSVN BIM Tools</a>
+        <a class="btn btn-ghost btn-mini" href="/site/cung-cap-bsvn-bim.html#bsvn-bang-san-pham" target="_blank">Xem trang BSVN BIM</a>
       </h2>
       <div id="mod-list" class="sw-list"></div>
     </section>
@@ -733,6 +776,175 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE 4: QUẢN LÝ NHÂN SỰ ========== -->
+  <main class="wrap hidden" id="pane-team">
+    <section class="panel">
+      <h2>
+        <span id="team-heading">Thêm / Cập nhật Nhân sự</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetTeamForm()">+ Thêm nhân sự mới</button>
+      </h2>
+      <form id="team-form">
+        <input type="hidden" id="team-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Họ và tên *
+            <input type="text" id="team-ten" required placeholder="VD: Nguyễn Văn A" />
+          </label>
+          <label>
+            Chức danh / Vai trò *
+            <input type="text" id="team-chucVu" required placeholder="VD: Kỹ sư BIM Hạ tầng / Revit API" />
+          </label>
+        </div>
+
+        <label>
+          Kỹ năng nổi bật (cách nhau bởi dấu phẩy)
+          <input type="text" id="team-kyNang" placeholder="VD: Revit, Civil 3D, Navisworks, C# API" />
+        </label>
+
+        <label>
+          Nội dung giới thiệu *
+          <textarea id="team-moTa" rows="4" required placeholder="Kinh nghiệm công tác, bằng cấp, dự án đã tham gia..."></textarea>
+        </label>
+
+        <label>
+          Ảnh chân dung (tùy chọn)
+          <input type="file" id="team-anhFile" accept="image/*" />
+          <div id="team-anh-preview" class="thumb-row"></div>
+        </label>
+
+        <label class="inline-check">
+          <input type="checkbox" id="team-placeholder" />
+          Giữ dạng ô dấu (+) chờ bổ sung người thật sau
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitTeam(false)">
+            1. Lưu Nhân sự (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitTeam(true)">
+            2. Lưu Nhân sự &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="team-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách Nhân sự (<span id="team-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/gioi-thieu.html#nhan-su" target="_blank">Xem trang Nhân sự</a>
+      </h2>
+      <div id="team-list" class="sw-list"></div>
+    </section>
+  </main>
+
+  <!-- ========== MODE 5: QUẢN LÝ DỰ ÁN ========== -->
+  <main class="wrap hidden" id="pane-projects">
+    <section class="panel">
+      <h2>
+        <span id="proj-heading">Thêm / Sửa Dự án</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetProjectForm()">+ Thêm dự án mới</button>
+      </h2>
+      <form id="proj-form">
+        <input type="hidden" id="proj-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Tên dự án *
+            <input type="text" id="proj-tieuDe" required placeholder="VD: Cao tốc Bắc – Nam đoạn ..." />
+          </label>
+          <label>
+            Danh mục *
+            <select id="proj-danhMuc">
+              <option value="Dự án BIM">Dự án BIM</option>
+              <option value="Dự án thiết kế">Dự án thiết kế</option>
+              <option value="Dự án tư vấn">Dự án tư vấn</option>
+              <option value="Dự án công nghệ">Dự án công nghệ</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Nhãn nổi bật (góc thẻ)
+            <input type="text" id="proj-nhan" placeholder="VD: BIM Coordination, BIM 4D, Hạ tầng..." />
+          </label>
+          <label>
+            Địa điểm / Năm
+            <input type="text" id="proj-diaDiem" placeholder="VD: TP. Hồ Chí Minh · 2026" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            Chủ đầu tư / Quy mô
+            <input type="text" id="proj-chuDauTu" placeholder="VD: Ban QLDA Giao thông..." />
+          </label>
+          <label>
+            Link Video YouTube (tùy chọn)
+            <input type="url" id="proj-youtube" placeholder="https://www.youtube.com/watch?v=..." oninput="updateProjYtPreview()" />
+          </label>
+        </div>
+        <div id="proj-yt-preview" class="yt-box"></div>
+
+        <label>
+          Link mô hình BIM-GIS 3D (tùy chọn)
+          <input type="text" id="proj-bimgisLink" placeholder="VD: bimgis/index.html?duan=vinh-hy" />
+        </label>
+
+        <label>
+          Mô tả ngắn (hiện trên thẻ danh sách) *
+          <textarea id="proj-moTa" rows="2" required placeholder="Tóm tắt phạm vi công việc và kết quả đạt được..."></textarea>
+        </label>
+
+        <label>
+          Giới thiệu chi tiết (hiện ở trang chi tiết dự án, xuống dòng 2 lần để tách đoạn)
+          <textarea id="proj-gioiThieu" rows="5" placeholder="Mô tả chi tiết bối cảnh dự án, giải pháp BIM/công nghệ áp dụng, kết quả nổi bật..."></textarea>
+        </label>
+
+        <label>
+          Phạm vi &amp; Hạng mục thực hiện (mỗi dòng 1 ý)
+          <textarea id="proj-phamVi" rows="4" placeholder="Mô hình hóa BIM đa bộ môn&#10;Kiểm tra va chạm Navisworks&#10;Bóc tách khối lượng 5D"></textarea>
+        </label>
+
+        <div class="grid2">
+          <label>
+            Ảnh đại diện dự án
+            <input type="file" id="proj-coverFile" accept="image/*" />
+            <div id="proj-cover-preview" class="thumb-row"></div>
+          </label>
+          <label>
+            Thư viện nhiều hình ảnh dự án
+            <input type="file" id="proj-galleryFiles" accept="image/*" multiple />
+            <div id="proj-gallery-preview" class="thumb-row"></div>
+          </label>
+        </div>
+
+        <label class="inline-check">
+          <input type="checkbox" id="proj-noiBat" checked />
+          Hiện nổi bật trên Trang chủ
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitProject(false)">
+            1. Lưu Dự án (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitProject(true)">
+            2. Lưu Dự án &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="proj-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách Dự án (<span id="proj-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/du-an.html" target="_blank">Xem trang Dự án</a>
+      </h2>
+      <div id="proj-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -744,14 +956,26 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let pendingModImg = null;
     let cdeData = {};
     let pendingCdeImg = null;
+    let allTeam = [];
+    let currentTeamImg = "";
+    let pendingTeamImg = null;
+    let allProjects = [];
+    let currentProjCover = "";
+    let currentProjGallery = [];
+    let pendingProjCover = null;
+    let pendingProjGallery = [];
 
     function switchMode(mode) {
       document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
       document.getElementById("pane-software").classList.toggle("hidden", mode !== "software");
       document.getElementById("pane-cde").classList.toggle("hidden", mode !== "cde");
+      document.getElementById("pane-team").classList.toggle("hidden", mode !== "team");
+      document.getElementById("pane-projects").classList.toggle("hidden", mode !== "projects");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
       document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
+      document.getElementById("tab-btn-team").classList.toggle("active", mode === "team");
+      document.getElementById("tab-btn-projects").classList.toggle("active", mode === "projects");
     }
 
     function extractYtId(raw) {
@@ -775,6 +999,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     }
     const updateYtPreview = () => updatePreviewBox("youtube", "yt-preview");
     const updateModYtPreview = () => updatePreviewBox("mod-youtube", "mod-yt-preview");
+    const updateProjYtPreview = () => updatePreviewBox("proj-youtube", "proj-yt-preview");
 
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -790,6 +1015,28 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       if (!f) return;
       pendingModImg = await readFileAsDataUrl(f);
       renderModThumb();
+    });
+
+    document.getElementById("team-anhFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingTeamImg = await readFileAsDataUrl(f);
+      renderTeamThumb();
+    });
+
+    document.getElementById("proj-coverFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingProjCover = await readFileAsDataUrl(f);
+      renderProjectThumbs();
+    });
+
+    document.getElementById("proj-galleryFiles").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        pendingProjGallery.push(await readFileAsDataUrl(f));
+      }
+      renderProjectThumbs();
     });
 
     document.getElementById("coverFile").addEventListener("change", async (e) => {
@@ -1155,16 +1402,264 @@ ADMIN_HTML = r"""<!DOCTYPE html>
         ? "mod-status-box"
         : !document.getElementById("pane-cde").classList.contains("hidden")
           ? "cde-status-box"
-          : "status-box";
+          : !document.getElementById("pane-team").classList.contains("hidden")
+            ? "team-status-box"
+            : !document.getElementById("pane-projects").classList.contains("hidden")
+              ? "proj-status-box"
+              : "status-box";
       showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
       showStatus(activeMode, data.log || data.message || "", Boolean(data.ok));
     }
 
-    loadModules();
-    loadList();
-    loadCde();
+    // ---------- MODE 4: NHÂN SỰ ----------
+    function renderTeamThumb() {
+      const box = document.getElementById("team-anh-preview");
+      const src = pendingTeamImg ? pendingTeamImg.dataUrl : (currentTeamImg ? `/site/${currentTeamImg}` : "");
+      box.innerHTML = src ? `<div class="thumb-wrap"><img src="${src}"></div>` : "";
+    }
+
+    function resetTeamForm() {
+      document.getElementById("team-form").reset();
+      document.getElementById("team-edit-id").value = "";
+      document.getElementById("team-heading").textContent = "Thêm nhân sự mới";
+      document.getElementById("team-placeholder").checked = false;
+      currentTeamImg = "";
+      pendingTeamImg = null;
+      renderTeamThumb();
+    }
+
+    function editTeam(id) {
+      const it = allTeam.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("team-edit-id").value = it.id || "";
+      document.getElementById("team-heading").textContent = (it.placeholder ? "Thay người vào ô (+): " : "Sửa nhân sự: ") + (it.ten || "");
+      document.getElementById("team-ten").value = it.placeholder ? "" : (it.ten || "");
+      document.getElementById("team-chucVu").value = it.chucVu || "";
+      document.getElementById("team-kyNang").value = Array.isArray(it.kyNang) ? it.kyNang.join(", ") : "";
+      document.getElementById("team-moTa").value = it.placeholder ? "" : (it.moTa || "");
+      document.getElementById("team-placeholder").checked = false;
+      currentTeamImg = it.anh || "";
+      pendingTeamImg = null;
+      renderTeamThumb();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadTeam() {
+      const res = await fetch("/api/team");
+      const data = await res.json();
+      allTeam = data.items || [];
+      document.getElementById("team-count").textContent = allTeam.length;
+      const box = document.getElementById("team-list");
+      box.innerHTML = allTeam.map((it) => `
+        <div class="sw-item">
+          <div>
+            <strong>${it.placeholder ? "[Ô + chờ] " : ""}${it.ten || ""}</strong>
+            <small>${it.chucVu || ""} ${Array.isArray(it.kyNang) && it.kyNang.length ? " · " + it.kyNang.join(", ") : ""}</small>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button type="button" class="btn btn-primary btn-mini" onclick='editTeam(${JSON.stringify(it.id)})'>${it.placeholder ? "Thay người" : "Sửa"}</button>
+            <button type="button" class="btn btn-danger btn-mini" onclick='deleteTeam(${JSON.stringify(it.id)}, ${JSON.stringify(it.ten || "")})'>Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitTeam(pushToGithub) {
+      const ten = document.getElementById("team-ten").value.trim();
+      const chucVu = document.getElementById("team-chucVu").value.trim();
+      const moTa = document.getElementById("team-moTa").value.trim();
+      if (!ten || !chucVu || !moTa) {
+        showStatus("team-status-box", "Vui lòng nhập đủ Họ tên, Chức danh và Nội dung giới thiệu.", false);
+        return;
+      }
+      showStatus("team-status-box", pushToGithub ? "Đang lưu nhân sự & đẩy lên GitHub..." : "Đang lưu nhân sự...", true);
+      const res = await fetch("/api/team/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("team-edit-id").value.trim(),
+          ten,
+          chucVu,
+          kyNang: document.getElementById("team-kyNang").value,
+          moTa,
+          placeholder: document.getElementById("team-placeholder").checked,
+          existingImg: currentTeamImg,
+          anhImage: pendingTeamImg,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("team-status-box", data.message, true);
+        pendingTeamImg = null;
+        await loadTeam();
+      } else {
+        showStatus("team-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteTeam(id, name) {
+      if (!confirm(`Xóa nhân sự '${name}'?`)) return;
+      const res = await fetch("/api/team/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      showStatus("team-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadTeam();
+    }
+
+    // ---------- MODE 5: DỰ ÁN ----------
+    function renderProjectThumbs() {
+      const cBox = document.getElementById("proj-cover-preview");
+      const coverSrc = pendingProjCover ? pendingProjCover.dataUrl : (currentProjCover ? `/site/${currentProjCover}` : "");
+      cBox.innerHTML = coverSrc ? `<div class="thumb-wrap"><img src="${coverSrc}"></div>` : "";
+
+      const gBox = document.getElementById("proj-gallery-preview");
+      let html = "";
+      currentProjGallery.forEach((p, idx) => {
+        html += `<div class="thumb-wrap"><img src="/site/${p}"><button type="button" class="thumb-del" onclick="removeExistingProjGallery(${idx})">x</button></div>`;
+      });
+      pendingProjGallery.forEach((obj, idx) => {
+        html += `<div class="thumb-wrap"><img src="${obj.dataUrl}"><button type="button" class="thumb-del" onclick="removePendingProjGallery(${idx})">x</button></div>`;
+      });
+      gBox.innerHTML = html;
+    }
+
+    function removeExistingProjGallery(idx) { currentProjGallery.splice(idx, 1); renderProjectThumbs(); }
+    function removePendingProjGallery(idx) { pendingProjGallery.splice(idx, 1); renderProjectThumbs(); }
+
+    function resetProjectForm() {
+      document.getElementById("proj-form").reset();
+      document.getElementById("proj-edit-id").value = "";
+      document.getElementById("proj-heading").textContent = "Thêm Dự án mới";
+      document.getElementById("proj-noiBat").checked = true;
+      currentProjCover = "";
+      currentProjGallery = [];
+      pendingProjCover = null;
+      pendingProjGallery = [];
+      updateProjYtPreview();
+      renderProjectThumbs();
+    }
+
+    function editProject(id) {
+      const it = allProjects.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("proj-edit-id").value = it.id || "";
+      document.getElementById("proj-heading").textContent = "Đang sửa dự án: " + (it.tieuDe || "");
+      document.getElementById("proj-tieuDe").value = it.tieuDe || "";
+      document.getElementById("proj-danhMuc").value = it.danhMuc || "Dự án BIM";
+      document.getElementById("proj-nhan").value = it.nhan || "";
+      document.getElementById("proj-diaDiem").value = [it.diaDiem, it.nam].filter(Boolean).join(" · ");
+      document.getElementById("proj-chuDauTu").value = it.chuDauTu || "";
+      document.getElementById("proj-youtube").value = it.youtube || "";
+      document.getElementById("proj-bimgisLink").value = it.bimgisLink || "";
+      document.getElementById("proj-moTa").value = it.moTa || "";
+      document.getElementById("proj-gioiThieu").value = it.gioiThieu || "";
+      document.getElementById("proj-phamVi").value = Array.isArray(it.phamVi) ? it.phamVi.join("\n") : "";
+      document.getElementById("proj-noiBat").checked = Boolean(it.noiBat);
+      currentProjCover = it.anh || "";
+      currentProjGallery = Array.isArray(it.hinhAnh) ? it.hinhAnh.slice() : [];
+      pendingProjCover = null;
+      pendingProjGallery = [];
+      updateProjYtPreview();
+      renderProjectThumbs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadProjects() {
+      const res = await fetch("/api/projects");
+      const data = await res.json();
+      allProjects = data.items || [];
+      document.getElementById("proj-count").textContent = allProjects.length;
+      const box = document.getElementById("proj-list");
+      box.innerHTML = allProjects.map((it) => `
+        <div class="sw-item">
+          <div>
+            <strong>${it.tieuDe || ""}</strong>
+            <small>${it.danhMuc || ""}${it.diaDiem ? " · " + it.diaDiem : ""}${it.youtube ? " · Video" : ""}${Array.isArray(it.hinhAnh) && it.hinhAnh.length ? " · " + it.hinhAnh.length + " ảnh" : ""}</small>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <a class="btn btn-ghost btn-mini" href="/site/du-an-chi-tiet.html?id=${encodeURIComponent(it.id || "")}" target="_blank">Xem</a>
+            <button type="button" class="btn btn-primary btn-mini" onclick='editProject(${JSON.stringify(it.id || "")})'>Sửa</button>
+            <button type="button" class="btn btn-danger btn-mini" onclick='deleteProject(${JSON.stringify(it.id || "")}, ${JSON.stringify(it.tieuDe || "")})'>Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitProject(pushToGithub) {
+      const tieuDe = document.getElementById("proj-tieuDe").value.trim();
+      const moTa = document.getElementById("proj-moTa").value.trim();
+      if (!tieuDe || !moTa) {
+        showStatus("proj-status-box", "Vui lòng nhập Tên dự án và Mô tả ngắn.", false);
+        return;
+      }
+      showStatus("proj-status-box", pushToGithub ? "Đang lưu dự án & đẩy lên GitHub..." : "Đang lưu dự án...", true);
+      const res = await fetch("/api/projects/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("proj-edit-id").value.trim(),
+          tieuDe,
+          danhMuc: document.getElementById("proj-danhMuc").value,
+          nhan: document.getElementById("proj-nhan").value.trim(),
+          diaDiemRaw: document.getElementById("proj-diaDiem").value.trim(),
+          chuDauTu: document.getElementById("proj-chuDauTu").value.trim(),
+          youtube: document.getElementById("proj-youtube").value.trim(),
+          bimgisLink: document.getElementById("proj-bimgisLink").value.trim(),
+          moTa,
+          gioiThieu: document.getElementById("proj-gioiThieu").value.trim(),
+          phamVi: document.getElementById("proj-phamVi").value.split("\n").map((s) => s.trim()).filter(Boolean),
+          noiBat: document.getElementById("proj-noiBat").checked,
+          existingCover: currentProjCover,
+          existingGallery: currentProjGallery,
+          coverImage: pendingProjCover,
+          galleryImages: pendingProjGallery,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("proj-status-box", data.message, true);
+        pendingProjCover = null;
+        pendingProjGallery = [];
+        await loadProjects();
+      } else {
+        showStatus("proj-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteProject(id, name) {
+      if (!confirm(`Xóa dự án '${name}'?`)) return;
+      const res = await fetch("/api/projects/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json();
+      showStatus("proj-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadProjects();
+    }
+
+    (async function initApp() {
+      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects()]);
+      const qp = new URLSearchParams(location.search);
+      const tab = qp.get("tab");
+      if (tab && ["modules", "software", "cde", "team", "projects"].includes(tab)) {
+        switchMode(tab);
+      }
+      const editId = qp.get("edit");
+      if (tab === "team" && editId) {
+        editTeam(editId);
+      }
+      if (tab === "projects" && editId) {
+        editProject(editId);
+      }
+    })();
   </script>
 </body>
 </html>
@@ -1219,6 +1714,20 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
         if path == "/api/software":
             try:
                 self._send_json(200, {"ok": True, "items": _read_software_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/team":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_team_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/projects":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_projects_list()})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
@@ -1300,7 +1809,7 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                     anh_path=img_path,
                     edit_id=payload.get("editId"),
                 )
-                msg = f"Đã lưu sản phẩm '{saved['ma']} - {saved['ten']}'! Xem thử tại /site/phan-mem.html#bsvn-bim-tools"
+                msg = f"Đã lưu sản phẩm '{saved['ma']} - {saved['ten']}'! Xem thử tại /site/cung-cap-bsvn-bim.html"
                 if payload.get("pushToGithub"):
                     push_res = _git_push_changes(f"Cap nhat BSVN BIM Tools: {saved['ma']}")
                     self._send_json(
@@ -1428,6 +1937,195 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                 if img_dir.is_dir():
                     shutil.rmtree(img_dir, ignore_errors=True)
                 self._send_json(200, {"ok": True, "message": f"Đã xóa phần mềm '{del_id}'."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/team/save":
+            try:
+                payload = self._read_json()
+                ten = str(payload.get("ten") or "").strip()
+                chuc_vu = str(payload.get("chucVu") or "").strip()
+                mo_ta = str(payload.get("moTa") or "").strip()
+                if not ten or not chuc_vu or not mo_ta:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Họ tên, Chức danh hoặc Nội dung giới thiệu."})
+                    return
+
+                items = _read_team_list()
+                edit_id = str(payload.get("editId") or "").strip()
+                item_id = edit_id or _slugify_vi(ten)
+                if not edit_id:
+                    existing_ids = {str(x.get("id") or "") for x in items}
+                    base_id = item_id
+                    n = 2
+                    while item_id in existing_ids:
+                        item_id = f"{base_id}-{n}"
+                        n += 1
+
+                img_path = str(payload.get("existingImg") or "").strip()
+                if payload.get("anhImage"):
+                    ai = payload["anhImage"]
+                    img_path = _save_data_url_image(
+                        TEAM_IMAGES_ROOT / _slugify_vi(item_id), "avatar", ai["name"], ai["dataUrl"]
+                    )
+
+                ky_nang = [s.strip() for s in str(payload.get("kyNang") or "").split(",") if s.strip()]
+                new_item: Dict[str, Any] = {
+                    "id": item_id,
+                    "ten": ten,
+                    "chucVu": chuc_vu,
+                    "anh": img_path,
+                    "kyNang": ky_nang,
+                    "moTa": mo_ta,
+                    "placeholder": bool(payload.get("placeholder", False)),
+                }
+
+                idx_pos = next((i for i, x in enumerate(items) if str(x.get("id") or "") == edit_id), -1) if edit_id else -1
+                if idx_pos >= 0:
+                    items[idx_pos] = new_item
+                else:
+                    first_ph = next((i for i, x in enumerate(items) if x.get("placeholder")), -1)
+                    if first_ph >= 0:
+                        items.insert(first_ph, new_item)
+                    else:
+                        items.append(new_item)
+
+                _write_team_list(items)
+                msg = f"Đã lưu nhân sự '{ten}' vào data/nhan-su.js! Xem thử tại /site/gioi-thieu.html#nhan-su"
+
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat nhan su: {ten}")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": push_res["ok"],
+                            "item": new_item,
+                            "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"],
+                        },
+                    )
+                    return
+
+                self._send_json(200, {"ok": True, "item": new_item, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/team/delete":
+            try:
+                payload = self._read_json()
+                del_id = str(payload.get("id") or "").strip()
+                items = _read_team_list()
+                remaining = [x for x in items if str(x.get("id") or "") != del_id]
+                _write_team_list(remaining)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa nhân sự '{del_id}'."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/projects/save":
+            try:
+                payload = self._read_json()
+                tieu_de = str(payload.get("tieuDe") or "").strip()
+                mo_ta = str(payload.get("moTa") or "").strip()
+                if not tieu_de or not mo_ta:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Tên dự án hoặc Mô tả ngắn."})
+                    return
+
+                items = _read_projects_list()
+                edit_id = str(payload.get("editId") or "").strip()
+                item_id = edit_id or _slugify_vi(tieu_de)
+                if not edit_id:
+                    existing_ids = {str(x.get("id") or "") for x in items}
+                    base_id = item_id
+                    n = 2
+                    while item_id in existing_ids:
+                        item_id = f"{base_id}-{n}"
+                        n += 1
+
+                img_folder = PROJECT_IMAGES_ROOT / _slugify_vi(item_id)
+                cover_path = str(payload.get("existingCover") or "assets/images/background.jpg").strip()
+                if payload.get("coverImage"):
+                    ci = payload["coverImage"]
+                    cover_path = _save_data_url_image(img_folder, "cover", ci["name"], ci["dataUrl"])
+
+                gallery = [str(p).strip() for p in (payload.get("existingGallery") or []) if str(p).strip()]
+                for idx_img, gi in enumerate(payload.get("galleryImages") or [], start=1):
+                    gallery.append(_save_data_url_image(img_folder, f"gallery-{idx_img}", gi["name"], gi["dataUrl"]))
+
+                loc_raw = str(payload.get("diaDiemRaw") or "").strip()
+                loc_parts = [s.strip() for s in re.split(r"[·|]", loc_raw) if s.strip()]
+                dia_diem = loc_parts[0] if loc_parts else ""
+                nam = loc_parts[1] if len(loc_parts) > 1 else ""
+
+                danh_muc = str(payload.get("danhMuc") or "Dự án BIM").strip()
+                nhan = str(payload.get("nhan") or "").strip()
+                mau_nhan = "do" if danh_muc == "Dự án BIM" else ("vang" if danh_muc == "Dự án tư vấn" else "xanh")
+                pham_vi = [str(s).strip() for s in (payload.get("phamVi") or []) if str(s).strip()]
+
+                thong_tin: List[str] = []
+                if pham_vi:
+                    thong_tin.append(f"Phạm vi: {pham_vi[0]}")
+                if dia_diem:
+                    thong_tin.append(dia_diem)
+
+                new_item: Dict[str, Any] = {
+                    "id": item_id,
+                    "tieuDe": tieu_de,
+                    "anh": cover_path,
+                    "hinhAnh": gallery,
+                    "danhMuc": danh_muc,
+                    "nhan": nhan,
+                    "mauNhan": mau_nhan,
+                    "diaDiem": dia_diem,
+                    "nam": nam,
+                    "chuDauTu": str(payload.get("chuDauTu") or "").strip(),
+                    "youtube": str(payload.get("youtube") or "").strip(),
+                    "bimgisLink": str(payload.get("bimgisLink") or "").strip(),
+                    "moTa": mo_ta,
+                    "gioiThieu": str(payload.get("gioiThieu") or "").strip(),
+                    "phamVi": pham_vi,
+                    "thongTin": thong_tin,
+                    "ngay": time.strftime("%Y-%m-%d"),
+                    "noiBat": bool(payload.get("noiBat", True)),
+                }
+
+                idx_pos = next((i for i, x in enumerate(items) if str(x.get("id") or "") == edit_id), -1) if edit_id else -1
+                if idx_pos >= 0:
+                    items[idx_pos] = new_item
+                else:
+                    items.insert(0, new_item)
+
+                _write_projects_list(items)
+                msg = f"Đã lưu dự án '{tieu_de}' vào data/du-an.js! Xem thử tại /site/du-an-chi-tiet.html?id={item_id}"
+
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat du an: {tieu_de}")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": push_res["ok"],
+                            "item": new_item,
+                            "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"],
+                        },
+                    )
+                    return
+
+                self._send_json(200, {"ok": True, "item": new_item, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/projects/delete":
+            try:
+                payload = self._read_json()
+                del_id = str(payload.get("id") or "").strip()
+                items = _read_projects_list()
+                remaining = [x for x in items if str(x.get("id") or "") != del_id]
+                _write_projects_list(remaining)
+                img_dir = PROJECT_IMAGES_ROOT / del_id
+                if img_dir.is_dir():
+                    shutil.rmtree(img_dir, ignore_errors=True)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa dự án '{del_id}'."})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return

@@ -15,6 +15,8 @@ const FILES = [
   "data/phan-mem.js",
   "data/bsvn-modules.js",
   "data/cde.js",
+  "data/bimgis-du-an.js",
+  "data/nhan-su.js",
   "data/thu-vien.js",
   "data/tin-tuc.js",
   "data/doi-tac.js",
@@ -29,6 +31,10 @@ const FILES = [
   "js/components/bsvn-modules-table.js",
   "js/components/software-detail.js",
   "js/components/cde-page.js",
+  "js/components/bimgis-page.js",
+  "js/components/team-list.js",
+  "js/components/project-detail.js",
+  "js/components/library-page.js",
 ];
 
 /* ---- Không cần sửa phần dưới ---- */

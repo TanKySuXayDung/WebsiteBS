@@ -34,7 +34,7 @@
     const item = list.find((x) => x.id === id) || list[0];
 
     if (!item) {
-      root.innerHTML = `<section class="blk"><div class="container"><p class="empty">Không tìm thấy thông tin phần mềm.</p><p><a class="btn btn-primary" href="${url("phan-mem.html")}">Quay lại danh sách phần mềm</a></p></div></section>`;
+      root.innerHTML = `<section class="blk"><div class="container"><p class="empty">Không tìm thấy thông tin công cụ.</p><p><a class="btn btn-primary" href="${url("cung-cap-bsvn-bim.html")}">Quay lại Cung cấp BSVN BIM</a></p></div></section>`;
       return;
     }
 
@@ -64,7 +64,8 @@
       <section class="page-hero" style="padding:28px 20px">
         <div class="breadcrumb">
           <a href="${url("index.html")}">Trang chủ</a> /
-          <a href="${url("phan-mem.html")}">Phần mềm</a> /
+          <a href="${url("giai-phap-bim.html")}">Giải pháp BIM</a> /
+          <a href="${url("cung-cap-bsvn-bim.html")}">Cung cấp BSVN BIM</a> /
           <span>${esc(item.tieuDe)}</span>
         </div>
       </section>
@@ -178,7 +179,7 @@
             </div>
             <div class="actions">
               <a class="btn btn-white" href="${url(`lien-he.html?loai=tu-van&sanpham=${encodedName}`)}">Nhận tư vấn</a>
-              <a class="btn btn-outline-white" href="${url("phan-mem.html")}">Xem tất cả phần mềm</a>
+              <a class="btn btn-outline-white" href="${url("cung-cap-bsvn-bim.html")}">Xem bộ BSVN BIM</a>
             </div>
           </div>
         </div>

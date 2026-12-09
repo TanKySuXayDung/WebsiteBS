@@ -8,8 +8,12 @@
 
   function currentFile() {
     if (location.pathname.includes("/bai-viet/")) return "tin-tuc.html";
-    if (location.pathname.includes("/phan-mem/")) return "phan-mem.html";
-    return location.pathname.split("/").pop() || "index.html";
+    if (location.pathname.includes("/phan-mem/")) return "giai-phap-bim.html";
+    const file = location.pathname.split("/").pop() || "index.html";
+    if (file === "cung-cap-bsvn-bim.html" || file === "cung-cap-cde.html" || file === "bim-gis-3d.html") {
+      return "giai-phap-bim.html";
+    }
+    return file;
   }
 
   function render() {

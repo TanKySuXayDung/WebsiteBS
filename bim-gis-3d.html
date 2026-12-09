@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIM GIS 3D | BIMTechVN</title>
+  <meta name="description" content="Nền tảng Web BIM GIS 3D đưa mô hình BIM/IFC lên bản đồ số 3D CesiumJS (WGS84 / VN-2000), danh sách dự án công khai, dự án trọng điểm và khu vực dự án bảo mật.">
+  <meta property="og:title" content="BIM GIS 3D | BIMTechVN">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a> /
+    <a href="giai-phap-bim.html">Giải pháp BIM</a> /
+    <span>BIM GIS 3D</span>
+  </div>
+  <h1>Nền tảng <span class="red">BIM GIS</span> 3D</h1>
+  <p>Tích hợp trực tiếp mô hình BIM/IFC lên bản đồ số 3D (WGS84 / VN-2000), hỗ trợ kiểm tra thuộc tính, mặt cắt và chia sẻ link chỉ xem trên trình duyệt.</p>
+  <nav class="hero-sublinks" aria-label="Điều hướng BIM GIS 3D">
+    <a href="#du-an-bimgis">Danh sách dự án 3D</a>
+    <a href="#du-an-trong-diem">Dự án trọng điểm</a>
+    <a href="#du-an-bao-mat">Khu vực bảo mật riêng</a>
+  </nav>
+</section>
+
+<!-- ========== 1. DANH SÁCH DỰ ÁN BIM GIS 3D ========== -->
+<section class="blk" id="du-an-bimgis">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+      <div>
+        <h2 class="blk-title" style="text-align:left;margin-bottom:6px;">Danh sách dự án BIM GIS 3D</h2>
+        <p class="blk-lead" style="text-align:left;margin:0;">Chọn một dự án bên dưới để mở trực tiếp mô hình 3D tương tác trên bản đồ số.</p>
+      </div>
+      <a class="btn btn-primary" href="bimgis/index.html" target="_blank" rel="noopener">
+        <i class="fas fa-globe"></i> Mở trình xem BIM-GIS tổng hợp
+      </a>
+    </div>
+    <div id="bimgis-public-projects"></div>
+  </div>
+</section>
+
+<!-- ========== 2. DỰ ÁN TRỌNG ĐIỂM ========== -->
+<section class="blk soft" id="du-an-trong-diem">
+  <div class="container">
+    <h2 class="blk-title">Các dự án trọng điểm</h2>
+    <p class="blk-lead">Những công trình tiêu biểu áp dụng công nghệ liên thông mô hình BIM đa bộ môn và hệ tọa độ GIS 3D.</p>
+    <div id="bimgis-key-projects"></div>
+  </div>
+</section>
+
+<!-- ========== 3. PHẦN RIÊNG CHO DỰ ÁN BẢO MẬT ========== -->
+<section class="blk" id="du-an-bao-mat">
+  <div class="container">
+    <h2 class="blk-title">Khu vực dự án bảo mật</h2>
+    <p class="blk-lead">Dành riêng cho chủ đầu tư, ban quản lý dự án và cơ quan thẩm định có phân quyền truy cập riêng.</p>
+    <div id="bimgis-security-section"></div>
+  </div>
+</section>
+
+<!-- ========== KÊU GỌI LIÊN HỆ ========== -->
+<section class="blk soft">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2>Cần triển khai Web BIM-GIS 3D riêng cho dự án hoặc cơ quan?</h2>
+        <p>BIMTECH hỗ trợ đóng gói, cấu hình hệ tọa độ VN-2000 và triển khai máy chủ riêng đảm bảo an toàn dữ liệu.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-white" href="lien-he.html?loai=demo&amp;sanpham=BIM%20GIS%203D">Đăng ký demo</a>
+        <a class="btn btn-outline-white" href="giai-phap-bim.html">Về Giải pháp BIM</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>
+
+</body>
+</html>

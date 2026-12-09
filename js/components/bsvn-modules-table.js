@@ -151,8 +151,62 @@
   }
 
   window.extractYoutubeId = extractYoutubeId;
+  function mountCards(container) {
+    if (!container || container.dataset.mounted === "1") return;
+    container.dataset.mounted = "1";
+
+    const url = window.siteUrl;
+    const allModules = (window.DATA.bsvnModules || []).slice();
+    if (!allModules.length) {
+      container.innerHTML = `<p class="empty">Chưa có công cụ nào.</p>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="card-grid">
+        ${allModules
+          .map((m) => {
+            const ytId = extractYoutubeId(m.youtube);
+            const productLabel = m.ma ? `${m.ma} - ${m.ten}` : m.ten;
+            const imgSrc = m.anh ? url(m.anh) : url("assets/images/TKXTools.png");
+            const contactHref = url(`lien-he.html?loai=bao-gia&sanpham=${encodeURIComponent(productLabel)}`);
+            return `
+              <article class="card">
+                <div class="card-img">
+                  <img src="${imgSrc}" alt="${esc(productLabel)}" loading="lazy">
+                </div>
+                <div class="card-body">
+                  <div class="card-top">
+                    <span class="bsvn-mod-code">${esc(m.ma || "BSVN")}</span>
+                    <span class="badge badge-xanh">${esc(m.gia || "Liên hệ")}</span>
+                  </div>
+                  <h3>${esc(m.ten)}</h3>
+                  <p>${esc(m.gioiThieu)}</p>
+                  <div class="card-actions">
+                    ${
+                      ytId
+                        ? `<button type="button" class="btn btn-primary bsvn-video-btn" data-yt="${esc(ytId)}" data-title="${esc(productLabel)}"><i class="fab fa-youtube"></i> Xem video</button>`
+                        : `<a class="btn btn-primary" href="${contactHref}">Đăng ký demo</a>`
+                    }
+                    <a class="btn btn-ghost" href="${contactHref}">Báo giá</a>
+                  </div>
+                </div>
+              </article>`;
+          })
+          .join("")}
+      </div>
+    `;
+
+    container.addEventListener("click", (e) => {
+      const btn = e.target.closest(".bsvn-video-btn");
+      if (!btn) return;
+      openVideoModal(btn.dataset.title, btn.dataset.yt);
+    });
+  }
+
   window.renderBsvnModulesTables = function () {
     document.querySelectorAll("[data-bsvn-modules]").forEach(mountTable);
+    document.querySelectorAll("[data-bsvn-module-cards]").forEach(mountCards);
   };
 
   window.onReady(window.renderBsvnModulesTables);
