@@ -18,6 +18,7 @@ window.MENU = [
   ]},
 
   { text: "Giải pháp BIM", href: "giai-phap-bim.html", sub: [
+    { text: "Cung cấp CDE (Giới thiệu & Video)", href: "cung-cap-cde.html" },
     { text: "Tư vấn & triển khai BIM", href: "giai-phap-bim.html#trien-khai" },
     { text: "BIM Kiến trúc – Kết cấu – MEP", href: "giai-phap-bim.html#mo-hinh" },
     { text: "BIM Coordination & Clash Detection", href: "giai-phap-bim.html#phoi-hop" },

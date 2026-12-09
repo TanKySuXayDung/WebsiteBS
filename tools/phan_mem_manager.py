@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT_DIR / "data" / "phan-mem.js"
 MODULES_FILE = ROOT_DIR / "data" / "bsvn-modules.js"
+CDE_FILE = ROOT_DIR / "data" / "cde.js"
 IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "phan-mem"
 MODULE_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bsvn-modules"
 PORT = 8090
@@ -41,6 +42,15 @@ MODULES_HEADER_COMMENT = """/* =================================================
    (BSVN-GT, BSVN-SN, BSVN-TN, BSVN-ATGT, BSVN-HG, BSVN-THEP...)
    ---------------------------------------------------------------------
    Thêm hoặc sửa tự động bằng http://127.0.0.1:8090/ hoặc lệnh --module.
+   ===================================================================== */
+
+"""
+
+CDE_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: CUNG CẤP CDE (Môi trường dữ liệu chung chuẩn ISO 19650)
+   ---------------------------------------------------------------------
+   Chỉnh giới thiệu, chi tiết và thêm/xóa các video hướng dẫn CDE tại
+   http://127.0.0.1:8090/ (mục Cung cấp CDE) hoặc sửa trực tiếp tại đây.
    ===================================================================== */
 
 """
@@ -126,6 +136,40 @@ def _read_modules_list() -> List[Dict[str, Any]]:
 
 def _write_modules_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(MODULES_FILE, MODULES_HEADER_COMMENT, "bsvnModules", items)
+
+
+def _read_cde_data() -> Dict[str, Any]:
+    if not CDE_FILE.exists():
+        return {}
+    node_exe = _find_exe(
+        [
+            "node",
+            r"C:\Program Files\nodejs\node.exe",
+            r"C:\Program Files (x86)\nodejs\node.exe",
+        ]
+    )
+    if node_exe:
+        js = (
+            "globalThis.window = { DATA: {} };"
+            f"require({json.dumps(str(CDE_FILE))});"
+            "console.log(JSON.stringify(window.DATA.cde || {}));"
+        )
+        proc = subprocess.run(
+            [node_exe, "-e", js],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=str(ROOT_DIR),
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return json.loads(proc.stdout.strip())
+    return {}
+
+
+def _write_cde_data(data: Dict[str, Any]) -> None:
+    CDE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    body = "window.DATA.cde = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n"
+    CDE_FILE.write_text(CDE_HEADER_COMMENT + body, encoding="utf-8")
 
 
 def _save_data_url_image(folder: Path, prefix: str, filename: str, data_url: str) -> str:
@@ -440,6 +484,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       <button type="button" class="mode-tab" id="tab-btn-software" onclick="switchMode('software')">
         Danh sách Phần mềm chung
       </button>
+      <button type="button" class="mode-tab" id="tab-btn-cde" onclick="switchMode('cde')">
+        Cung cấp CDE (Giới thiệu &amp; Video)
+      </button>
     </div>
   </div>
 
@@ -621,6 +668,71 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE 3: CUNG CẤP CDE ========== -->
+  <main class="wrap hidden" id="pane-cde">
+    <section class="panel">
+      <h2>
+        <span>Nội dung trang Cung cấp CDE</span>
+        <a class="btn btn-ghost btn-mini" href="/site/cung-cap-cde.html" target="_blank">Xem trang CDE</a>
+      </h2>
+      <form id="cde-form">
+        <label>
+          Tiêu đề chính
+          <input type="text" id="cde-tieuDe" required />
+        </label>
+        <label>
+          Mô tả ngắn đầu trang
+          <textarea id="cde-moTaNgan" rows="2"></textarea>
+        </label>
+        <label>
+          Bài giới thiệu chi tiết CDE
+          <textarea id="cde-gioiThieu" rows="5"></textarea>
+        </label>
+        <label>
+          Lợi ích triển khai (mỗi dòng 1 ý)
+          <textarea id="cde-loiIch" rows="4"></textarea>
+        </label>
+        <label>
+          Đổi ảnh minh họa CDE (tùy chọn)
+          <input type="file" id="cde-anhFile" accept="image/*" />
+          <div id="cde-anh-preview" class="thumb-row"></div>
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitCde(false)">
+            1. Lưu CDE (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitCde(true)">
+            2. Lưu CDE &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="cde-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Video hướng dẫn CDE (<span id="cde-vid-count">0</span>)</span>
+      </h2>
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:14px;">
+        <label>
+          Tiêu đề video *
+          <input type="text" id="cde-vid-title" placeholder="VD: Hướng dẫn phân quyền 4 vùng CDE ISO 19650" />
+        </label>
+        <label>
+          Link Video YouTube *
+          <input type="url" id="cde-vid-url" placeholder="https://www.youtube.com/watch?v=..." />
+        </label>
+        <label>
+          Mô tả ngắn (tùy chọn)
+          <input type="text" id="cde-vid-desc" placeholder="Tóm tắt nội dung video..." />
+        </label>
+        <button type="button" class="btn btn-primary btn-mini" onclick="addCdeVideo()">+ Thêm video vào danh sách</button>
+      </div>
+      <div id="cde-vid-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -630,12 +742,16 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let pendingGalleryData = [];
     let currentModImg = "";
     let pendingModImg = null;
+    let cdeData = {};
+    let pendingCdeImg = null;
 
     function switchMode(mode) {
       document.getElementById("pane-modules").classList.toggle("hidden", mode !== "modules");
       document.getElementById("pane-software").classList.toggle("hidden", mode !== "software");
+      document.getElementById("pane-cde").classList.toggle("hidden", mode !== "cde");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
+      document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
     }
 
     function extractYtId(raw) {
@@ -943,16 +1059,112 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
+    document.getElementById("cde-anhFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingCdeImg = await readFileAsDataUrl(f);
+      renderCdeThumb();
+    });
+
+    function renderCdeThumb() {
+      const box = document.getElementById("cde-anh-preview");
+      const src = pendingCdeImg ? pendingCdeImg.dataUrl : (cdeData.anh ? `/site/${cdeData.anh}` : "");
+      box.innerHTML = src ? `<div class="thumb-wrap"><img src="${src}"></div>` : "";
+    }
+
+    function renderCdeVideos() {
+      const vids = Array.isArray(cdeData.videos) ? cdeData.videos : [];
+      document.getElementById("cde-vid-count").textContent = vids.length;
+      const box = document.getElementById("cde-vid-list");
+      box.innerHTML = vids.length
+        ? vids.map((v, idx) => `
+            <div class="sw-row">
+              <div class="sw-row-info">
+                <strong>${v.tieuDe}</strong>
+                <span>${v.youtube}</span>
+              </div>
+              <button type="button" class="btn btn-danger" onclick="removeCdeVideo(${idx})">Xóa</button>
+            </div>`).join("")
+        : `<p style="color:#94a3b8;font-size:13px;">Chưa có video nào. Thêm ở ô phía trên rồi bấm Lưu CDE.</p>`;
+    }
+
+    function addCdeVideo() {
+      const title = document.getElementById("cde-vid-title").value.trim();
+      const url = document.getElementById("cde-vid-url").value.trim();
+      const desc = document.getElementById("cde-vid-desc").value.trim();
+      if (!title || !url) {
+        showStatus("cde-status-box", "Nhập Tiêu đề video và Link YouTube.", false);
+        return;
+      }
+      if (!Array.isArray(cdeData.videos)) cdeData.videos = [];
+      cdeData.videos.push({ tieuDe: title, youtube: url, moTa: desc });
+      document.getElementById("cde-vid-title").value = "";
+      document.getElementById("cde-vid-url").value = "";
+      document.getElementById("cde-vid-desc").value = "";
+      renderCdeVideos();
+      showStatus("cde-status-box", "Đã thêm vào danh sách tạm — nhớ bấm '1. Lưu CDE' hoặc '2. Lưu CDE & Đẩy GitHub'!", true);
+    }
+
+    function removeCdeVideo(idx) {
+      cdeData.videos.splice(idx, 1);
+      renderCdeVideos();
+    }
+
+    async function loadCde() {
+      const res = await fetch("/api/cde");
+      const data = await res.json();
+      cdeData = data.cde || {};
+      document.getElementById("cde-tieuDe").value = cdeData.tieuDe || "";
+      document.getElementById("cde-moTaNgan").value = cdeData.moTaNgan || "";
+      document.getElementById("cde-gioiThieu").value = cdeData.gioiThieu || "";
+      document.getElementById("cde-loiIch").value = Array.isArray(cdeData.loiIch) ? cdeData.loiIch.join("\n") : "";
+      renderCdeThumb();
+      renderCdeVideos();
+    }
+
+    async function submitCde(pushToGithub) {
+      showStatus("cde-status-box", pushToGithub ? "Đang lưu CDE & đẩy lên GitHub..." : "Đang lưu CDE...", true);
+      const res = await fetch("/api/cde/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tieuDe: document.getElementById("cde-tieuDe").value.trim(),
+          moTaNgan: document.getElementById("cde-moTaNgan").value.trim(),
+          gioiThieu: document.getElementById("cde-gioiThieu").value.trim(),
+          loiIch: document.getElementById("cde-loiIch").value.split("\n").map((s) => s.trim()).filter(Boolean),
+          videos: cdeData.videos || [],
+          chiTiet: cdeData.chiTiet || [],
+          existingImg: cdeData.anh || "",
+          anhImage: pendingCdeImg,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        cdeData = data.cde || cdeData;
+        pendingCdeImg = null;
+        renderCdeThumb();
+        showStatus("cde-status-box", data.message, true);
+      } else {
+        showStatus("cde-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
     async function pushOnly() {
-      const targetBox = document.getElementById("pane-modules").classList.contains("hidden") ? "status-box" : "mod-status-box";
-      showStatus(targetBox, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
+      const activeMode = !document.getElementById("pane-modules").classList.contains("hidden")
+        ? "mod-status-box"
+        : !document.getElementById("pane-cde").classList.contains("hidden")
+          ? "cde-status-box"
+          : "status-box";
+      showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
-      showStatus(targetBox, data.log || data.message || "", Boolean(data.ok));
+      showStatus(activeMode, data.log || data.message || "", Boolean(data.ok));
     }
 
     loadModules();
     loadList();
+    loadCde();
   </script>
 </body>
 </html>
@@ -988,6 +1200,13 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+            return
+
+        if path == "/api/cde":
+            try:
+                self._send_json(200, {"ok": True, "cde": _read_cde_data()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
             return
 
         if path == "/api/modules":
@@ -1029,6 +1248,38 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if path == "/api/cde/save":
+            try:
+                payload = self._read_json()
+                existing = _read_cde_data()
+                img_path = str(payload.get("existingImg") or existing.get("anh") or "assets/images/Model.png").strip()
+                if payload.get("anhImage"):
+                    ai = payload["anhImage"]
+                    img_path = _save_data_url_image(ROOT_DIR / "assets" / "images" / "cde", "cde", ai["name"], ai["dataUrl"])
+
+                updated = {
+                    "tieuDe": str(payload.get("tieuDe") or existing.get("tieuDe") or "").strip(),
+                    "moTaNgan": str(payload.get("moTaNgan") or "").strip(),
+                    "anh": img_path,
+                    "gioiThieu": str(payload.get("gioiThieu") or "").strip(),
+                    "chiTiet": payload.get("chiTiet") if isinstance(payload.get("chiTiet"), list) else existing.get("chiTiet", []),
+                    "loiIch": payload.get("loiIch") if isinstance(payload.get("loiIch"), list) else [],
+                    "videos": payload.get("videos") if isinstance(payload.get("videos"), list) else [],
+                }
+                _write_cde_data(updated)
+                msg = "Đã lưu trang Cung cấp CDE! Xem thử tại /site/cung-cap-cde.html"
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes("Cap nhat trang Cung cap CDE")
+                    self._send_json(
+                        200,
+                        {"ok": push_res["ok"], "cde": updated, "message": msg + "\n\n--- GITHUB ---\n" + push_res["log"]},
+                    )
+                    return
+                self._send_json(200, {"ok": True, "cde": updated, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
 
         if path == "/api/modules/save":
             try:
