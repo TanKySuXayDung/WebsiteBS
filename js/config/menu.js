@@ -17,16 +17,6 @@ window.MENU = [
     { text: "Chứng chỉ & Hồ sơ năng lực", href: "gioi-thieu.html#ho-so" },
   ]},
 
-  { text: "Thiết kế & Tư vấn", href: "thiet-ke-tu-van.html", sub: [
-    { text: "Tư vấn kiến trúc", href: "thiet-ke-tu-van.html#kien-truc" },
-    { text: "Thiết kế kết cấu", href: "thiet-ke-tu-van.html#ket-cau" },
-    { text: "Thiết kế MEP", href: "thiet-ke-tu-van.html#mep" },
-    { text: "Thiết kế nội thất", href: "thiet-ke-tu-van.html#noi-that" },
-    { text: "Tư vấn kỹ thuật", href: "thiet-ke-tu-van.html#ky-thuat" },
-    { text: "Thẩm tra thiết kế", href: "thiet-ke-tu-van.html#tham-tra" },
-    { text: "Quản lý & giám sát thiết kế", href: "thiet-ke-tu-van.html#giam-sat" },
-  ]},
-
   { text: "Giải pháp BIM", href: "giai-phap-bim.html", sub: [
     { text: "Tư vấn & triển khai BIM", href: "giai-phap-bim.html#trien-khai" },
     { text: "BIM Kiến trúc – Kết cấu – MEP", href: "giai-phap-bim.html#mo-hinh" },
@@ -37,7 +27,6 @@ window.MENU = [
     { text: "Đào tạo & chuyển giao", href: "giai-phap-bim.html#dao-tao" },
   ]},
 
-  { text: "Công nghệ", href: "cong-nghe.html" },
   { text: "Phần mềm", href: "phan-mem.html" },
   { text: "Thư viện", href: "thu-vien.html" },
   { text: "Dự án", href: "du-an.html" },
