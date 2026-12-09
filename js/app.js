@@ -1,0 +1,45 @@
+/* =====================================================================
+   APP.JS — FILE NẠP CHUNG (mỗi trang chỉ cần 1 dòng <script src="js/app.js">)
+   ---------------------------------------------------------------------
+   👉 Thêm file JS mới: thêm tên file vào mảng FILES (theo đúng thứ tự).
+   👉 Bỏ một file: xóa/comment dòng đó.
+   ===================================================================== */
+
+const FILES = [
+  // Cấu hình (sửa nội dung ở đây)
+  "js/config/menu.js",
+  "js/config/contact.js",
+
+  // Dữ liệu danh sách (mỗi nhóm 1 file)
+  "data/du-an.js",
+  "data/phan-mem.js",
+  "data/thu-vien.js",
+  "data/tin-tuc.js",
+  "data/doi-tac.js",
+
+  // Thành phần giao diện
+  "js/components/header.js",
+  "js/components/footer.js",
+  "js/components/list.js",
+  "js/components/carousel.js",
+  "js/components/contact-form.js",
+  "js/components/tabs.js",
+  "js/components/software-detail.js",
+];
+
+/* ---- Không cần sửa phần dưới ---- */
+window.DATA = window.DATA || {};
+window.SITE_ROOT = new URL("..", document.currentScript.src).href;   // thư mục gốc website
+window.siteUrl = (href) =>
+  !href || /^(https?:|mailto:|tel:|#|data:)/.test(href) ? href : window.SITE_ROOT + href;
+
+// Chạy hàm khi trang đã tải xong HTML (dùng trong các component)
+window.onReady = (fn) =>
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn();
+
+FILES.forEach((f) => {
+  const s = document.createElement("script");
+  s.src = window.SITE_ROOT + f;
+  s.async = false;               // giữ đúng thứ tự nạp
+  document.head.appendChild(s);
+});

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liên hệ | BIMTechVN</title>
+  <meta name="description" content="Liên hệ BIMTECH: tư vấn, yêu cầu báo giá, đăng ký demo phần mềm và hỗ trợ kỹ thuật.">
+  <meta property="og:title" content="Liên hệ | BIMTechVN">
+  <meta property="og:description" content="Liên hệ BIMTECH: tư vấn, yêu cầu báo giá, đăng ký demo phần mềm và hỗ trợ kỹ thuật.">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<div id="site-header"></div>   <!-- menu tự chèn từ js/config/menu.js -->
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Liên hệ</span></div>
+  <h1>Liên hệ</h1>
+  <p>Gửi yêu cầu tư vấn, báo giá, đăng ký demo hoặc hỗ trợ kỹ thuật – chúng tôi phản hồi sớm nhất.</p>
+</section>
+
+<section class="blk">
+  <div class="container contact-layout">
+
+    <!-- Cột trái: thông tin (sửa ở đây hoặc js/config/contact.js cho chân trang) -->
+    <div class="panel">
+      <h2>Thông tin liên hệ</h2>
+      <p><i class="fas fa-location-dot"></i> Số 40, ngách 896/72 Đ. Nguyễn Khoái, Hà Nội, Việt Nam</p>
+      <p><i class="fas fa-phone"></i> <a href="tel:0948293222">0948293222</a></p>
+      <p><i class="fas fa-envelope"></i> <a href="mailto:civinabimtech@gmail.com">civinabimtech@gmail.com</a></p>
+      <p><i class="fab fa-facebook"></i> <a href="https://www.facebook.com/BIM360Group" target="_blank" rel="noopener">Facebook</a> ·
+         <i class="fas fa-comment-dots"></i> <a href="https://zalo.me/0948293222" target="_blank" rel="noopener">Zalo</a> ·
+         <i class="fab fa-youtube"></i> <a href="https://www.youtube.com/@kienthucxaydung4.0" target="_blank" rel="noopener">YouTube</a></p>
+      <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.123456789!2d105.8846396!3d20.9967414!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135affd4d068e91%3A0x5f86fc7b14a9c406!2zQ8O0bmcgdHkgVE5ISSBHaeG6o2kgcGjDoXAgQklNIFZp4buHdCBOYW0!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s"></iframe>
+    </div>
+
+    <!-- Cột phải: form (xử lý bởi js/components/contact-form.js) -->
+    <div class="panel">
+      <h2>Gửi yêu cầu</h2>
+      <form class="form js-contact-form" action="https://formspree.io/f/mbdjngbq" method="POST">
+        <div class="full">
+          <label for="loai">Loại yêu cầu *</label>
+          <select id="loai" name="loai_yeu_cau" required>
+            <option value="tu-van">Tư vấn dịch vụ / giải pháp</option>
+            <option value="bao-gia">Yêu cầu báo giá</option>
+            <option value="demo">Đăng ký demo phần mềm</option>
+            <option value="ho-tro">Hỗ trợ kỹ thuật</option>
+          </select>
+        </div>
+        <div><label for="ten">Họ và tên *</label><input id="ten" name="ho_ten" required></div>
+        <div><label for="cty">Công ty</label><input id="cty" name="cong_ty"></div>
+        <div><label for="email">Email *</label><input id="email" type="email" name="email" required></div>
+        <div><label for="sdt">Số điện thoại</label><input id="sdt" type="tel" name="dien_thoai"></div>
+        <div class="full"><label for="sp">Sản phẩm / dịch vụ quan tâm</label><input id="sp" name="san_pham_dich_vu" placeholder="VD: TKX BIM Tools, BIM 4D..."></div>
+        <div class="full"><label for="nd">Nội dung</label><textarea id="nd" name="noi_dung" rows="5" placeholder="Mô tả ngắn nhu cầu của bạn..."></textarea></div>
+        <button class="btn btn-primary" type="submit">Gửi yêu cầu</button>
+        <p class="form-message"></p>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<div id="site-footer"></div>   <!-- chân trang tự chèn -->
+
+</body>
+</html>

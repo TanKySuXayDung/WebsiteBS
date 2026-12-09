@@ -1,0 +1,15 @@
+/* ===================== TRANG BÀI VIẾT ===================== */
+
+.article { max-width: 820px; margin: 0 auto; padding: 40px 20px; }
+.article .meta { color: var(--muted); font-size: 14px; margin-bottom: 20px; display: flex; gap: 16px; flex-wrap: wrap; }
+.article h2 { font-size: 24px; margin: 28px 0 10px; }
+.article h3 { font-size: 20px; margin: 22px 0 8px; }
+.article p { margin-bottom: 14px; font-size: 17px; }
+.article ul, .article ol { margin: 0 0 14px 22px; font-size: 17px; }
+.article li { margin-bottom: 6px; }
+.article img { border-radius: var(--radius); margin: 10px 0 6px; }
+.article figcaption { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+.article blockquote { border-left: 4px solid var(--primary); background: var(--bg-soft); padding: 12px 18px; margin: 16px 0; border-radius: 0 8px 8px 0; }
+.article .video { position: relative; padding-top: 56.25%; margin: 16px 0; }
+.article .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: var(--radius); }
+.article .back { display: inline-block; margin-top: 24px; font-weight: 600; text-decoration: none; }

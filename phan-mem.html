@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phần mềm | BIMTechVN</title>
+  <meta name="description" content="Phần mềm BIM, thiết kế, dự toán, quản lý, Plugin & Add-in và công cụ do BIMTECH phát triển.">
+  <meta property="og:title" content="Phần mềm | BIMTechVN">
+  <meta property="og:description" content="Phần mềm BIM, thiết kế, dự toán, quản lý, Plugin & Add-in và công cụ do BIMTECH phát triển.">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<div id="site-header"></div>   <!-- menu tự chèn từ js/config/menu.js -->
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb"><a href="index.html">Trang chủ</a> / <span>Phần mềm & Công cụ</span></div>
+  <h1>Phần mềm & Công cụ</h1>
+  <p>Công cụ do BIMTECH tự phát triển và các phần mềm hãng chúng tôi tư vấn, đào tạo.</p>
+</section>
+
+<!-- ========== 1. CHỌN THEO DANH MỤC (bấm để lọc danh sách bên dưới) ========== -->
+<section class="blk">
+  <div class="container">
+    <h2 class="blk-title">Bạn đang tìm loại phần mềm nào?</h2>
+    <p class="blk-lead">Bấm vào một ô để xem các phần mềm thuộc nhóm đó.</p>
+    <div class="sw-cats">
+      <a class="sw-cat" href="?danhMuc=Ph%E1%BA%A7n%20m%E1%BB%81m%20BIM#danh-sach"><i class="fas fa-cube"></i><b>Phần mềm BIM</b><span>Mô hình & phối hợp</span></a>
+      <a class="sw-cat" href="?danhMuc=Ph%E1%BA%A7n%20m%E1%BB%81m%20thi%E1%BA%BFt%20k%E1%BA%BF#danh-sach"><i class="fas fa-pen-ruler"></i><b>Phần mềm thiết kế</b><span>Kiến trúc, hạ tầng, CAD</span></a>
+      <a class="sw-cat" href="?danhMuc=Ph%E1%BA%A7n%20m%E1%BB%81m%20d%E1%BB%B1%20to%C3%A1n#danh-sach"><i class="fas fa-calculator"></i><b>Phần mềm dự toán</b><span>Bóc tách khối lượng</span></a>
+      <a class="sw-cat" href="?danhMuc=Ph%E1%BA%A7n%20m%E1%BB%81m%20qu%E1%BA%A3n%20l%C3%BD#danh-sach"><i class="fas fa-list-check"></i><b>Phần mềm quản lý</b><span>Tiến độ, chi phí, công trường</span></a>
+      <a class="sw-cat" href="?danhMuc=Plugin%20%26%20Add-in#danh-sach"><i class="fas fa-puzzle-piece"></i><b>Plugin & Add-in</b><span>Tiện ích, tự động hóa</span></a>
+    </div>
+
+    <!-- Chú thích màu nhãn -->
+    <div class="sw-legend">
+      <div><span class="badge badge-do">Tự phát triển</span> Sản phẩm do BIMTECH xây dựng</div>
+      <div><span class="badge badge-xanh">Phân phối</span> BIMTECH là đại lý / nhà phân phối</div>
+      <div><span class="badge badge-xam">Hãng – tư vấn & đào tạo</span> Phần mềm của hãng, chúng tôi tư vấn triển khai & đào tạo</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. DANH SÁCH PHẦN MỀM (dữ liệu ở data/phan-mem.js) ========== -->
+<section class="blk soft" id="danh-sach">
+  <div class="container">
+    <h2 class="blk-title">Danh sách phần mềm</h2>
+    <p class="blk-lead">Tìm theo tên hoặc lọc theo danh mục.</p>
+    <div class="data-list" data-source="phanMem" data-filter="danhMuc" data-search="true"></div>
+  </div>
+</section>
+
+<!-- ========== 3. GỢI Ý NHANH: BẠN CẦN GÌ → DÙNG GÌ ========== -->
+<section class="blk">
+  <div class="container">
+    <h2 class="blk-title">Gợi ý nhanh: Bạn cần gì?</h2>
+    <p class="blk-lead">Chưa biết chọn phần mềm nào? Xem bảng dưới hoặc liên hệ để được tư vấn miễn phí.</p>
+    <div class="table-wrap">
+      <!-- Thêm dòng: copy một <tr>...</tr> -->
+      <table class="sw-guide">
+        <tr><th>Nhu cầu</th><th>Phần mềm gợi ý</th><th>Ghi chú</th></tr>
+        <tr><td>Dựng mô hình BIM công trình dân dụng</td><td>Revit</td><td>Kiến trúc, kết cấu, MEP</td></tr>
+        <tr><td>Thiết kế đường, san nền, hạ tầng</td><td>Civil 3D</td><td>Kết hợp TKX BIM Tools để tăng tốc</td></tr>
+        <tr><td>Lập phương án tổng thể dự án lớn</td><td>InfraWorks</td><td>Giai đoạn ý tưởng (Concept)</td></tr>
+        <tr><td>Phối hợp mô hình, kiểm tra va chạm, 4D</td><td>Navisworks</td><td>Gộp mô hình đa bộ môn</td></tr>
+        <tr><td>Tự động hóa thao tác lặp lại</td><td>Dynamo, TKX BIM Tools, Tool API theo yêu cầu</td><td>Tiết kiệm thời gian, giảm sai sót</td></tr>
+        <tr><td>Render, video trình chiếu</td><td>Lumion</td><td>Diễn họa mô hình BIM</td></tr>
+      </table>
+    </div>
+    <p class="note"><strong>Lưu ý:</strong> Liên kết tải, bản dùng thử hoặc thông tin bản quyền chỉ được cung cấp khi được chủ sở hữu phần mềm cho phép. Tên và logo các phần mềm hãng thuộc về chủ sở hữu tương ứng.</p>
+  </div>
+</section>
+
+<!-- ========== KÊU GỌI LIÊN HỆ ========== -->
+<section class="blk">
+  <div class="container">
+    <div class="cta">
+      <div><h2>Cần tư vấn chọn phần mềm hoặc đăng ký demo?</h2><p>Chúng tôi sẽ giúp bạn chọn công cụ phù hợp với quy trình và ngân sách.</p></div>
+      <div class="actions">
+        <a class="btn btn-white" href="lien-he.html?loai=tu-van">Nhận tư vấn</a>
+        <a class="btn btn-outline-white" href="lien-he.html?loai=bao-gia">Yêu cầu báo giá</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="site-footer"></div>   <!-- chân trang tự chèn -->
+
+</body>
+</html>

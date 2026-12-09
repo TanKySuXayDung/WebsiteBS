@@ -1,0 +1,16 @@
+/* ===================== TÌM KIẾM + BỘ LỌC ===================== */
+
+.list-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+
+.search { position: relative; flex: 1 1 280px; }
+.search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; }
+.search input:focus { outline: 2px solid #bcd3ff; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--border); background: #fff; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.selects { display: flex; flex-wrap: wrap; gap: 10px; }
+.selects select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; font-size: 14px; background: #fff; }

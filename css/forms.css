@@ -1,0 +1,25 @@
+/* ===================== FORM LIÊN HỆ ===================== */
+
+.contact-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; }
+@media (max-width: 860px) { .contact-layout { grid-template-columns: 1fr; } }
+
+.panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+.panel h2 { font-size: 22px; margin-bottom: 16px; }
+.panel p { margin-bottom: 10px; }
+.panel p i { width: 22px; color: var(--primary); }
+.panel iframe { width: 100%; height: 260px; border: 0; border-radius: 10px; margin-top: 12px; }
+
+.form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.form .full { grid-column: 1 / -1; }
+.form label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.form input, .form select, .form textarea {
+  width: 100%; padding: 11px 12px; font-size: 15px; font-family: inherit;
+  border: 1px solid #cfd6e0; border-radius: 8px;
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid #bcd3ff; border-color: var(--primary); }
+.form button { justify-self: start; cursor: pointer; }
+@media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+
+.form-message { grid-column: 1 / -1; font-weight: 600; }
+.form-message.ok { color: #15803d; }
+.form-message.err { color: #b91c1c; }

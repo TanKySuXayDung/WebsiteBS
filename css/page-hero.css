@@ -1,0 +1,15 @@
+/* ===================== TIÊU ĐỀ ĐẦU TRANG CON ===================== */
+
+.page-hero {
+  margin-top: var(--header-h);
+  padding: 56px 20px 48px;
+  text-align: center; color: #fff;
+  background: linear-gradient(120deg, rgba(15, 27, 51, 0.92), rgba(39, 82, 150, 0.85)),
+              url("../assets/images/background1.png") center/cover;
+}
+.page-hero h1 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 10px; }
+.page-hero p { max-width: 760px; margin: 0 auto; font-size: 17px; opacity: 0.92; }
+
+.breadcrumb { font-size: 14px; margin-bottom: 12px; opacity: 0.85; }
+.breadcrumb a { color: #fff; text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
