@@ -1,7 +1,7 @@
 /* =====================================================================
    BIMGIS-PAGE.JS — Vẽ trang BIM GIS 3D:
-   1. Danh sách dự án BIM-GIS 3D công khai (đọc từ bimgis/published/projects.json)
-   2. Khu vực Dự án trọng điểm
+   1. Danh sách dự án BIM-GIS 3D công khai (hình ảnh, mô tả, mở 3D, nút thêm/sửa local)
+   2. Khu vực Dự án trọng điểm (hình ảnh, mô tả, nút sửa local)
    3. Khu vực Dự án bảo mật riêng ở bên dưới
    ===================================================================== */
 
@@ -10,52 +10,105 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  const isLocalHost =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+
+  const MANAGER_BIMGIS_URL = "http://127.0.0.1:8090/?tab=bimgis";
+
   function formatDate(iso) {
     if (!iso) return "";
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("vi-VN");
   }
 
+  function mergePublicProjects(publishedProjects, fallbackList) {
+    const fallbackMap = {};
+    (fallbackList || []).forEach((x) => { fallbackMap[x.id] = x; });
+
+    const seen = new Set();
+    const merged = [];
+
+    (publishedProjects || []).forEach((p) => {
+      const id = String(p.id || "").trim();
+      if (!id) return;
+      seen.add(id);
+      const custom = fallbackMap[id] || {};
+      merged.push({
+        id,
+        name: custom.name || p.name || id,
+        anh: custom.anh || "assets/images/hero-bim-tech.jpg",
+        model_count: p.model_count ?? custom.model_count ?? 1,
+        created_at: p.created_at || custom.created_at || "",
+        moTa: custom.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS (WGS84 / VN-2000).",
+        heToaDo: custom.heToaDo || "WGS84 / VN-2000",
+        linkUrl: custom.linkUrl || "",
+      });
+    });
+
+    (fallbackList || []).forEach((x) => {
+      if (x.id && !seen.has(x.id)) {
+        merged.push(x);
+      }
+    });
+
+    return merged;
+  }
+
   function renderPublicProjects(box, projects) {
-    if (!projects.length) {
+    const addCardHtml = isLocalHost
+      ? `<a class="card member-add-slot" href="${MANAGER_BIMGIS_URL}" target="_blank" rel="noopener" style="border:1.5px dashed #93c5fd;background:#f8fafc;text-decoration:none;color:inherit;justify-content:center;align-items:center;text-align:center;padding:28px 20px;min-height:280px;">
+           <div class="member-plus-circle" style="margin:0 auto 14px;"><i class="fas fa-plus"></i></div>
+           <h3 style="font-size:18px;margin-bottom:6px;">Thêm Dự án BIM-GIS 3D mới</h3>
+           <p style="font-size:14px;color:var(--muted);">Tải ảnh minh họa · Nhập mô tả · Gắn mã hoặc link mô hình 3D</p>
+         </a>`
+      : "";
+
+    if (!projects.length && !addCardHtml) {
       box.innerHTML = `<p class="empty">Chưa có dự án BIM-GIS 3D công khai nào được xuất bản.</p>`;
       return;
     }
-
-    const fallbackMap = {};
-    (window.DATA.bimGisFallback || []).forEach((x) => { fallbackMap[x.id] = x; });
 
     box.innerHTML = `
       <div class="card-grid">
         ${projects
           .map((p) => {
-            const extra = fallbackMap[p.id] || {};
-            const openHref = url(`bimgis/index.html?duan=${encodeURIComponent(p.id)}`);
+            const openHref = p.linkUrl
+              ? url(p.linkUrl)
+              : url(`bimgis/index.html?duan=${encodeURIComponent(p.id)}`);
+            const imgSrc = url(p.anh || "assets/images/hero-bim-tech.jpg");
             const dateStr = formatDate(p.created_at);
             const count = Number(p.model_count || 0);
+            const editHref = `${MANAGER_BIMGIS_URL}&kind=public&edit=${encodeURIComponent(p.id)}`;
             return `
               <article class="card">
+                <a class="card-img" href="${openHref}" target="_blank" rel="noopener">
+                  <img src="${imgSrc}" alt="${esc(p.name || p.id)}" loading="lazy">
+                </a>
                 <div class="card-body">
                   <div class="card-top">
                     <span class="cat">BIM GIS 3D</span>
                     <span class="badge badge-xanh">${count} mô hình</span>
                   </div>
                   <h3><a href="${openHref}" target="_blank" rel="noopener">${esc(p.name || p.id)}</a></h3>
-                  <p>${esc(extra.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS (WGS84 / VN-2000).")}</p>
+                  <p>${esc(p.moTa || "Mô hình BIM/IFC hiển thị trực tiếp trên bản đồ 3D CesiumJS (WGS84 / VN-2000).")}</p>
                   <div class="meta">
                     ${dateStr ? `<span><i class="far fa-calendar"></i> ${esc(dateStr)}</span>` : ""}
                     <span><i class="fas fa-hashtag"></i> ${esc(p.id)}</span>
-                    ${extra.heToaDo ? `<span><i class="fas fa-globe"></i> ${esc(extra.heToaDo)}</span>` : ""}
+                    ${p.heToaDo ? `<span><i class="fas fa-globe"></i> ${esc(p.heToaDo)}</span>` : ""}
                   </div>
                   <div class="card-actions">
                     <a class="btn btn-primary" href="${openHref}" target="_blank" rel="noopener">
                       <i class="fas fa-cube"></i> Mở mô hình 3D
                     </a>
+                    ${isLocalHost ? `<a class="btn btn-ghost" href="${editHref}" target="_blank" rel="noopener"><i class="fas fa-pen"></i> Sửa · Ảnh</a>` : ""}
                   </div>
                 </div>
               </article>`;
           })
           .join("")}
+        ${addCardHtml}
       </div>`;
   }
 
@@ -63,13 +116,19 @@
     box.innerHTML = `
       <div class="card-grid">
         ${items
-          .map((it) => {
+          .map((it, idx) => {
             const openHref = it.duAnId
               ? url(`bimgis/index.html?duan=${encodeURIComponent(it.duAnId)}`)
               : url("bimgis/index.html");
+            const imgSrc = url(it.anh || "assets/images/hero-bim-tech.jpg");
             const meta = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
+            const keyId = it.id || `trong-diem-${idx + 1}`;
+            const editHref = `${MANAGER_BIMGIS_URL}&kind=key&edit=${encodeURIComponent(keyId)}`;
             return `
               <article class="card">
+                <a class="card-img" href="${openHref}" target="_blank" rel="noopener">
+                  <img src="${imgSrc}" alt="${esc(it.tieuDe)}" loading="lazy">
+                </a>
                 <div class="card-body">
                   <div class="card-top">
                     <span class="cat">${esc(it.khuVuc || "Dự án trọng điểm")}</span>
@@ -83,6 +142,7 @@
                       <i class="fas fa-globe-asia"></i> Xem bản đồ 3D
                     </a>
                     <a class="btn btn-ghost" href="${url("du-an.html")}">Hồ sơ dự án</a>
+                    ${isLocalHost ? `<a class="btn btn-ghost" href="${editHref}" target="_blank" rel="noopener"><i class="fas fa-pen"></i> Sửa · Ảnh</a>` : ""}
                   </div>
                 </div>
               </article>`;
@@ -156,24 +216,38 @@
   }
 
   window.onReady(async () => {
+    const adminBar = document.getElementById("bimgis-admin-bar");
     const pubBox = document.getElementById("bimgis-public-projects");
     const keyBox = document.getElementById("bimgis-key-projects");
     const secBox = document.getElementById("bimgis-security-section");
 
+    let published = [];
     if (pubBox) {
-      let projects = window.DATA.bimGisFallback || [];
       try {
         const res = await fetch(url("bimgis/published/projects.json"), { cache: "no-store" });
         if (res.ok) {
           const json = await res.json();
-          if (Array.isArray(json.projects) && json.projects.length) {
-            projects = json.projects;
+          if (Array.isArray(json.projects)) {
+            published = json.projects;
           }
         }
       } catch (_err) {
         // Fallback sang danh sách mẫu khi mở offline qua file://
       }
+      const projects = mergePublicProjects(published, window.DATA.bimGisFallback || []);
       renderPublicProjects(pubBox, projects);
+      if (adminBar) {
+        if (isLocalHost) {
+          adminBar.hidden = false;
+          adminBar.innerHTML = `
+            <span><i class="fas fa-globe-asia" style="color:var(--primary)"></i> Đang hiển thị <strong>${projects.length}</strong> dự án BIM-GIS 3D (có ảnh minh họa &amp; mô tả)</span>
+            <a class="btn btn-primary" href="${MANAGER_BIMGIS_URL}" target="_blank" rel="noopener">
+              <i class="fas fa-plus"></i> Thêm / Sửa Dự án BIM-GIS 3D
+            </a>`;
+        } else {
+          adminBar.hidden = true;
+        }
+      }
     }
 
     if (keyBox) {
