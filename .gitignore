@@ -1,0 +1,6 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Thu muc tam cua workflow
+_site/
