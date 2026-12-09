@@ -1,4 +1,10 @@
-name: Deploy BIMTechVN Website and BSVN-BIMGIS to GitHub Pages
+name: Deploy bimtechvn.com
+
+# Repo nay (WebsiteBS) de PRIVATE: chua ma nguon, cong cu quan ly, file .bat...
+# Moi lan push, workflow gom phan web tinh vao _site va:
+#   - Neu da khai bao secret DEPLOY_TOKEN: day _site sang repo PUBLIC "bimtechvn-web"
+#     (GitHub Pages mien phi chay tu repo do, chi chua dung nhung gi von hien tren web).
+#   - Neu chua co DEPLOY_TOKEN: deploy GitHub Pages ngay tai repo nay nhu truoc (khi repo con public).
 
 on:
   push:
@@ -14,9 +20,15 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+env:
+  PUBLIC_REPO: TanKySuXayDung/bimtechvn-web
+  SITE_DOMAIN: bimtechvn.com
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      has_token: ${{ steps.check.outputs.has_token }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,28 +40,70 @@ jobs:
           shopt -s dotglob
           for item in *; do
             case "$item" in
-              backend|frontend|scripts|github-upload|github-projects|tools|.github|.git|.gitignore|_site|README.md|HUONG-DAN.md|*.bat|*.ps1)
+              backend|frontend|scripts|github-upload|github-projects|tools|.github|.git|.gitignore|_site|*.md|*.bat|*.ps1|*.py|__pycache__)
                 continue
                 ;;
             esac
             cp -r "$item" _site/
           done
+          find _site -name "__pycache__" -type d -prune -exec rm -rf {} +
+          echo "$SITE_DOMAIN" > _site/CNAME
           touch _site/.nojekyll
           if [ -d "_site/bimgis" ]; then
             touch _site/bimgis/.nojekyll
           fi
+          echo "Kich thuoc site: $(du -sh _site | cut -f1)"
 
-      - name: Upload Pages artifact
+      - name: Check deploy mode
+        id: check
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -n "$DEPLOY_TOKEN" ]; then echo "has_token=true" >> "$GITHUB_OUTPUT"; else echo "has_token=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
-  deploy:
+  # Che do moi: day ban web tinh sang repo public bimtechvn-web
+  publish-public-repo:
+    needs: build
+    if: needs.build.outputs.has_token == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: artifact
+
+      - name: Extract site
+        run: |
+          mkdir -p _site
+          tar -xf artifact/artifact.tar -C _site
+
+      - name: Push to public repo
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.DEPLOY_TOKEN }}
+          external_repository: ${{ env.PUBLIC_REPO }}
+          publish_branch: main
+          publish_dir: ./_site
+          cname: ${{ env.SITE_DOMAIN }}
+          force_orphan: true
+          user_name: "github-actions[bot]"
+          user_email: "41898282+github-actions[bot]@users.noreply.github.com"
+          full_commit_message: "Cap nhat website bimtechvn.com"
+
+  # Che do cu (du phong khi chua co DEPLOY_TOKEN): GitHub Pages ngay tai repo nay
+  deploy-here:
+    needs: build
+    if: needs.build.outputs.has_token != 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
