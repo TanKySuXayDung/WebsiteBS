@@ -25,10 +25,9 @@
           </div>
           <div>
             <h4>Lĩnh vực</h4>
-            <a href="${url("thiet-ke-tu-van.html")}">Thiết kế & Tư vấn</a>
             <a href="${url("giai-phap-bim.html")}">Giải pháp BIM</a>
-            <a href="${url("cong-nghe.html")}">Công nghệ</a>
-            <a href="${url("phan-mem.html")}">Phần mềm</a>
+            <a href="${url("phan-mem.html")}">Phần mềm &amp; Công cụ</a>
+            <a href="${url("giai-phap-bim.html#dao-tao")}">Đào tạo &amp; Chuyển giao</a>
           </div>
           <div>
             <h4>Tài nguyên</h4>
