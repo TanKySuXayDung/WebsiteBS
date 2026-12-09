@@ -21,7 +21,7 @@ window.DATA.bsvnModules = [
     "ten": "Thiết kế San nền & Khối lượng",
     "gioiThieu": "Chia lưới ô vuông, nội suy cao độ tự nhiên – thiết kế, tính toán cân bằng đào đắp và taluy san nền nhanh chóng.",
     "youtube": "",
-    "gia": "2000.000đ / năm",
+    "gia": "200.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-sn.jpg"
   },
   {
