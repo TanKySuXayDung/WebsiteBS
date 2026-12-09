@@ -4,8 +4,11 @@
 
 window.CONTACT = {
   company: "BIMTECH SOLUTION",
+  legalName: "CÔNG TY TNHH GIẢI PHÁP BIM VIỆT NAM",
+  englishName: "BIM SOLUTIONS VIETNAM COMPANY LIMITED",
+  taxId: "0111216237",
   slogan: "Giải pháp Thiết kế – BIM – Công nghệ – Phần mềm xây dựng",
-  address: "Số 40, ngách 896/72 Đ. Nguyễn Khoái, Hà Nội, Việt Nam",
+  address: "Số 40, Ngách 896/72 Đ. Nguyễn Khoái, P. Vĩnh Hưng, Hà Nội, Việt Nam",
   phone: "0948293222",
   email: "bimsolutionvietnam.ltd@gmail.com",
 
