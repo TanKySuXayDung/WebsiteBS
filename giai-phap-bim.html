@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Giải pháp BIM (Phần mềm &amp; Nền tảng phát triển) | BIMTechVN</title>
-  <meta name="description" content="Hệ sinh thái phần mềm và giải pháp công nghệ BIM do BIMTECH phát triển: Bộ công cụ BSVN BIM (GT, SN, TN, ATGT, HG, THEP), nền tảng CDE ISO 19650 và công cụ API theo yêu cầu.">
+  <meta name="description" content="Hệ sinh thái phần mềm và giải pháp công nghệ BIM do BIMTECH phát triển: Bộ công cụ BSVN BIM (GT, SN, TN, ATGT, HG, CAU), nền tảng CDE ISO 19650 và công cụ API theo yêu cầu.">
   <meta property="og:title" content="Giải pháp BIM | BIMTechVN">
   <meta property="og:description" content="Bộ công cụ tự động hóa BSVN BIM Tools, nền tảng CDE chuẩn ISO 19650 và giải pháp lập trình API Revit/Civil 3D.">
   <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
@@ -40,7 +40,7 @@
       <div class="feature">
         <div class="ico"><i class="fas fa-laptop-code"></i></div>
         <h3>Bộ công cụ BSVN BIM</h3>
-        <p>Tập hợp các module chuyên sâu chạy trực tiếp trên Revit &amp; Civil 3D: <strong>BSVN-GT</strong>, <strong>SN</strong>, <strong>TN</strong>, <strong>ATGT</strong>, <strong>HG</strong>, <strong>THEP</strong>.</p>
+        <p>Tập hợp các module chuyên sâu chạy trực tiếp trên Revit &amp; Civil 3D: <strong>BSVN-GT</strong>, <strong>SN</strong>, <strong>TN</strong>, <strong>ATGT</strong>, <strong>HG</strong>, <strong>CAU</strong>.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
           <a class="btn btn-primary" href="cung-cap-bsvn-bim.html">Xem chi tiết &amp; Giá →</a>
           <a class="btn btn-ghost" href="lien-he.html?loai=demo&amp;sanpham=BSVN%20BIM%20Tools">Dùng thử</a>
@@ -52,8 +52,8 @@
         <h3>Nền tảng CDE</h3>
         <p>Môi trường dữ liệu chung chuẩn <strong>ISO 19650</strong>: phân quyền 4 vùng WIP – Shared – Published – Archive, kiểm duyệt hồ sơ và xem mô hình trực tuyến.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-          <a class="btn btn-primary" href="cung-cap-cde.html">Xem giới thiệu &amp; Video →</a>
-          <a class="btn btn-ghost" href="lien-he.html?loai=demo&amp;sanpham=Cung%20c%E1%BA%A5p%20CDE">Đăng ký demo</a>
+          <a class="btn btn-primary" href="https://lachongcde.com/Login" target="_blank" rel="noopener">Truy cập Hệ thống CDE ↗</a>
+          <a class="btn btn-ghost" href="cung-cap-cde.html">Xem giới thiệu &amp; Video →</a>
         </div>
       </div>
 
@@ -73,9 +73,13 @@
 <!-- ========== 2. DANH MỤC CÔNG CỤ BSVN BIM (TỰ ĐỘNG TỪ DATA) ========== -->
 <section class="blk soft" id="bsvn-bim-tools">
   <div class="container">
-    <h2 class="blk-title">Hệ sinh thái công cụ BSVN BIM</h2>
-    <p class="blk-lead">Xem nhanh tính năng, video minh họa thực tế và bảng giá từng công cụ trong bộ BSVN BIM.</p>
-    <div id="bsvn-modules-app"></div>
+    <h2 class="blk-title">Hệ sinh thái công cụ <span class="red">BSVN</span> BIM</h2>
+    <p class="blk-lead" style="max-width:860px;margin-bottom:14px;">Bộ công cụ hỗ trợ thiết kế xây dựng BIM trong Civil 3D &amp; Revit, giúp tối ưu hóa quy trình làm việc với các tính năng: tự động hóa mô hình hạ tầng, quản lý dữ liệu thiết kế, xuất báo cáo và tương tác với Revit. Công cụ giúp nâng cao hiệu suất, giảm sai sót và tăng tính đồng bộ trong thiết kế.</p>
+    <p style="text-align:center;margin:0 auto 28px;font-weight:700;color:#275296;">
+      <span style="display:inline-block;padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid #275296;box-shadow:var(--shadow);">BSVN TOOLS đồng hành cùng công trình Việt ❤️ 💯 🇻🇳</span>
+    </p>
+    <div data-bsvn-module-cards style="margin-bottom:28px;"></div>
+    <div data-bsvn-modules></div>
   </div>
 </section>
 

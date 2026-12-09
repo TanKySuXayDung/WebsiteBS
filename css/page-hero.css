@@ -7,7 +7,7 @@
   background: linear-gradient(120deg, rgba(15, 27, 51, 0.92), rgba(39, 82, 150, 0.85)),
               url("../assets/images/background1.png") center/cover;
 }
-.page-hero h1 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 10px; }
+.page-hero h1 { font-size: clamp(26px, 4vw, 42px); line-height: 1.25; text-wrap: balance; margin-bottom: 10px; }
 .page-hero p { max-width: 760px; margin: 0 auto; font-size: 17px; opacity: 0.92; }
 
 .breadcrumb { font-size: 14px; margin-bottom: 12px; opacity: 0.85; }

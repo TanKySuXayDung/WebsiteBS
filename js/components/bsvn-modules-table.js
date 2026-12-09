@@ -1,11 +1,18 @@
 /* =====================================================================
    BSVN-MODULES-TABLE.JS — vẽ bảng sản phẩm con BSVN BIM Tools
-   (BSVN-GT, SN, TN, ATGT, HG, THEP...) với cột Giới thiệu, Video, Giá cả.
+   (BSVN-GT, SN, TN, ATGT, HG, CAU...) với cột Giới thiệu, Video, Giá cả.
    ===================================================================== */
 
 (function () {
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const isLocalHost =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+
+  const MANAGER_MODULES_URL = "http://127.0.0.1:8090/?tab=modules";
 
   function extractYoutubeId(rawUrl) {
     const raw = String(rawUrl || "").trim();
@@ -60,12 +67,21 @@
 
     const url = window.siteUrl;
     const allModules = (window.DATA.bsvnModules || []).slice();
+    const adminBarHtml = isLocalHost
+      ? `<div class="team-toolbar">
+           <span><i class="fas fa-tools" style="color:var(--primary)"></i> Quản lý Bộ công cụ BSVN (<strong>${allModules.length}</strong> sản phẩm)</span>
+           <a class="btn btn-primary" href="${MANAGER_MODULES_URL}" target="_blank" rel="noopener">
+             <i class="fas fa-plus"></i> Thêm công cụ · Thay ảnh · Giá/năm
+           </a>
+         </div>`
+      : "";
 
     container.innerHTML = `
+      ${adminBarHtml}
       <div class="bsvn-table-tools">
         <div class="bsvn-search">
           <i class="fas fa-search"></i>
-          <input type="search" placeholder="Tìm sản phẩm (BSVN-GT, SN, TN, ATGT, HG, THEP)...">
+          <input type="search" placeholder="Tìm sản phẩm (BSVN-GT, SN, TN, ATGT, HG, CAU)...">
         </div>
         <div style="font-size:14px;color:var(--muted);">
           Tổng cộng: <strong class="bsvn-count">${allModules.length}</strong> sản phẩm trong bộ <strong>BSVN BIM Tools</strong>
@@ -133,7 +149,12 @@
               <td>${esc(m.gioiThieu)}</td>
               <td>${videoCell}</td>
               <td><span class="bsvn-mod-price">${esc(m.gia || "Liên hệ")}</span></td>
-              <td><a class="btn btn-ghost" style="padding:6px 12px;font-size:13px;white-space:nowrap;" href="${contactHref}">Đăng ký</a></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <a class="btn btn-ghost" style="padding:6px 12px;font-size:13px;white-space:nowrap;" href="${contactHref}">Đăng ký</a>
+                  ${isLocalHost && m.id ? `<a class="btn btn-primary" style="padding:6px 12px;font-size:13px;white-space:nowrap;" href="${MANAGER_MODULES_URL}&edit=${encodeURIComponent(m.id)}" target="_blank" rel="noopener">Sửa / Giá</a>` : ""}
+                </div>
+              </td>
             </tr>
           `;
         })
@@ -163,12 +184,22 @@
     }
 
     container.innerHTML = `
+      ${
+        isLocalHost
+          ? `<div class="team-toolbar">
+               <span><i class="fas fa-cubes" style="color:var(--primary)"></i> Chỉnh sửa từng công cụ (Thay ảnh · Video YouTube · Giá theo năm)</span>
+               <a class="btn btn-primary" href="${MANAGER_MODULES_URL}" target="_blank" rel="noopener">
+                 <i class="fas fa-plus"></i> Thêm công cụ mới
+               </a>
+             </div>`
+          : ""
+      }
       <div class="card-grid">
         ${allModules
           .map((m) => {
             const ytId = extractYoutubeId(m.youtube);
             const productLabel = m.ma ? `${m.ma} - ${m.ten}` : m.ten;
-            const imgSrc = m.anh ? url(m.anh) : url("assets/images/TKXTools.png");
+            const imgSrc = m.anh ? url(m.anh) : url("assets/images/BSVNTools.jpg");
             const contactHref = url(`lien-he.html?loai=bao-gia&sanpham=${encodeURIComponent(productLabel)}`);
             return `
               <article class="card">
@@ -189,6 +220,7 @@
                         : `<a class="btn btn-primary" href="${contactHref}">Đăng ký demo</a>`
                     }
                     <a class="btn btn-ghost" href="${contactHref}">Báo giá</a>
+                    ${isLocalHost && m.id ? `<a class="btn btn-ghost" href="${MANAGER_MODULES_URL}&edit=${encodeURIComponent(m.id)}" target="_blank" rel="noopener"><i class="fas fa-pen"></i> Sửa · Ảnh · Giá</a>` : ""}
                   </div>
                 </div>
               </article>`;

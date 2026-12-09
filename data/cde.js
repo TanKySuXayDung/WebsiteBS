@@ -7,6 +7,7 @@
 
 window.DATA.cde = {
   tieuDe: "Giải pháp Cung cấp & Triển khai CDE (Common Data Environment)",
+  loginUrl: "https://lachongcde.com/Login",
   moTaNgan: "Môi trường Dữ liệu Chung chuẩn ISO 19650 – tập trung toàn bộ mô hình BIM, bản vẽ, hồ sơ pháp lý và quy trình phê duyệt trên một nền tảng duy nhất.",
   anh: "assets/images/Model.png",
   gioiThieu: "CDE (Common Data Environment – Môi trường dữ liệu chung) là trung tâm lưu trữ, quản lý và cộng tác dữ liệu duy nhất cho toàn bộ vòng đời dự án xây dựng theo tiêu chuẩn ISO 19650 và hướng dẫn áp dụng BIM tại Việt Nam.\n\nBIMTECH cung cấp trọn gói giải pháp CDE linh hoạt: từ thiết lập không gian làm việc, phân quyền theo vai trò (Chủ đầu tư, Ban QLDA, Tư vấn thiết kế, Tư vấn giám sát, Nhà thầu thi công) đến quy trình kiểm duyệt hồ sơ đa cấp, xem trực tuyến mô hình 3D / bản vẽ PDF và đồng bộ dữ liệu vận hành BIM–GIS.",
