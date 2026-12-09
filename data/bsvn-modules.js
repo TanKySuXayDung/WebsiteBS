@@ -51,7 +51,7 @@ window.DATA.bsvnModules = [
     "ma": "BSVN-HG",
     "ten": "Hố ga & Cống ngang đường chi tiết",
     "gioiThieu": "Tự động hóa thiết kế hố ga, cống ngang đường (cống tròn/cống hộp), cửa xả định hình và xuất bản vẽ chi tiết kèm khối lượng.",
-    "youtube": "https://youtube.com/playlist?list=PLs-EqaeGmHQRjyGTJ-UZSPdk370R8E4cS&si=XRVgjlURC45XIXpC",
+    "youtube": "https://www.youtube.com/watch?v=wifnkoKcrl0&list=PLs-EqaeGmHQRjyGTJ-UZSPdk370R8E4cS&index=22&t=190s",
     "linkTai": "https://drive.google.com/drive/folders/1hEWUdF6DsNtj4BHM5b35dSpvYSmDSuJP?usp=drive_link",
     "gia": "680.000đ / năm",
     "anh": "assets/images/bsvn-modules/bsvn-hg.jpg"
