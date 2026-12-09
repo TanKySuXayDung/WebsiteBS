@@ -144,10 +144,13 @@ def _git_exe() -> Optional[str]:
     )
 
 
-def _run_git(args: List[str]) -> Tuple[int, str]:
+def _run_git(args: List[str], stream_cli: bool = False) -> Tuple[int, str]:
     git = _git_exe()
     if not git:
         return 1, "Không tìm thấy git.exe trên máy."
+    if stream_cli:
+        proc = subprocess.run([git, *args], cwd=str(ROOT_DIR))
+        return proc.returncode, ""
     proc = subprocess.run(
         [git, *args],
         cwd=str(ROOT_DIR),
@@ -169,10 +172,18 @@ def _ensure_git_identity() -> None:
         _run_git(["config", "user.email", "TanKySuXayDung@users.noreply.github.com"])
 
 
-def _git_push_changes(commit_msg: str) -> Dict[str, Any]:
+def _git_push_changes(commit_msg: str, stream_cli: bool = False) -> Dict[str, Any]:
     logs: List[str] = []
+
+    def step(msg: str) -> None:
+        if stream_cli:
+            print(msg, flush=True)
+        else:
+            logs.append(msg)
+
     _ensure_git_identity()
-    code, out = _run_git(["add", "-A"])
+    step("[1/4] Dang dong goi cac file thay doi...")
+    code, out = _run_git(["add", "-A"], stream_cli=stream_cli)
     if out:
         logs.append(out)
     if code != 0:
@@ -180,20 +191,25 @@ def _git_push_changes(commit_msg: str) -> Dict[str, Any]:
 
     _, status_out = _run_git(["status", "--porcelain"])
     if status_out.strip():
-        code, c_out = _run_git(["commit", "-m", commit_msg])
+        step("[2/4] Dang luu ban ghi (git commit)...")
+        code, c_out = _run_git(["commit", "-m", commit_msg], stream_cli=stream_cli)
         if c_out:
             logs.append(c_out)
         if code != 0:
             return {"ok": False, "log": "\n".join(logs) or "Không thể git commit."}
+    else:
+        step("[2/4] Khong co thay doi moi can commit, kiem tra dong bo...")
 
-    f_code, f_out = _run_git(["fetch", "origin", "main"])
+    step("[3/4] Dang dong bo voi GitHub (origin/main)...")
+    f_code, f_out = _run_git(["fetch", "origin"], stream_cli=stream_cli)
     if f_out:
         logs.append(f_out)
     if f_code == 0:
         anc_code, _ = _run_git(["merge-base", "--is-ancestor", "origin/main", "HEAD"])
         if anc_code != 0:
             m_code, m_out = _run_git(
-                ["merge", "--no-edit", "-X", "ours", "--allow-unrelated-histories", "origin/main"]
+                ["merge", "--no-edit", "-X", "ours", "--allow-unrelated-histories", "origin/main"],
+                stream_cli=stream_cli,
             )
             if m_out:
                 logs.append(m_out)
@@ -205,7 +221,8 @@ def _git_push_changes(commit_msg: str) -> Dict[str, Any]:
                     + "\n\n[Lỗi]: Có xung đột khi gộp với GitHub. Hãy kiểm tra lại thay đổi trên nhánh main.",
                 }
 
-    code, p_out = _run_git(["push", "origin", "main"])
+    step("[4/4] Dang day len GitHub (git push origin main)...")
+    code, p_out = _run_git(["push", "--progress", "origin", "main"], stream_cli=stream_cli)
     if p_out:
         logs.append(p_out)
     if code == 0:
@@ -810,8 +827,9 @@ class ReusableServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 def main() -> None:
     if "--push" in sys.argv:
-        res = _git_push_changes("Cap nhat website BIMTechVN")
-        print(res.get("log", ""))
+        res = _git_push_changes("Cap nhat website BIMTechVN", stream_cli=True)
+        if res.get("log"):
+            print(res["log"])
         sys.exit(0 if res.get("ok") else 1)
 
     server = ReusableServer(("127.0.0.1", PORT), ManagerHandler)
