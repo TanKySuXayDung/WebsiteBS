@@ -287,18 +287,18 @@ window.DATA.thuVien = [
     "moTa": "Bảng tính Excel tính toán thủy lực, tải trọng hoạt tải HL93, nội lực và kiểm toán cốt thép cống hộp thoát nước ngang đường.",
     "the": [
       "Bảng tính",
-      "Cống hộp",
-      "XLSX"
+      "XLSX",
+      "Miễn phí"
     ],
     "thongTin": [
       "Excel / XLSX",
       "Tải tự do"
     ],
-    "ngay": "2026-12-09",
+    "ngay": "2026-12-10",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/1W9Si870MTtkG9XcNqXFB0Dg6wyZoggHt?usp=drive_link"
       }
     ]
   },
