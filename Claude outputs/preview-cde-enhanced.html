@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lạc Hồng CDE – Môi trường dữ liệu chung chuẩn ISO 19650 | BIMTechVN</title>
+  <meta name="description" content="Lạc Hồng CDE: môi trường dữ liệu chung (Common Data Environment) chuẩn ISO 19650 do BIMTECH triển khai – quản lý hồ sơ, phiên bản, phối hợp BIM đa bộ môn và xem mô hình 3D trực tuyến, phân quyền 4 vùng WIP – Shared – Published – Archive.">
+  <meta property="og:title" content="Lạc Hồng CDE – Môi trường dữ liệu chung ISO 19650 | BIMTechVN">
+  <meta property="og:description" content="Một nguồn dữ liệu chung cho cả dự án: quản lý hồ sơ, kiểm duyệt phiên bản, phối hợp mô hình BIM và bàn giao vận hành theo chuẩn ISO 19650.">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+/* ===================== BASE: màu, font, nút ===================== */
+
+/* 👉 Đổi màu thương hiệu tại đây */
+:root {
+  --red: #bf2026;          /* đỏ BIM */
+  --blue: #275296;         /* xanh TECH */
+  --primary: #0a66ff;      /* màu nút / liên kết */
+  --primary-dark: #084ec0;
+  --text: #1f2937;
+  --muted: #5b6474;
+  --bg-soft: #f5f7fb;
+  --border: #e3e7ee;
+  --radius: 12px;
+  --shadow: 0 6px 18px rgba(15, 30, 60, 0.08);
+  --header-h: 68px;
+  --max: 1200px;
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); }
+body { font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--text); line-height: 1.6; background: #fff; }
+img { max-width: 100%; }
+a { color: var(--primary); }
+
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.blue-light { color: #6ea8ff; }
+
+.container { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* Nút bấm */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 999px;
+  font-weight: 600; font-size: 15px; text-decoration: none;
+  border: 2px solid var(--primary); transition: 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-ghost { background: #fff; color: var(--primary); }
+.btn-ghost:hover { background: #eef4ff; }
+.btn-white { background: #fff; color: var(--primary); border-color: #fff; }
+.btn-white:hover { background: #eef4ff; }
+.btn-outline-white { background: transparent; color: #fff; border-color: #fff; }
+.btn-outline-white:hover { background: rgba(255,255,255,0.12); }
+
+.tag {
+  display: inline-block; background: #e0f2fe; color: #075985;
+  padding: 3px 10px; border-radius: 999px; font-size: 13px;
+}
+/* ===================== TIÊU ĐỀ ĐẦU TRANG CON ===================== */
+
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--header-h);
+  padding: 60px 20px 52px;
+  text-align: center;
+  color: #fff;
+  background-color: #0b162c;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(191, 32, 38, 0.24), transparent 44%),
+    radial-gradient(circle at 82% 76%, rgba(39, 82, 150, 0.42), transparent 50%),
+    linear-gradient(125deg, rgba(8, 16, 36, 0.94) 0%, rgba(22, 46, 88, 0.88) 100%),
+    url("../assets/images/background1.png");
+  background-size: cover;
+  background-position: center;
+  border-bottom: 3px solid var(--red);
+}
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page-hero > * { position: relative; z-index: 1; }
+.page-hero h1 { font-size: clamp(27px, 4vw, 44px); font-weight: 800; line-height: 1.22; text-wrap: balance; margin-bottom: 12px; letter-spacing: -0.02em; }
+.page-hero p { max-width: 780px; margin: 0 auto; font-size: clamp(15.5px, 1.8vw, 17.5px); line-height: 1.65; color: #dbeafe; }
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13.5px;
+  margin-bottom: 16px;
+  color: #e2e8f0;
+}
+.breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+/* ===================== KHỐI NỘI DUNG DÙNG CHUNG ===================== */
+
+/* Một khối (section) */
+.blk { padding: 62px 0; }
+.blk.soft { background: #f4f7fc; }
+.blk-title {
+  text-align: center;
+  font-size: clamp(24px, 3vw, 33px);
+  font-weight: 800;
+  line-height: 1.28;
+  text-wrap: balance;
+  margin-bottom: 10px;
+  letter-spacing: -0.015em;
+}
+.blk-title::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 4px;
+  border-radius: 999px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, var(--red) 0%, var(--blue) 100%);
+}
+.blk-lead { text-align: center; color: var(--muted); max-width: 760px; margin: 14px auto 34px; font-size: clamp(15px, 1.8vw, 17px); line-height: 1.65; }
+
+/* Đoạn chữ + ảnh 2 cột */
+.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+.split img { border-radius: var(--radius); box-shadow: var(--shadow); }
+.split h2 { font-size: 28px; margin-bottom: 12px; }
+.split p { margin-bottom: 12px; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+/* Lưới tự co giãn (an toàn trên mọi điện thoại/iPad) */
+.grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+
+/* Ô dịch vụ / giải pháp có icon */
+.feature {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--blue);
+  border-radius: 16px;
+  padding: 26px 24px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.feature:nth-child(even) { border-top-color: var(--red); }
+.feature.is-accent { border-top-color: var(--red); }
+.feature:hover {
+  transform: translateY(-6px);
+  border-color: #93c5fd;
+  border-top-color: var(--blue);
+  box-shadow: 0 20px 42px rgba(39, 82, 150, 0.13);
+}
+.feature:nth-child(even):hover,
+.feature.is-accent:hover { border-top-color: var(--red); }
+.feature .ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #275296 0%, #3b82f6 100%);
+  color: #fff;
+  font-size: 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 18px rgba(39, 82, 150, 0.25);
+  transition: transform 0.25s ease;
+}
+.feature:nth-child(even) .ico,
+.feature.is-accent .ico {
+  background: linear-gradient(135deg, #bf2026 0%, #ef4444 100%);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(191, 32, 38, 0.24);
+}
+.feature:hover .ico { transform: scale(1.06); }
+.feature h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.feature p { color: var(--muted); font-size: 15px; line-height: 1.65; }
+.feature ul { margin: 10px 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+.feature a.more,
+.feature .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--blue);
+  text-decoration: none;
+}
+.feature:hover a.more,
+.feature:hover .more { color: var(--red); }
+
+/* 4 trụ cột (trang chủ) */
+.pillar { text-align: center; text-decoration: none; color: inherit; align-items: center; }
+.pillar .ico { margin: 0 auto 16px; }
+.pillar .more { justify-content: center; }
+
+/* Các bước quy trình */
+.steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: step; }
+.step {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  border-top: 4px solid var(--blue);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.step:nth-child(even) { border-top-color: var(--red); }
+.step:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(39, 82, 150, 0.12); }
+.step::before { counter-increment: step; content: "0" counter(step); font-size: 30px; font-weight: 800; color: #dbeafe; display: block; line-height: 1; margin-bottom: 8px; }
+.step:nth-child(even)::before { color: #fee2e2; }
+.step h3 { font-size: 18px; margin: 4px 0 8px; }
+.step p { font-size: 14.5px; color: var(--muted); line-height: 1.65; }
+
+/* Hộp ghi chú */
+.note { background: #fff8e6; border-left: 4px solid #f0a500; padding: 14px 18px; border-radius: 10px; font-size: 15px; color: #6b4e00; margin-top: 24px; }
+
+/* Dải kêu gọi hành động */
+.cta {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(191, 32, 38, 0.35), transparent 45%),
+    linear-gradient(120deg, #0b162c 0%, #1d3f7a 55%, #275296 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: clamp(26px, 4vw, 42px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 18px 40px rgba(11, 22, 44, 0.22);
+}
+.cta h2 { font-size: clamp(21px, 2.6vw, 27px); margin-bottom: 6px; }
+.cta p { color: #dbeafe; margin: 0; }
+.cta .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Thành viên */
+.member { display: flex; gap: 18px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.member img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.member h3 { font-size: 18px; }
+.member .role { color: var(--primary); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.member p { font-size: 15px; color: var(--muted); }
+.member .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.member-placeholder {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.member-add-slot {
+  text-decoration: none;
+  color: inherit;
+  transition: 0.2s;
+}
+.member-add-slot:hover {
+  border-color: var(--primary);
+  background: #eff6ff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.member-plus-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--primary);
+  background: #eef4ff;
+  color: var(--primary);
+  font-size: 28px;
+}
+.member-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-mini-link { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+.team-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14.5px;
+}
+@media (max-width: 560px) {
+  .blk { padding: 40px 0; }
+  .member { flex-direction: column; text-align: center; }
+  .member .tags, .member-actions { justify-content: center; }
+}
+
+/* Bổ sung trang Giới thiệu chuyên sâu */
+.hero-sublinks { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.hero-sublinks a {
+  color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 600;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.08); transition: 0.2s;
+}
+.hero-sublinks a:hover { background: #fff; color: var(--blue); border-color: #fff; }
+
+.about-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+@media (max-width: 600px) { .about-highlights { grid-template-columns: 1fr; } }
+.about-hl-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.about-hl-item i { color: var(--red); font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+.about-hl-item strong { display: block; font-size: 14.5px; color: var(--text); }
+.about-hl-item span { font-size: 13px; color: var(--muted); }
+
+.about-media-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; box-shadow: 0 14px 30px rgba(15, 30, 60, 0.1);
+}
+.about-media-card img { width: 100%; display: block; border-radius: 0; box-shadow: none; }
+.about-media-cap {
+  padding: 14px 18px; background: linear-gradient(90deg, #f8fafc, #eef4ff);
+  border-top: 1px solid var(--border); font-size: 14px; color: var(--blue); font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.about-eco-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: 0.2s;
+}
+.about-eco-card:hover { transform: translateY(-4px); border-color: #bcd3ff; }
+.about-eco-img { height: 180px; background: var(--bg-soft); overflow: hidden; }
+.about-eco-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.about-eco-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.about-eco-body h3 { font-size: 18px; color: var(--text); }
+.about-eco-body p { font-size: 14.5px; color: var(--muted); flex: 1; }
+.about-eco-body a { font-weight: 600; font-size: 14.5px; text-decoration: none; }
+
+.about-contact-strip {
+  margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow);
+  display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.about-contact-item { display: flex; align-items: flex-start; gap: 12px; }
+.about-contact-item i {
+  width: 38px; height: 38px; border-radius: 10px; background: #eef4ff; color: var(--primary);
+  display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+}
+.about-contact-item strong { display: block; font-size: 14px; color: var(--text); }
+.about-contact-item span { font-size: 14px; color: var(--muted); }
+/* =====================================================================
+   ENHANCE.CSS — Lớp "làm đẹp & sinh động" dùng chung cho toàn site.
+   Chỉ THÊM hiệu ứng (hover, chuyển động khi cuộn, điểm nhấn) — KHÔNG đổi
+   bố cục. Muốn tắt: xóa dòng @import "enhance.css" trong main.css.
+   ===================================================================== */
+
+/* ---------- 1. Hiện dần khi cuộn tới (reveal.js gắn class .reveal/.in) ---------- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,.61,.36,1); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Hiệu ứng nối tiếp cho các thẻ trong cùng một lưới */
+.grid > .reveal,
+.home-service-grid > .reveal,
+.stack-grid > .reveal,
+.sol-grid > .reveal,
+.cde-grid > .reveal,
+.cde-states > .reveal,
+.cde-benefits > .reveal,
+.tech-steps > .reveal,
+.card-grid > .reveal,
+.logo-grid > .reveal { transition-delay: calc(var(--i, 0) * 70ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.in { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ---------- 2. Điểm nhấn dưới tiêu đề khối ---------- */
+.blk-title { position: relative; }
+.blk-title::after {
+  content: "";
+  display: block;
+  width: 64px; height: 4px;
+  margin: 14px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--red), var(--blue));
+}
+/* Tiêu đề căn trái (trong .split) thì gạch nhấn cũng căn trái */
+.split .blk-title::after,
+.split h2::after { margin-left: 0; margin-right: auto; }
+
+/* ---------- 3. Thẻ: nhấc nhẹ + đổ bóng khi rê chuột ---------- */
+.feature, .pillar, .card, .logo-card, .sol-card,
+.home-service-card, .stack-card, .tech-step,
+.cde-card, .cde-state, .eco-visual, .about-eco-card, .hero-metric {
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.feature:hover, .pillar:hover, .card:hover, .logo-card:hover, .sol-card:hover,
+.home-service-card:hover, .tech-step:hover, .cde-card:hover,
+.cde-state:hover, .about-eco-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 34px rgba(16, 33, 65, .14);
+}
+.hero-metric:hover { transform: translateY(-4px); }
+
+/* Viền nhấn màu thương hiệu khi hover một số thẻ nền trắng */
+.feature:hover, .pillar:hover, .cde-card:hover, .sol-card:hover, .stack-card:hover {
+  border-color: rgba(39, 82, 150, .45);
+}
+
+/* ---------- 4. Ảnh trong thẻ: phóng nhẹ khi rê chuột ---------- */
+.home-service-card, .stack-card, .about-media-card, .eco-visual, .card-img {
+  overflow: hidden;
+}
+.home-service-card img, .stack-card img, .about-media-card img,
+.eco-visual img, .card-img img {
+  transition: transform .5s ease;
+}
+.home-service-card:hover img, .stack-card:hover img,
+.about-media-card:hover img, .eco-visual:hover img, .card:hover .card-img img {
+  transform: scale(1.06);
+}
+
+/* ---------- 5. Nút bấm: nhấc nhẹ + bóng theo màu ---------- */
+.btn { transition: background .2s, border-color .2s, transform .18s ease, box-shadow .2s ease; }
+.btn-primary:hover, .btn-brand-red:hover, .btn-brand-blue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(10, 60, 140, .22);
+}
+.btn-ghost:hover, .btn-white:hover, .btn-outline-white:hover { transform: translateY(-2px); }
+
+/* ---------- 6. Liên kết "xem thêm": mũi tên trượt ---------- */
+.more { display: inline-flex; align-items: center; gap: 6px; transition: gap .2s ease, color .2s ease; }
+.more:hover { gap: 11px; }
+
+/* ---------- 7. Logo đối tác: xám → màu khi rê chuột ---------- */
+.logo-card img, .logo-grid img {
+  filter: grayscale(100%);
+  opacity: .78;
+  transition: filter .3s ease, opacity .3s ease, transform .3s ease;
+}
+.logo-card:hover img, .logo-grid a:hover img {
+  filter: grayscale(0);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* ---------- 8. Icon tròn trong thẻ: phản hồi nhẹ ---------- */
+.feature .ico, .pillar .ico { transition: transform .28s ease, box-shadow .28s ease; }
+.feature:hover .ico, .pillar:hover .ico { transform: scale(1.08) rotate(-3deg); }
+.cde-card { }
+.cde-card:hover .cde-ico { transform: scale(1.06); transition: transform .28s ease; }
+
+/* ---------- 9. Số thứ tự các bước: nổi khối hơn khi hover ---------- */
+.tech-step:hover .tech-step-num { color: var(--red); }
+
+/* ---------- 10. Chip/tag: phản hồi khi rê ---------- */
+.eco-chips a, .tag, .cde-users span { transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.eco-chips a:hover { transform: translateY(-2px); }
+
+</style>
+  <script>
+/* =====================================================================
+   REVEAL.JS — Hiệu ứng "hiện dần khi cuộn tới" cho toàn site.
+   Tự gắn vào các khối nội dung phổ biến, không cần sửa HTML từng trang.
+   An toàn: nếu trình duyệt không hỗ trợ hoặc lỗi, nội dung vẫn hiện đầy đủ.
+   ===================================================================== */
+(function () {
+  function init() {
+    // Người dùng chọn giảm chuyển động -> không làm gì (nội dung hiện bình thường)
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    var selector = [
+      ".blk-title", ".blk-lead",
+      ".feature", ".pillar",
+      ".sol-card", ".home-service-card", ".stack-card", ".tech-step",
+      ".cde-card", ".cde-state", ".cde-benefit",
+      ".eco-visual", ".about-eco-card", ".about-media-card",
+      ".card", ".logo-card", ".step", ".member", ".hero-metric"
+    ].join(",");
+
+    var els = Array.prototype.slice.call(document.querySelectorAll(selector));
+    if (!els.length) return;
+
+    // Gắn class ẩn ban đầu + chỉ số nối tiếp trong cùng lưới
+    els.forEach(function (el) {
+      el.classList.add("reveal");
+      var parent = el.parentElement;
+      if (parent) {
+        var sibs = Array.prototype.slice.call(parent.children).filter(function (c) {
+          return c.classList && c.classList.contains("reveal");
+        });
+        var idx = sibs.indexOf(el);
+        if (idx > 0) el.style.setProperty("--i", Math.min(idx, 6));
+      }
+    });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    els.forEach(function (el) { io.observe(el); });
+
+    // An toàn: sau 2.5s hiện hết, phòng khi observer không kích hoạt
+    setTimeout(function () {
+      els.forEach(function (el) { el.classList.add("in"); });
+    }, 2500);
+  }
+
+  if (window.onReady) window.onReady(init);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+
+  <style>
+    /* ===== Thành phần riêng cho trang Lạc Hồng CDE ===== */
+    .cde-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));}
+    .cde-card{background:#fff;border:1px solid #e5eaf2;border-radius:14px;padding:22px 20px;box-shadow:var(--shadow,0 6px 18px rgba(16,33,65,.06));}
+    .cde-card .cde-ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#fff;background:#275296;margin-bottom:12px;}
+    .cde-card.is-red .cde-ico{background:#BF2026;}
+    .cde-card.is-teal .cde-ico{background:#0f9d8f;}
+    .cde-card h3{margin:0 0 8px;font-size:18px;color:#1b2a4a;}
+    .cde-card p{margin:0;color:#4a5568;line-height:1.6;}
+    .cde-card ul{margin:10px 0 0;padding-left:0;list-style:none;}
+    .cde-card ul li{position:relative;padding-left:24px;margin-bottom:7px;color:#3a4a63;line-height:1.5;}
+    .cde-card ul li i{position:absolute;left:0;top:3px;color:#1f9d55;}
+
+    /* 4 vùng quy trình ISO 19650 */
+    .cde-states{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:st;}
+    .cde-state{position:relative;background:#fff;border-radius:14px;padding:22px 20px 20px;border-top:5px solid var(--c,#275296);box-shadow:var(--shadow,0 6px 18px rgba(16,33,65,.06));}
+    .cde-state::before{counter-increment:st;content:counter(st);position:absolute;top:-16px;right:18px;width:34px;height:34px;border-radius:50%;background:var(--c,#275296);color:#fff;font-weight:800;display:grid;place-items:center;}
+    .cde-state h3{margin:0 0 4px;font-size:17px;color:#1b2a4a;}
+    .cde-state .cde-en{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--c,#275296);font-weight:700;}
+    .cde-state p{margin:8px 0 0;color:#4a5568;line-height:1.55;font-size:14.5px;}
+
+    .cde-benefits{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+    .cde-benefit{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e5eaf2;border-radius:12px;padding:16px 16px;}
+    .cde-benefit i{font-size:20px;color:#BF2026;margin-top:2px;}
+    .cde-benefit b{display:block;color:#1b2a4a;margin-bottom:3px;}
+    .cde-benefit span{color:#4a5568;font-size:14px;line-height:1.5;}
+
+    .cde-users{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+    .cde-users span{background:#eff4fb;border:1px solid #d6e3f5;color:#275296;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;}
+  </style>
+</head>
+<body>
+
+<div style="background:#0b162c;color:#fff;padding:14px 24px;font-weight:700;">BIMTECH — (header mô phỏng)</div>
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a> /
+    <a href="giai-phap-bim.html">Giải pháp BIM</a> /
+    <span>Lạc Hồng CDE</span>
+  </div>
+  <h1><span class="red">Lạc Hồng</span> <span class="blue">CDE</span> – Môi trường dữ liệu chung</h1>
+  <p>Nền tảng quản lý thông tin dự án theo chuẩn <strong>ISO 19650</strong>: tập trung toàn bộ hồ sơ và mô hình BIM về một nơi, kiểm soát phiên bản, phối hợp đa bộ môn và xem mô hình 3D ngay trên trình duyệt – cho mọi bên tham gia dự án.</p>
+  <nav class="hero-sublinks" aria-label="Điều hướng Lạc Hồng CDE">
+    <a href="#cde-van-de">Vì sao cần CDE</a>
+    <a href="#cde-quy-trinh">4 vùng ISO 19650</a>
+    <a href="#cde-tinh-nang">Tính năng</a>
+    <a href="#cde-doi-tuong">Đối tượng &amp; lợi ích</a>
+  </nav>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+    <a class="btn btn-primary" href="https://lachongcde.com/Login" target="_blank" rel="noopener">Truy cập Lạc Hồng CDE ↗</a>
+    <a class="btn btn-ghost" href="lien-he.html?loai=demo&amp;sanpham=L%E1%BA%A1c%20H%E1%BB%93ng%20CDE">Đăng ký dùng thử</a>
+  </div>
+</section>
+
+<!-- ========== 1. VẤN ĐỀ CẦN GIẢI QUYẾT ========== -->
+<section class="blk" id="cde-van-de">
+  <div class="container">
+    <h2 class="blk-title">Khi dữ liệu dự án không có "một nơi chung"</h2>
+    <p class="blk-lead">Hồ sơ nằm rải rác ở email, ổ cứng, nhóm chat và nhiều bản sao khác nhau là nguyên nhân phổ biến gây chậm tiến độ và làm lại công việc. Lạc Hồng CDE sinh ra để xử lý đúng những vấn đề đó.</p>
+    <div class="cde-grid">
+      <div class="cde-card is-red">
+        <div class="cde-ico"><i class="fas fa-folder-tree"></i></div>
+        <h3>Dữ liệu phân tán</h3>
+        <p>File nằm ở nhiều nơi, nhiều người giữ bản khác nhau, dễ thất lạc và khó biết đâu là bản đúng.</p>
+      </div>
+      <div class="cde-card is-red">
+        <div class="cde-ico"><i class="fas fa-code-branch"></i></div>
+        <h3>Rối phiên bản</h3>
+        <p>Không rõ hồ sơ nào mới nhất, ai đang chỉnh, đã được duyệt hay chưa – dẫn đến thi công theo bản sai.</p>
+      </div>
+      <div class="cde-card is-red">
+        <div class="cde-ico"><i class="fas fa-magnifying-glass"></i></div>
+        <h3>Mất thời gian tìm kiếm</h3>
+        <p>Tìm một bản vẽ, một mô hình hay một văn bản phê duyệt thủ công tốn hàng giờ của cả nhóm.</p>
+      </div>
+      <div class="cde-card is-red">
+        <div class="cde-ico"><i class="fas fa-rotate-left"></i></div>
+        <h3>Làm lại &amp; phát sinh chi phí</h3>
+        <p>Thông tin thiếu hoặc không đồng bộ giữa các bên khiến công việc phải làm đi làm lại nhiều lần.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. GIỚI THIỆU ========== -->
+<section class="blk soft">
+  <div class="container split">
+    <div>
+      <h2>Một nguồn dữ liệu chung cho <span class="red">cả dự án</span></h2>
+      <p><strong>Lạc Hồng CDE</strong> (Common Data Environment) là môi trường dữ liệu chung trên nền điện toán đám mây, nơi lưu trữ và luân chuyển toàn bộ thông tin của một dự án xây dựng: tài liệu, bản vẽ, mô hình BIM và dữ liệu bàn giao.</p>
+      <p>Mọi bên tham gia làm việc trên <strong>cùng một nguồn dữ liệu được kiểm soát</strong> – luôn truy cập đúng phiên bản mới nhất, theo đúng quyền hạn của mình, và mọi thay đổi đều được ghi vết minh bạch.</p>
+      <p style="margin-top:12px;padding:10px 14px;border-left:4px solid #BF2026;background:#eff6ff;color:#275296;border-radius:8px;font-weight:700;">
+        Thiết kế theo tiêu chuẩn quốc tế ISO 19650 về quản lý thông tin dự án.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <a class="btn btn-primary" href="https://lachongcde.com/Login" target="_blank" rel="noopener">Truy cập hệ thống ↗</a>
+        <a class="btn btn-ghost" href="lien-he.html?loai=bao-gia&amp;sanpham=L%E1%BA%A1c%20H%E1%BB%93ng%20CDE">Yêu cầu báo giá</a>
+      </div>
+    </div>
+    <div class="about-media-card">
+      <img src="assets/images/cde-platform-card.jpg" alt="Nền tảng Lạc Hồng CDE quản lý dữ liệu chung chuẩn ISO 19650">
+      <div class="about-media-cap">
+        <i class="fas fa-cloud"></i>
+        <span>Quản lý hồ sơ, phối hợp mô hình và xem BIM 3D trực tuyến trên một nền tảng</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. QUY TRÌNH 4 VÙNG ISO 19650 ========== -->
+<section class="blk" id="cde-quy-trinh">
+  <div class="container">
+    <h2 class="blk-title">Quy trình luân chuyển thông tin theo <span class="red">4 vùng</span> ISO 19650</h2>
+    <p class="blk-lead">Thông tin đi qua bốn trạng thái rõ ràng, mỗi vùng có quyền truy cập và mục đích riêng, giúp phân định ai được xem – ai được sửa – đâu là bản chính thức.</p>
+    <div class="cde-states">
+      <div class="cde-state" style="--c:#6b7280;">
+        <span class="cde-en">Work in Progress</span>
+        <h3>Đang thực hiện</h3>
+        <p>Khu vực làm việc riêng của từng bộ môn. Hồ sơ còn đang soạn thảo, chỉ nội bộ nhóm nhìn thấy, chưa chia sẻ ra ngoài.</p>
+      </div>
+      <div class="cde-state" style="--c:#275296;">
+        <span class="cde-en">Shared</span>
+        <h3>Chia sẻ phối hợp</h3>
+        <p>Hồ sơ đã đủ điều kiện được chia sẻ cho các bên liên quan cùng xem, góp ý và phối hợp, trước khi trình duyệt chính thức.</p>
+      </div>
+      <div class="cde-state" style="--c:#1f9d55;">
+        <span class="cde-en">Published</span>
+        <h3>Phát hành</h3>
+        <p>Hồ sơ đã được kiểm duyệt và phê duyệt, trở thành bản chính thức để sử dụng cho thi công, nghiệm thu hoặc ra quyết định.</p>
+      </div>
+      <div class="cde-state" style="--c:#b45309;">
+        <span class="cde-en">Archived</span>
+        <h3>Lưu trữ</h3>
+        <p>Lưu lại các phiên bản đã phát hành và lịch sử thay đổi, phục vụ tra cứu, truy xuất nguồn gốc và nghiệm thu về sau.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. TÍNH NĂNG CHÍNH ========== -->
+<section class="blk soft" id="cde-tinh-nang">
+  <div class="container">
+    <h2 class="blk-title">Tính năng chính</h2>
+    <p class="blk-lead">Ba nhóm năng lực xuyên suốt vòng đời dự án – từ quản lý hồ sơ, phối hợp thiết kế đến bàn giao vận hành.</p>
+    <div class="cde-grid">
+      <div class="cde-card">
+        <div class="cde-ico"><i class="fas fa-folder-open"></i></div>
+        <h3>Quản lý &amp; kiểm soát tài liệu</h3>
+        <p>Lưu trữ tập trung mọi loại hồ sơ của dự án với quy trình kiểm soát chặt chẽ.</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Kho dữ liệu tập trung, truy cập tức thì</li>
+          <li><i class="fas fa-check-circle"></i> Quản lý phiên bản &amp; lịch sử thay đổi</li>
+          <li><i class="fas fa-check-circle"></i> Quy trình xem xét – phản hồi – phê duyệt</li>
+          <li><i class="fas fa-check-circle"></i> Phân quyền theo vai trò từng bên</li>
+        </ul>
+      </div>
+      <div class="cde-card is-teal">
+        <div class="cde-ico"><i class="fas fa-cubes"></i></div>
+        <h3>Phối hợp &amp; kiểm soát chất lượng BIM</h3>
+        <p>Làm việc trực tiếp trên mô hình, phát hiện xung đột và theo dõi tiến độ.</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Xem mô hình BIM 3D ngay trên trình duyệt</li>
+          <li><i class="fas fa-check-circle"></i> Phối hợp mô hình giữa các bộ môn</li>
+          <li><i class="fas fa-check-circle"></i> Kiểm tra xung đột, đánh dấu &amp; trao đổi theo điểm</li>
+          <li><i class="fas fa-check-circle"></i> Gắn tiến độ thi công với mô hình</li>
+        </ul>
+      </div>
+      <div class="cde-card is-red">
+        <div class="cde-ico"><i class="fas fa-building-circle-check"></i></div>
+        <h3>Bàn giao &amp; vận hành</h3>
+        <p>Chuyển giao dữ liệu hoàn công phục vụ quản lý tài sản lâu dài.</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Bàn giao mô hình &amp; hồ sơ cho vận hành</li>
+          <li><i class="fas fa-check-circle"></i> Lập hồ sơ tài sản, thiết bị</li>
+          <li><i class="fas fa-check-circle"></i> Theo dõi bảo trì &amp; xử lý sự cố</li>
+          <li><i class="fas fa-check-circle"></i> Nền tảng cho bản sao số (digital twin)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. TÍNH NĂNG BỔ SUNG ========== -->
+<section class="blk">
+  <div class="container">
+    <h2 class="blk-title">Điểm mạnh &amp; tính năng bổ sung</h2>
+    <div class="cde-benefits">
+      <div class="cde-benefit"><i class="fas fa-map-location-dot"></i><span><b>Tích hợp GIS 3D</b>Trực quan hóa dự án theo đúng vị trí địa lý, liên thông với nền BIM GIS 3D của BIMTECH.</span></div>
+      <div class="cde-benefit"><i class="fas fa-server"></i><span><b>Lưu trữ linh hoạt</b>Chạy trên đám mây với máy chủ đặt tại Việt Nam, hoặc triển khai máy chủ nội bộ (on-premises).</span></div>
+      <div class="cde-benefit"><i class="fas fa-file-import"></i><span><b>Hỗ trợ định dạng BIM phổ biến</b>Làm việc với IFC, Revit, SketchUp và nhiều định dạng tài liệu thông dụng.</span></div>
+      <div class="cde-benefit"><i class="fas fa-shield-halved"></i><span><b>Kiểm tra &amp; giảm rủi ro dữ liệu</b>Công cụ rà soát, phát hiện thiếu sót trong hồ sơ để giảm sai sót trước khi phát hành.</span></div>
+      <div class="cde-benefit"><i class="fas fa-certificate"></i><span><b>Chuẩn ISO 19650</b>Quy trình quản lý thông tin thiết kế theo tiêu chuẩn quốc tế, dễ kiểm toán.</span></div>
+      <div class="cde-benefit"><i class="fas fa-headset"></i><span><b>Đồng hành triển khai</b>Đội ngũ BIMTECH tư vấn, cài đặt và hỗ trợ sử dụng theo quy trình của đơn vị bạn.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. ĐỐI TƯỢNG & LỢI ÍCH ========== -->
+<section class="blk soft" id="cde-doi-tuong">
+  <div class="container split">
+    <div>
+      <h2>Dành cho <span class="red">mọi bên</span> trong dự án</h2>
+      <p>Mỗi bên tham gia có không gian làm việc và quyền truy cập riêng, nhưng cùng chung một nguồn dữ liệu được kiểm soát.</p>
+      <div class="cde-users">
+        <span>Chủ đầu tư</span>
+        <span>Ban quản lý dự án</span>
+        <span>Tư vấn thiết kế</span>
+        <span>Nhà thầu thi công</span>
+        <span>Đơn vị giám sát</span>
+        <span>Đơn vị vận hành</span>
+      </div>
+      <p style="margin-top:18px;">Áp dụng xuyên suốt vòng đời dự án: <strong>lập kế hoạch → thiết kế → thi công → vận hành &amp; bảo trì</strong>.</p>
+    </div>
+    <div>
+      <h2>Lợi ích mang lại</h2>
+      <div class="cde-benefits" style="grid-template-columns:1fr;">
+        <div class="cde-benefit"><i class="fas fa-database"></i><span><b>Một nguồn dữ liệu duy nhất</b>Mọi bên luôn làm việc trên phiên bản mới nhất, thống nhất.</span></div>
+        <div class="cde-benefit"><i class="fas fa-circle-check"></i><span><b>Giảm lỗi, giảm làm lại</b>Tiết kiệm thời gian và chi phí nhờ thông tin đồng bộ, rõ ràng.</span></div>
+        <div class="cde-benefit"><i class="fas fa-people-arrows"></i><span><b>Phối hợp &amp; minh bạch</b>Tăng khả năng cộng tác và truy xuất nguồn gốc mọi thay đổi.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== KÊU GỌI LIÊN HỆ ========== -->
+<section class="blk">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2>Sẵn sàng đưa dữ liệu dự án về một nơi chung?</h2>
+        <p>Liên hệ BIMTECH để được demo Lạc Hồng CDE, tư vấn triển khai theo chuẩn ISO 19650 và báo giá phù hợp quy mô dự án của bạn.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-white" href="https://lachongcde.com/Login" target="_blank" rel="noopener">Truy cập CDE ↗</a>
+        <a class="btn btn-outline-white" href="lien-he.html?loai=demo&amp;sanpham=L%E1%BA%A1c%20H%E1%BB%93ng%20CDE">Đăng ký demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="background:#0f172a;color:#9fb0cc;padding:22px 24px;text-align:center;">© BIMTECH — (footer mô phỏng)</div>
+
+</body>
+</html>

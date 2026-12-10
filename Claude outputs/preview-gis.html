@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIM GIS 3D | BIMTechVN</title>
+  <meta name="description" content="Nền tảng Web BIM GIS 3D đưa mô hình BIM/IFC lên bản đồ số 3D (WGS84 / VN-2000), danh sách dự án công khai, dự án trọng điểm và khu vực dự án bảo mật.">
+  <meta property="og:title" content="BIM GIS 3D | BIMTechVN">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/BS-Logo.png">
+
+  <link rel="icon" href="assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+/* ===================== BASE: màu, font, nút ===================== */
+
+/* 👉 Đổi màu thương hiệu tại đây */
+:root {
+  --red: #bf2026;          /* đỏ BIM */
+  --blue: #275296;         /* xanh TECH */
+  --primary: #0a66ff;      /* màu nút / liên kết */
+  --primary-dark: #084ec0;
+  --text: #1f2937;
+  --muted: #5b6474;
+  --bg-soft: #f5f7fb;
+  --border: #e3e7ee;
+  --radius: 12px;
+  --shadow: 0 6px 18px rgba(15, 30, 60, 0.08);
+  --header-h: 68px;
+  --max: 1200px;
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); }
+body { font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--text); line-height: 1.6; background: #fff; }
+img { max-width: 100%; }
+a { color: var(--primary); }
+
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.blue-light { color: #6ea8ff; }
+
+.container { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+/* Nút bấm */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 999px;
+  font-weight: 600; font-size: 15px; text-decoration: none;
+  border: 2px solid var(--primary); transition: 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-ghost { background: #fff; color: var(--primary); }
+.btn-ghost:hover { background: #eef4ff; }
+.btn-white { background: #fff; color: var(--primary); border-color: #fff; }
+.btn-white:hover { background: #eef4ff; }
+.btn-outline-white { background: transparent; color: #fff; border-color: #fff; }
+.btn-outline-white:hover { background: rgba(255,255,255,0.12); }
+
+.tag {
+  display: inline-block; background: #e0f2fe; color: #075985;
+  padding: 3px 10px; border-radius: 999px; font-size: 13px;
+}
+/* ===================== TIÊU ĐỀ ĐẦU TRANG CON ===================== */
+
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--header-h);
+  padding: 60px 20px 52px;
+  text-align: center;
+  color: #fff;
+  background-color: #0b162c;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(191, 32, 38, 0.24), transparent 44%),
+    radial-gradient(circle at 82% 76%, rgba(39, 82, 150, 0.42), transparent 50%),
+    linear-gradient(125deg, rgba(8, 16, 36, 0.94) 0%, rgba(22, 46, 88, 0.88) 100%),
+    url("../assets/images/background1.png");
+  background-size: cover;
+  background-position: center;
+  border-bottom: 3px solid var(--red);
+}
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page-hero > * { position: relative; z-index: 1; }
+.page-hero h1 { font-size: clamp(27px, 4vw, 44px); font-weight: 800; line-height: 1.22; text-wrap: balance; margin-bottom: 12px; letter-spacing: -0.02em; }
+.page-hero p { max-width: 780px; margin: 0 auto; font-size: clamp(15.5px, 1.8vw, 17.5px); line-height: 1.65; color: #dbeafe; }
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13.5px;
+  margin-bottom: 16px;
+  color: #e2e8f0;
+}
+.breadcrumb a { color: #fff; text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+/* ===================== KHỐI NỘI DUNG DÙNG CHUNG ===================== */
+
+/* Một khối (section) */
+.blk { padding: 62px 0; }
+.blk.soft { background: #f4f7fc; }
+.blk-title {
+  text-align: center;
+  font-size: clamp(24px, 3vw, 33px);
+  font-weight: 800;
+  line-height: 1.28;
+  text-wrap: balance;
+  margin-bottom: 10px;
+  letter-spacing: -0.015em;
+}
+.blk-title::after {
+  content: "";
+  display: block;
+  width: 68px;
+  height: 4px;
+  border-radius: 999px;
+  margin: 12px auto 0;
+  background: linear-gradient(90deg, var(--red) 0%, var(--blue) 100%);
+}
+.blk-lead { text-align: center; color: var(--muted); max-width: 760px; margin: 14px auto 34px; font-size: clamp(15px, 1.8vw, 17px); line-height: 1.65; }
+
+/* Đoạn chữ + ảnh 2 cột */
+.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+.split img { border-radius: var(--radius); box-shadow: var(--shadow); }
+.split h2 { font-size: 28px; margin-bottom: 12px; }
+.split p { margin-bottom: 12px; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+/* Lưới tự co giãn (an toàn trên mọi điện thoại/iPad) */
+.grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+
+/* Ô dịch vụ / giải pháp có icon */
+.feature {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--blue);
+  border-radius: 16px;
+  padding: 26px 24px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.feature:nth-child(even) { border-top-color: var(--red); }
+.feature.is-accent { border-top-color: var(--red); }
+.feature:hover {
+  transform: translateY(-6px);
+  border-color: #93c5fd;
+  border-top-color: var(--blue);
+  box-shadow: 0 20px 42px rgba(39, 82, 150, 0.13);
+}
+.feature:nth-child(even):hover,
+.feature.is-accent:hover { border-top-color: var(--red); }
+.feature .ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #275296 0%, #3b82f6 100%);
+  color: #fff;
+  font-size: 22px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 18px rgba(39, 82, 150, 0.25);
+  transition: transform 0.25s ease;
+}
+.feature:nth-child(even) .ico,
+.feature.is-accent .ico {
+  background: linear-gradient(135deg, #bf2026 0%, #ef4444 100%);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(191, 32, 38, 0.24);
+}
+.feature:hover .ico { transform: scale(1.06); }
+.feature h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.feature p { color: var(--muted); font-size: 15px; line-height: 1.65; }
+.feature ul { margin: 10px 0 0 18px; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+.feature a.more,
+.feature .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--blue);
+  text-decoration: none;
+}
+.feature:hover a.more,
+.feature:hover .more { color: var(--red); }
+
+/* 4 trụ cột (trang chủ) */
+.pillar { text-align: center; text-decoration: none; color: inherit; align-items: center; }
+.pillar .ico { margin: 0 auto 16px; }
+.pillar .more { justify-content: center; }
+
+/* Các bước quy trình */
+.steps { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: step; }
+.step {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  border-top: 4px solid var(--blue);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.step:nth-child(even) { border-top-color: var(--red); }
+.step:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(39, 82, 150, 0.12); }
+.step::before { counter-increment: step; content: "0" counter(step); font-size: 30px; font-weight: 800; color: #dbeafe; display: block; line-height: 1; margin-bottom: 8px; }
+.step:nth-child(even)::before { color: #fee2e2; }
+.step h3 { font-size: 18px; margin: 4px 0 8px; }
+.step p { font-size: 14.5px; color: var(--muted); line-height: 1.65; }
+
+/* Hộp ghi chú */
+.note { background: #fff8e6; border-left: 4px solid #f0a500; padding: 14px 18px; border-radius: 10px; font-size: 15px; color: #6b4e00; margin-top: 24px; }
+
+/* Dải kêu gọi hành động */
+.cta {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(191, 32, 38, 0.35), transparent 45%),
+    linear-gradient(120deg, #0b162c 0%, #1d3f7a 55%, #275296 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: clamp(26px, 4vw, 42px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  box-shadow: 0 18px 40px rgba(11, 22, 44, 0.22);
+}
+.cta h2 { font-size: clamp(21px, 2.6vw, 27px); margin-bottom: 6px; }
+.cta p { color: #dbeafe; margin: 0; }
+.cta .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Thành viên */
+.member { display: flex; gap: 18px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.member img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.member h3 { font-size: 18px; }
+.member .role { color: var(--primary); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.member p { font-size: 15px; color: var(--muted); }
+.member .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.member-placeholder {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.member-add-slot {
+  text-decoration: none;
+  color: inherit;
+  transition: 0.2s;
+}
+.member-add-slot:hover {
+  border-color: var(--primary);
+  background: #eff6ff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.member-plus-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--primary);
+  background: #eef4ff;
+  color: var(--primary);
+  font-size: 28px;
+}
+.member-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-mini-link { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+.team-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14.5px;
+}
+@media (max-width: 560px) {
+  .blk { padding: 40px 0; }
+  .member { flex-direction: column; text-align: center; }
+  .member .tags, .member-actions { justify-content: center; }
+}
+
+/* Bổ sung trang Giới thiệu chuyên sâu */
+.hero-sublinks { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.hero-sublinks a {
+  color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 600;
+  padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(255,255,255,0.08); transition: 0.2s;
+}
+.hero-sublinks a:hover { background: #fff; color: var(--blue); border-color: #fff; }
+
+.about-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+@media (max-width: 600px) { .about-highlights { grid-template-columns: 1fr; } }
+.about-hl-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+}
+.about-hl-item i { color: var(--red); font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+.about-hl-item strong { display: block; font-size: 14.5px; color: var(--text); }
+.about-hl-item span { font-size: 13px; color: var(--muted); }
+
+.about-media-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; box-shadow: 0 14px 30px rgba(15, 30, 60, 0.1);
+}
+.about-media-card img { width: 100%; display: block; border-radius: 0; box-shadow: none; }
+.about-media-cap {
+  padding: 14px 18px; background: linear-gradient(90deg, #f8fafc, #eef4ff);
+  border-top: 1px solid var(--border); font-size: 14px; color: var(--blue); font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.about-eco-card {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: 0.2s;
+}
+.about-eco-card:hover { transform: translateY(-4px); border-color: #bcd3ff; }
+.about-eco-img { height: 180px; background: var(--bg-soft); overflow: hidden; }
+.about-eco-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.about-eco-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.about-eco-body h3 { font-size: 18px; color: var(--text); }
+.about-eco-body p { font-size: 14.5px; color: var(--muted); flex: 1; }
+.about-eco-body a { font-weight: 600; font-size: 14.5px; text-decoration: none; }
+
+.about-contact-strip {
+  margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow);
+  display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.about-contact-item { display: flex; align-items: flex-start; gap: 12px; }
+.about-contact-item i {
+  width: 38px; height: 38px; border-radius: 10px; background: #eef4ff; color: var(--primary);
+  display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+}
+.about-contact-item strong { display: block; font-size: 14px; color: var(--text); }
+.about-contact-item span { font-size: 14px; color: var(--muted); }
+/* ===================== THẺ DANH SÁCH (card) ===================== */
+
+.card-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+
+.card {
+  background: #fff; border: 1px solid var(--border); border-radius: 16px;
+  overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card:hover { transform: translateY(-6px); border-color: #93c5fd; box-shadow: 0 18px 38px rgba(39, 82, 150, 0.14); }
+
+.card-img { display: block; height: 196px; background: var(--bg-soft); overflow: hidden; }
+.card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.card:hover .card-img img { transform: scale(1.05); }
+.card-img.is-logo img { object-fit: contain; padding: 18px; }
+
+.card-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card .cat { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.card h3 { font-size: 18px; line-height: 1.35; }
+.card h3 a { color: var(--text); text-decoration: none; }
+.card h3 a:hover { color: var(--primary); }
+.card p { color: var(--muted); font-size: 15px; }
+.card .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.card .meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+.card-actions .btn { padding: 7px 14px; font-size: 14px; }
+
+/* Nhãn màu */
+.badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge-do { background: #fde8e9; color: var(--red); }
+.badge-xanh { background: #e6efff; color: var(--primary); }
+.badge-xam { background: #eef0f3; color: #4b5563; }
+.badge-vang { background: #fff3d6; color: #8a5a00; }
+.badge-youtube { background: #fee2e2; color: #dc2626; display: inline-flex; align-items: center; gap: 4px; }
+
+/* Thẻ logo (đối tác) */
+.logo-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.logo-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); height: 110px; display: grid; place-items: center; padding: 14px; }
+.logo-card img { max-height: 80px; object-fit: contain; filter: grayscale(30%); transition: 0.2s; }
+.logo-card:hover img { filter: none; transform: scale(1.05); }
+
+.empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 30px; }
+/* =====================================================================
+   ENHANCE.CSS — Lớp "làm đẹp & sinh động" dùng chung cho toàn site.
+   Chỉ THÊM hiệu ứng (hover, chuyển động khi cuộn, điểm nhấn) — KHÔNG đổi
+   bố cục. Muốn tắt: xóa dòng @import "enhance.css" trong main.css.
+   ===================================================================== */
+
+/* ---------- 1. Hiện dần khi cuộn tới (reveal.js gắn class .reveal/.in) ---------- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,.61,.36,1); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Hiệu ứng nối tiếp cho các thẻ trong cùng một lưới */
+.grid > .reveal,
+.home-service-grid > .reveal,
+.stack-grid > .reveal,
+.sol-grid > .reveal,
+.cde-grid > .reveal,
+.cde-states > .reveal,
+.cde-benefits > .reveal,
+.tech-steps > .reveal,
+.card-grid > .reveal,
+.logo-grid > .reveal { transition-delay: calc(var(--i, 0) * 70ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.in { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ---------- 2. Điểm nhấn dưới tiêu đề khối ---------- */
+.blk-title { position: relative; }
+.blk-title::after {
+  content: "";
+  display: block;
+  width: 64px; height: 4px;
+  margin: 14px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--red), var(--blue));
+}
+/* Tiêu đề căn trái (trong .split) thì gạch nhấn cũng căn trái */
+.split .blk-title::after,
+.split h2::after { margin-left: 0; margin-right: auto; }
+
+/* ---------- 3. Thẻ: nhấc nhẹ + đổ bóng khi rê chuột ---------- */
+.feature, .pillar, .card, .logo-card, .sol-card,
+.home-service-card, .stack-card, .tech-step,
+.cde-card, .cde-state, .eco-visual, .about-eco-card, .hero-metric {
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+}
+.feature:hover, .pillar:hover, .card:hover, .logo-card:hover, .sol-card:hover,
+.home-service-card:hover, .tech-step:hover, .cde-card:hover,
+.cde-state:hover, .about-eco-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 34px rgba(16, 33, 65, .14);
+}
+.hero-metric:hover { transform: translateY(-4px); }
+
+/* Viền nhấn màu thương hiệu khi hover một số thẻ nền trắng */
+.feature:hover, .pillar:hover, .cde-card:hover, .sol-card:hover, .stack-card:hover {
+  border-color: rgba(39, 82, 150, .45);
+}
+
+/* ---------- 4. Ảnh trong thẻ: phóng nhẹ khi rê chuột ---------- */
+.home-service-card, .stack-card, .about-media-card, .eco-visual, .card-img {
+  overflow: hidden;
+}
+.home-service-card img, .stack-card img, .about-media-card img,
+.eco-visual img, .card-img img {
+  transition: transform .5s ease;
+}
+.home-service-card:hover img, .stack-card:hover img,
+.about-media-card:hover img, .eco-visual:hover img, .card:hover .card-img img {
+  transform: scale(1.06);
+}
+
+/* ---------- 5. Nút bấm: nhấc nhẹ + bóng theo màu ---------- */
+.btn { transition: background .2s, border-color .2s, transform .18s ease, box-shadow .2s ease; }
+.btn-primary:hover, .btn-brand-red:hover, .btn-brand-blue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(10, 60, 140, .22);
+}
+.btn-ghost:hover, .btn-white:hover, .btn-outline-white:hover { transform: translateY(-2px); }
+
+/* ---------- 6. Liên kết "xem thêm": mũi tên trượt ---------- */
+.more { display: inline-flex; align-items: center; gap: 6px; transition: gap .2s ease, color .2s ease; }
+.more:hover { gap: 11px; }
+
+/* ---------- 7. Logo đối tác: GIỮ NGUYÊN MÀU rực rỡ (ghi đè grayscale trong cards.css) ---------- */
+.logo-card img, .logo-grid img {
+  filter: none !important;
+  transition: transform .3s ease;
+}
+.logo-card:hover img, .logo-grid a:hover img {
+  transform: scale(1.06);
+}
+
+/* ---------- 8. Icon tròn trong thẻ: phản hồi nhẹ ---------- */
+.feature .ico, .pillar .ico { transition: transform .28s ease, box-shadow .28s ease; }
+.feature:hover .ico, .pillar:hover .ico { transform: scale(1.08) rotate(-3deg); }
+.cde-card { }
+.cde-card:hover .cde-ico { transform: scale(1.06); transition: transform .28s ease; }
+
+/* ---------- 9. Số thứ tự các bước: nổi khối hơn khi hover ---------- */
+.tech-step:hover .tech-step-num { color: var(--red); }
+
+/* ---------- 10. Chip/tag: phản hồi khi rê ---------- */
+.eco-chips a, .tag, .cde-users span { transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.eco-chips a:hover { transform: translateY(-2px); }
+
+
+/* =====================================================================
+   11. HERO SỐNG ĐỘNG — quả cầu sáng trôi + lưới blueprint chạy nhẹ
+   ===================================================================== */
+@keyframes bsvnGridPan40 { from { background-position: 0 0, 0 0; } to { background-position: 40px 40px, 40px 40px; } }
+@keyframes bsvnGridPan48 { from { background-position: 0 0, 0 0; } to { background-position: 48px 48px, 48px 48px; } }
+.page-hero::before { animation: bsvnGridPan40 22s linear infinite; }
+.hero-tech::before { animation: bsvnGridPan48 26s linear infinite; }
+
+/* Quả cầu sáng trôi phía sau nội dung hero */
+.page-hero::after, .hero-tech::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(300px 300px at 16% 28%, rgba(39, 82, 150, .40), transparent 68%),
+    radial-gradient(240px 240px at 84% 72%, rgba(191, 32, 38, .30), transparent 68%),
+    radial-gradient(200px 200px at 62% 16%, rgba(74, 139, 255, .28), transparent 70%);
+  filter: blur(6px);
+  animation: bsvnOrbs 18s ease-in-out infinite alternate;
+}
+.hero-tech .container, .page-hero > * { position: relative; z-index: 2; }
+@keyframes bsvnOrbs {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(2.5%, -3%, 0) scale(1.12); }
+  100% { transform: translate3d(-2.5%, 2.5%, 0) scale(1.05); }
+}
+
+/* Viên thuốc (pill) ở hero nhấp nháy nhẹ như đèn tín hiệu */
+.hero-pill i, .hero-pill .fa-microchip { animation: bsvnPulse 2.4s ease-in-out infinite; }
+@keyframes bsvnPulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* =====================================================================
+   12. THẺ DANH SÁCH "XỊN" HƠN — vạch gradient chạy + lớp phủ ảnh
+   ===================================================================== */
+.card { position: relative; }
+.card::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 3px; z-index: 4;
+  background: linear-gradient(90deg, var(--red), var(--blue));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s ease;
+}
+.card:hover::after { transform: scaleX(1); }
+
+.card-img { position: relative; }
+.card-img::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(8, 16, 36, .42));
+  opacity: 0; transition: opacity .35s ease;
+}
+.card:hover .card-img::after { opacity: 1; }
+
+/* =====================================================================
+   13. TRANG BIM-GIS 3D — nền sang hơn, thẻ dự án nổi khối
+   ===================================================================== */
+.page-gis {
+  background:
+    radial-gradient(900px 420px at 80% -4%, rgba(39, 82, 150, .10), transparent 60%),
+    radial-gradient(700px 360px at 8% 8%, rgba(10, 102, 255, .08), transparent 60%),
+    linear-gradient(180deg, #f3f7ff 0%, #eef3fb 100%);
+}
+.page-gis .blk, .page-gis .blk.soft { background: transparent; }
+/* Lưới mờ kiểu bản đồ phủ nhẹ sau các khối dự án GIS */
+.page-gis #du-an-bimgis, .page-gis #du-an-trong-diem {
+  position: relative;
+}
+.page-gis #du-an-bimgis::before, .page-gis #du-an-trong-diem::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(39, 82, 150, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(39, 82, 150, .05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+}
+.page-gis #du-an-bimgis .container, .page-gis #du-an-trong-diem .container { position: relative; z-index: 1; }
+.page-gis .card { box-shadow: 0 14px 32px rgba(16, 33, 65, .10); }
+.page-gis .card:hover { box-shadow: 0 22px 46px rgba(39, 82, 150, .20); }
+/* Nhãn danh mục trên thẻ GIS thành chip xanh nhẹ */
+.page-gis .card .cat {
+  background: #e6efff; color: var(--primary);
+  padding: 2px 10px; border-radius: 999px; font-weight: 700; letter-spacing: 0;
+}
+
+/* Tôn trọng chế độ giảm chuyển động: tắt mọi animation nền */
+@media (prefers-reduced-motion: reduce) {
+  .page-hero::before, .hero-tech::before, .page-hero::after, .hero-tech::after,
+  .hero-pill i { animation: none !important; }
+}
+
+
+/* =====================================================================
+   14. QUẢ ĐỊA CẦU LƯỚI PHÁT SÁNG — hero trang BIM-GIS 3D
+   ===================================================================== */
+.gis-hero { }
+.gis-globe {
+  position: absolute;
+  top: 50%; right: 6%;
+  width: 360px; height: 360px;
+  transform: translateY(-50%);
+  z-index: 0;
+  opacity: .9;
+  pointer-events: none;
+}
+/* Quả cầu: kinh tuyến chạy dưới lớp mặt nạ tròn -> cảm giác Trái Đất xoay */
+.gis-globe-ball {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 34% 30%, #1d3f74 0%, #0b1d3b 62%, #050e20 100%);
+  box-shadow:
+    0 0 50px rgba(44, 120, 255, .45),
+    inset 0 0 50px rgba(4, 10, 26, .75);
+}
+.gis-globe-ball::before {
+  content: "";
+  position: absolute; top: 0; left: 0;
+  width: 200%; height: 100%;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(104, 170, 255, .40) 0 1.5px, transparent 1.5px 34px),
+    repeating-linear-gradient(0deg,  rgba(104, 170, 255, .20) 0 1.5px, transparent 1.5px 30px);
+  animation: gisSpin 16s linear infinite;
+}
+@keyframes gisSpin { to { transform: translateX(-50%); } }
+/* Khối cầu: sáng một bên, tối mép -> cảm giác 3D */
+.gis-globe-ball::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .22), transparent 40%),
+    radial-gradient(circle at 74% 78%, rgba(0, 0, 0, .55), transparent 62%);
+  box-shadow: inset 0 0 44px rgba(4, 10, 26, .8);
+}
+/* Vành quỹ đạo nghiêng quay quanh */
+.gis-orbit {
+  position: absolute; inset: -14%;
+  border: 1.5px dashed rgba(120, 180, 255, .5);
+  border-radius: 50%;
+  transform: rotateX(72deg);
+  animation: gisOrbit 18s linear infinite;
+}
+@keyframes gisOrbit { to { transform: rotateX(72deg) rotateZ(360deg); } }
+/* Ghim vị trí nhấp nháy trên cầu */
+.gis-pin {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: #ff5a60; box-shadow: 0 0 0 0 rgba(255, 90, 96, .6);
+  animation: gisPing 2.6s ease-out infinite;
+}
+.gis-pin-1 { top: 30%; left: 40%; }
+.gis-pin-2 { top: 54%; left: 62%; animation-delay: .9s; background: #41d6a3; box-shadow: 0 0 0 0 rgba(65, 214, 163, .6); }
+.gis-pin-3 { top: 66%; left: 34%; animation-delay: 1.7s; background: #ffd25a; box-shadow: 0 0 0 0 rgba(255, 210, 90, .6); }
+@keyframes gisPing {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, .5); }
+  70%  { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+/* Ẩn địa cầu trên màn hình hẹp để không che chữ */
+@media (max-width: 860px) { .gis-globe { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .gis-globe-ball::before, .gis-orbit, .gis-pin { animation: none !important; }
+}
+
+</style>
+  <script>
+/* =====================================================================
+   REVEAL.JS — Hiệu ứng "hiện dần khi cuộn tới" cho toàn site.
+   Tự gắn vào các khối nội dung phổ biến, không cần sửa HTML từng trang.
+   An toàn: nếu trình duyệt không hỗ trợ hoặc lỗi, nội dung vẫn hiện đầy đủ.
+   ===================================================================== */
+(function () {
+  function init() {
+    // Người dùng chọn giảm chuyển động -> không làm gì (nội dung hiện bình thường)
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    var selector = [
+      ".blk-title", ".blk-lead",
+      ".feature", ".pillar",
+      ".sol-card", ".home-service-card", ".stack-card", ".tech-step",
+      ".cde-card", ".cde-state", ".cde-benefit",
+      ".eco-visual", ".about-eco-card", ".about-media-card",
+      ".card", ".logo-card", ".step", ".member", ".hero-metric"
+    ].join(",");
+
+    var els = Array.prototype.slice.call(document.querySelectorAll(selector));
+    if (!els.length) return;
+
+    // Gắn class ẩn ban đầu + chỉ số nối tiếp trong cùng lưới
+    els.forEach(function (el) {
+      el.classList.add("reveal");
+      var parent = el.parentElement;
+      if (parent) {
+        var sibs = Array.prototype.slice.call(parent.children).filter(function (c) {
+          return c.classList && c.classList.contains("reveal");
+        });
+        var idx = sibs.indexOf(el);
+        if (idx > 0) el.style.setProperty("--i", Math.min(idx, 6));
+      }
+    });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    els.forEach(function (el) { io.observe(el); });
+
+    // An toàn: sau 2.5s hiện hết, phòng khi observer không kích hoạt
+    setTimeout(function () {
+      els.forEach(function (el) { el.classList.add("in"); });
+    }, 2500);
+  }
+
+  if (window.onReady) window.onReady(init);
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</head>
+<body class="page-gis">
+
+<div style="background:#0b162c;color:#fff;padding:14px 24px;font-weight:700;">BIMTECH — (header mô phỏng)</div>
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero gis-hero">
+  <div class="gis-globe" aria-hidden="true">
+    <div class="gis-globe-ball"></div>
+    <span class="gis-orbit"></span>
+    <span class="gis-pin gis-pin-1"></span>
+    <span class="gis-pin gis-pin-2"></span>
+    <span class="gis-pin gis-pin-3"></span>
+  </div>
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a> /
+    <a href="giai-phap-bim.html">Giải pháp BIM</a> /
+    <span>BIM GIS 3D</span>
+  </div>
+  <h1>Nền tảng <span class="red">BIM GIS</span> 3D</h1>
+  <p>Tích hợp trực tiếp mô hình BIM/IFC lên bản đồ số 3D (WGS84 / VN-2000), hỗ trợ kiểm tra thuộc tính, mặt cắt và chia sẻ link chỉ xem trên trình duyệt.</p>
+  <nav class="hero-sublinks" aria-label="Điều hướng BIM GIS 3D">
+    <a href="#du-an-bimgis">Danh sách dự án 3D</a>
+    <a href="#du-an-trong-diem">Dự án trọng điểm</a>
+    <a href="#du-an-bao-mat">Khu vực bảo mật riêng</a>
+  </nav>
+</section>
+
+<!-- ========== 1. DANH SÁCH DỰ ÁN BIM GIS 3D ========== -->
+<section class="blk" id="du-an-bimgis">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+      <div>
+        <h2 class="blk-title" style="text-align:left;margin-bottom:6px;">Danh sách dự án BIM GIS 3D</h2>
+        <p class="blk-lead" style="text-align:left;margin:0;">Chọn một dự án bên dưới để mở trực tiếp mô hình 3D tương tác trên bản đồ số.</p>
+      </div>
+      <a class="btn btn-primary" href="bimgis/index.html" target="_blank" rel="noopener">
+        <i class="fas fa-globe"></i> Mở trình xem BIM-GIS tổng hợp
+      </a>
+    </div>
+    <div id="bimgis-admin-bar" class="team-toolbar" hidden></div>
+    <div class="card-grid">
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">6 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 1</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article>
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">11 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 2</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article>
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">3 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 3</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article></div>
+  </div>
+</section>
+
+<!-- ========== 2. DỰ ÁN TRỌNG ĐIỂM ========== -->
+<section class="blk soft" id="du-an-trong-diem">
+  <div class="container">
+    <h2 class="blk-title">Các dự án trọng điểm</h2>
+    <p class="blk-lead">Những công trình tiêu biểu áp dụng công nghệ liên thông mô hình BIM đa bộ môn và hệ tọa độ GIS 3D.</p>
+    <div class="card-grid">
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">6 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 1</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article>
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">11 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 2</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article>
+  <article class="card">
+    <a class="card-img" style="background:linear-gradient(135deg,#1e3a66,#0a1830);display:grid;place-items:center;color:#9fc0ff;font-size:40px;"><i class="fas fa-cube"></i></a>
+    <div class="card-body"><div class="card-top"><span class="cat">BIM GIS 3D</span><span class="badge badge-xanh">3 mô hình</span></div>
+    <h3><a href="#">Dự án mẫu 3</a></h3><div class="meta"><span><i class="far fa-calendar"></i> 10/12/2026</span><span><i class="fas fa-globe"></i> VN-2000</span></div>
+    <div class="card-actions"><a class="btn btn-primary" href="#"><i class="fas fa-cube"></i> Mở mô hình 3D</a></div></div>
+  </article></div>
+  </div>
+</section>
+
+<!-- ========== 3. PHẦN RIÊNG CHO DỰ ÁN BẢO MẬT ========== -->
+<section class="blk" id="du-an-bao-mat">
+  <div class="container">
+    <h2 class="blk-title">Khu vực dự án bảo mật</h2>
+    <p class="blk-lead">Dành riêng cho chủ đầu tư, ban quản lý dự án và cơ quan thẩm định có phân quyền truy cập riêng.</p>
+    <div id="bimgis-security-section"></div>
+  </div>
+</section>
+
+<!-- ========== KÊU GỌI LIÊN HỆ ========== -->
+<section class="blk soft">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2>Cần triển khai Web BIM-GIS 3D riêng cho dự án hoặc cơ quan?</h2>
+        <p>BIMTECH hỗ trợ đóng gói, cấu hình hệ tọa độ VN-2000 và triển khai máy chủ riêng đảm bảo an toàn dữ liệu.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-white" href="lien-he.html?loai=demo&amp;sanpham=BIM%20GIS%203D">Đăng ký demo</a>
+        <a class="btn btn-outline-white" href="giai-phap-bim.html">Về Giải pháp BIM</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="background:#0f172a;color:#9fb0cc;padding:22px 24px;text-align:center;">© BIMTECH — (footer mô phỏng)</div>
+
+</body>
+</html>
