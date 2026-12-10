@@ -37,6 +37,8 @@ TEAM_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "nhan-su"
 PROJECT_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "du-an"
 NEWS_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "tin-tuc"
 BIMGIS_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "bimgis-projects"
+DOITAC_FILE = ROOT_DIR / "data" / "doi-tac.js"
+DOITAC_IMAGES_ROOT = ROOT_DIR / "assets" / "images" / "doi-tac"
 PORT = 8090
 
 HEADER_COMMENT = """/* =====================================================================
@@ -238,6 +240,21 @@ def _read_team_list() -> List[Dict[str, Any]]:
 
 def _write_team_list(items: List[Dict[str, Any]]) -> None:
     _write_js_array(TEAM_FILE, TEAM_HEADER_COMMENT, "nhanSu", items)
+
+
+DOITAC_HEADER_COMMENT = """/* =====================================================================
+   DỮ LIỆU: ĐỐI TÁC & KHÁCH HÀNG  (trang doi-tac.html)
+   Thêm/sửa tự động bằng trình quản lý (tab Đối tác) hoặc sửa tại đây.
+   danhMuc: "Khách hàng tiêu biểu" | "Đối tác công nghệ" | "Hãng phần mềm" | "Đối tác chuyên môn"
+   ===================================================================== */"""
+
+
+def _read_doitac_list() -> List[Dict[str, Any]]:
+    return _read_js_array(DOITAC_FILE, "doiTac")
+
+
+def _write_doitac_list(items: List[Dict[str, Any]]) -> None:
+    _write_js_array(DOITAC_FILE, DOITAC_HEADER_COMMENT, "doiTac", items)
 
 
 def _read_library_list() -> List[Dict[str, Any]]:
@@ -666,6 +683,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       </button>
       <button type="button" class="mode-tab" id="tab-btn-news" onclick="switchMode('news')">
         Tin tức (Ảnh · Video · Bài viết)
+      </button>
+      <button type="button" class="mode-tab" id="tab-btn-doitac" onclick="switchMode('doitac')">
+        Đối tác (Logo · Danh mục)
       </button>
     </div>
   </div>
@@ -1356,6 +1376,63 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== MODE: QUẢN LÝ ĐỐI TÁC ========== -->
+  <main class="wrap hidden" id="pane-doitac">
+    <section class="panel">
+      <h2>
+        <span id="doitac-heading">Thêm / Cập nhật Đối tác</span>
+        <button type="button" class="btn btn-primary btn-mini" onclick="resetDoitacForm()">+ Thêm đối tác mới</button>
+      </h2>
+      <form id="doitac-form">
+        <input type="hidden" id="doitac-edit-id" value="" />
+        <div class="grid2">
+          <label>
+            Tên đơn vị *
+            <input type="text" id="doitac-tieuDe" required placeholder="VD: Trường ĐH Giao thông Vận tải (UTC)" />
+          </label>
+          <label>
+            Danh mục *
+            <select id="doitac-danhMuc" required>
+              <option value="Khách hàng tiêu biểu">Khách hàng tiêu biểu</option>
+              <option value="Đối tác công nghệ">Đối tác công nghệ</option>
+              <option value="Hãng phần mềm">Hãng phần mềm</option>
+              <option value="Đối tác chuyên môn">Đối tác chuyên môn</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Website đối tác (tùy chọn)
+          <input type="text" id="doitac-link" placeholder="VD: https://utc.edu.vn" />
+        </label>
+
+        <label>
+          Logo đơn vị *
+          <input type="file" id="doitac-anhFile" accept="image/*" />
+          <div id="doitac-anh-preview" class="thumb-row"></div>
+        </label>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="submitDoitac(false)">
+            1. Lưu Đối tác (Xem thử)
+          </button>
+          <button type="button" class="btn btn-success" onclick="submitDoitac(true)">
+            2. Lưu Đối tác &amp; Tự động Đẩy lên GitHub
+          </button>
+        </div>
+        <div id="doitac-status-box" class="status-box"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>
+        <span>Danh sách Đối tác (<span id="doitac-count">0</span>)</span>
+        <a class="btn btn-ghost btn-mini" href="/site/doi-tac.html" target="_blank">Xem trang Đối tác</a>
+      </h2>
+      <div id="doitac-list" class="sw-list"></div>
+    </section>
+  </main>
+
   <script>
     let allItems = [];
     let allModules = [];
@@ -1370,6 +1447,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     let allTeam = [];
     let currentTeamImg = "";
     let pendingTeamImg = null;
+    let allDoitac = [];
+    let currentDoitacImg = "";
+    let pendingDoitacImg = null;
     let allProjects = [];
     let currentProjCover = "";
     let currentProjGallery = [];
@@ -1395,6 +1475,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("pane-library").classList.toggle("hidden", mode !== "library");
       document.getElementById("pane-bimgis").classList.toggle("hidden", mode !== "bimgis");
       document.getElementById("pane-news").classList.toggle("hidden", mode !== "news");
+      document.getElementById("pane-doitac").classList.toggle("hidden", mode !== "doitac");
       document.getElementById("tab-btn-modules").classList.toggle("active", mode === "modules");
       document.getElementById("tab-btn-software").classList.toggle("active", mode === "software");
       document.getElementById("tab-btn-cde").classList.toggle("active", mode === "cde");
@@ -1403,6 +1484,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       document.getElementById("tab-btn-library").classList.toggle("active", mode === "library");
       document.getElementById("tab-btn-bimgis").classList.toggle("active", mode === "bimgis");
       document.getElementById("tab-btn-news").classList.toggle("active", mode === "news");
+      document.getElementById("tab-btn-doitac").classList.toggle("active", mode === "doitac");
     }
 
     function extractYtId(raw) {
@@ -1449,6 +1531,13 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       if (!f) return;
       pendingTeamImg = await readFileAsDataUrl(f);
       renderTeamThumb();
+    });
+
+    document.getElementById("doitac-anhFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      pendingDoitacImg = await readFileAsDataUrl(f);
+      renderDoitacThumb();
     });
 
     document.getElementById("news-coverFile").addEventListener("change", async (e) => {
@@ -1858,7 +1947,9 @@ ADMIN_HTML = r"""<!DOCTYPE html>
                   ? "bg-status-box"
                   : !document.getElementById("pane-news").classList.contains("hidden")
                     ? "news-status-box"
-                    : "status-box";
+                    : !document.getElementById("pane-doitac").classList.contains("hidden")
+                      ? "doitac-status-box"
+                      : "status-box";
       showStatus(activeMode, "Đang đồng bộ và đẩy toàn bộ Website lên GitHub...", true);
       const res = await fetch("/api/git-push", { method: "POST" });
       const data = await res.json();
@@ -1962,6 +2053,107 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       const data = await res.json();
       showStatus("team-status-box", data.message || "", Boolean(res.ok && data.ok));
       await loadTeam();
+    }
+
+    // ---------- MODE: ĐỐI TÁC ----------
+    function renderDoitacThumb() {
+      const box = document.getElementById("doitac-anh-preview");
+      const src = pendingDoitacImg ? pendingDoitacImg.dataUrl : (currentDoitacImg ? `/site/${currentDoitacImg}` : "");
+      box.innerHTML = src ? `<div class="thumb-wrap"><img src="${src}"></div>` : "";
+    }
+
+    function resetDoitacForm() {
+      document.getElementById("doitac-form").reset();
+      document.getElementById("doitac-edit-id").value = "";
+      document.getElementById("doitac-heading").textContent = "Thêm đối tác mới";
+      currentDoitacImg = "";
+      pendingDoitacImg = null;
+      renderDoitacThumb();
+    }
+
+    function editDoitac(key) {
+      const it = allDoitac.find((x) => (x.tieuDe || "") === key);
+      if (!it) return;
+      document.getElementById("doitac-edit-id").value = it.tieuDe || "";
+      document.getElementById("doitac-heading").textContent = "Sửa đối tác: " + (it.tieuDe || "");
+      document.getElementById("doitac-tieuDe").value = it.tieuDe || "";
+      document.getElementById("doitac-danhMuc").value = it.danhMuc || "Khách hàng tiêu biểu";
+      document.getElementById("doitac-link").value = it.link || "";
+      currentDoitacImg = it.anh || "";
+      pendingDoitacImg = null;
+      renderDoitacThumb();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadDoitac() {
+      const res = await fetch("/api/doitac");
+      const data = await res.json();
+      allDoitac = data.items || [];
+      document.getElementById("doitac-count").textContent = allDoitac.length;
+      const box = document.getElementById("doitac-list");
+      box.innerHTML = allDoitac.map((it) => `
+        <div class="sw-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            ${it.anh ? `<img src="/site/${it.anh}" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:6px;padding:3px">` : ""}
+            <div>
+              <strong>${it.tieuDe || ""}</strong>
+              <small>${it.danhMuc || ""}${it.link ? " · " + it.link : ""}</small>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button type="button" class="btn btn-primary btn-mini" onclick='editDoitac(${JSON.stringify(it.tieuDe || "")})'>Sửa</button>
+            <button type="button" class="btn btn-danger btn-mini" onclick='deleteDoitac(${JSON.stringify(it.tieuDe || "")})'>Xóa</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitDoitac(pushToGithub) {
+      const tieuDe = document.getElementById("doitac-tieuDe").value.trim();
+      const danhMuc = document.getElementById("doitac-danhMuc").value;
+      if (!tieuDe || !danhMuc) {
+        showStatus("doitac-status-box", "Vui lòng nhập Tên đơn vị và Danh mục.", false);
+        return;
+      }
+      if (!currentDoitacImg && !pendingDoitacImg) {
+        showStatus("doitac-status-box", "Vui lòng tải logo đơn vị lên.", false);
+        return;
+      }
+      showStatus("doitac-status-box", pushToGithub ? "Đang lưu đối tác & đẩy lên GitHub..." : "Đang lưu đối tác...", true);
+      const res = await fetch("/api/doitac/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          editId: document.getElementById("doitac-edit-id").value.trim(),
+          tieuDe,
+          danhMuc,
+          link: document.getElementById("doitac-link").value,
+          existingImg: currentDoitacImg,
+          anhImage: pendingDoitacImg,
+          pushToGithub,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showStatus("doitac-status-box", data.message, true);
+        pendingDoitacImg = null;
+        resetDoitacForm();
+        await loadDoitac();
+      } else {
+        showStatus("doitac-status-box", data.message || "Có lỗi xảy ra.", false);
+      }
+    }
+
+    async function deleteDoitac(key) {
+      if (!confirm(`Xóa đối tác '${key}'?`)) return;
+      const res = await fetch("/api/doitac/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: key }),
+      });
+      const data = await res.json();
+      showStatus("doitac-status-box", data.message || "", Boolean(res.ok && data.ok));
+      await loadDoitac();
     }
 
     // ---------- MODE 5: DỰ ÁN ----------
@@ -2448,10 +2640,10 @@ ADMIN_HTML = r"""<!DOCTYPE html>
     }
 
     (async function initApp() {
-      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib(), loadBimgis(), loadNews()]);
+      await Promise.all([loadModules(), loadList(), loadCde(), loadTeam(), loadProjects(), loadLib(), loadBimgis(), loadNews(), loadDoitac()]);
       const qp = new URLSearchParams(location.search);
       const tab = qp.get("tab");
-      if (tab && ["modules", "software", "cde", "team", "projects", "library", "bimgis", "news"].includes(tab)) {
+      if (tab && ["modules", "software", "cde", "team", "projects", "library", "bimgis", "news", "doitac"].includes(tab)) {
         switchMode(tab);
       }
       const editId = qp.get("edit");
@@ -2460,6 +2652,7 @@ ADMIN_HTML = r"""<!DOCTYPE html>
       if (tab === "modules" && editId) editModule(editId);
       if (tab === "team" && editId) editTeam(editId);
       if (tab === "projects" && editId) editProject(editId);
+      if (tab === "doitac" && editId) editDoitac(editId);
       if (tab === "library" && cat) {
         const pmSel = document.getElementById("lib-phanMem");
         if (pmSel) pmSel.value = cat;
@@ -2563,6 +2756,13 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
         if path == "/api/news":
             try:
                 self._send_json(200, {"ok": True, "items": _read_news_list()})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/doitac":
+            try:
+                self._send_json(200, {"ok": True, "items": _read_doitac_list()})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
@@ -3231,6 +3431,71 @@ class ManagerHandler(http.server.BaseHTTPRequestHandler):
                 if img_dir.is_dir():
                     shutil.rmtree(img_dir, ignore_errors=True)
                 self._send_json(200, {"ok": True, "message": f"Đã xóa bài viết '{del_id}'."})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": str(exc)})
+            return
+
+        if path == "/api/doitac/save":
+            try:
+                payload = self._read_json()
+                tieu_de = str(payload.get("tieuDe") or "").strip()
+                danh_muc = str(payload.get("danhMuc") or "").strip()
+                link = str(payload.get("link") or "").strip()
+                if not tieu_de or not danh_muc:
+                    self._send_json(400, {"ok": False, "message": "Thiếu Tên đơn vị hoặc Danh mục."})
+                    return
+
+                items = _read_doitac_list()
+                edit_key = str(payload.get("editId") or "").strip()  # tieuDe gốc khi sửa
+
+                img_path = str(payload.get("existingImg") or "").strip()
+                if payload.get("anhImage"):
+                    ai = payload["anhImage"]
+                    img_path = _save_data_url_image(
+                        DOITAC_IMAGES_ROOT, _slugify_vi(tieu_de), ai["name"], ai["dataUrl"]
+                    )
+                if not img_path:
+                    self._send_json(400, {"ok": False, "message": "Cần có logo (tải ảnh lên hoặc giữ ảnh cũ khi sửa)."})
+                    return
+
+                new_item: Dict[str, Any] = {"tieuDe": tieu_de, "anh": img_path, "danhMuc": danh_muc}
+                if link:
+                    new_item["link"] = link
+
+                idx_pos = next((i for i, x in enumerate(items) if str(x.get("tieuDe") or "") == edit_key), -1) if edit_key else -1
+                if idx_pos >= 0:
+                    items[idx_pos] = new_item
+                else:
+                    items.append(new_item)
+
+                _write_doitac_list(items)
+                msg = f"Đã lưu đối tác '{tieu_de}' vào data/doi-tac.js! Xem thử tại /site/doi-tac.html"
+
+                if payload.get("pushToGithub"):
+                    push_res = _git_push_changes(f"Cap nhat doi tac: {tieu_de}")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": push_res["ok"],
+                            "item": new_item,
+                            "message": msg + "\n\n--- KẾT QUẢ GITHUB ---\n" + push_res["log"],
+                        },
+                    )
+                    return
+
+                self._send_json(200, {"ok": True, "item": new_item, "message": msg})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "message": f"Lỗi: {exc}"})
+            return
+
+        if path == "/api/doitac/delete":
+            try:
+                payload = self._read_json()
+                del_key = str(payload.get("id") or "").strip()  # tieuDe
+                items = _read_doitac_list()
+                remaining = [x for x in items if str(x.get("tieuDe") or "") != del_key]
+                _write_doitac_list(remaining)
+                self._send_json(200, {"ok": True, "message": f"Đã xóa đối tác '{del_key}'."})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "message": str(exc)})
             return
