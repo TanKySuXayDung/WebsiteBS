@@ -1,6 +1,333 @@
 {
     "models":  [
                    {
+                       "id":  "9a0c524ad2bf",
+                       "project_id":  "duong-tinh-377",
+                       "filename":  "NUT377_UCTV_TK_ZZ_3D_TNM_002_Cau be tong.ifc",
+                       "crs_code":  "VN2000_HY",
+                       "created_at":  "2026-12-09T11:44:43.305766+00:00",
+                       "glb_url":  "./9a0c524ad2bf/model.glb",
+                       "properties_url":  "./9a0c524ad2bf/properties.json",
+                       "processing_seconds":  1082.1,
+                       "processing_stages":  {
+                                                 "opening":  1.4,
+                                                 "georef":  0.1,
+                                                 "geometry":  1075.5,
+                                                 "transform":  0.0,
+                                                 "export":  4.3
+                                             },
+                       "source_params":  {
+                                             "crs_code":  "VN2000_HY",
+                                             "custom_central_meridian":  null,
+                                             "custom_scale_factor":  null,
+                                             "override_x":  null,
+                                             "override_y":  null,
+                                             "override_z":  null,
+                                             "override_heading_deg":  null,
+                                             "simplify_ratio":  0.0
+                                         },
+                       "ifc_schema":  "IFC4",
+                       "element_count":  868,
+                       "raw_faces":  4825712,
+                       "optimized_faces":  4825712,
+                       "glb_size_bytes":  59679440,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.08241319057349,
+                                     "lat":  20.731941943076258,
+                                     "height":  -6.239655409110346,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  560459.8857384673,
+                                                "y":  2293387.4073537923,
+                                                "z":  -6.239655409110346
+                                            },
+                       "local_anchor":  {
+                                            "x":  560459.8857384673,
+                                            "y":  2293387.4073537923,
+                                            "z":  -6.239655409110346
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  1124.295720444643,
+                                            "depth_y":  400.735783951357,
+                                            "height_z":  11.126915845459237
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  true,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  42.35872268666667,
+                                              "site_lon":  -71.05675506583333,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "c265cb58f175",
+                       "project_id":  "duong-tinh-377",
+                       "filename":  "NUT377_UCTV_TK_ZZ_3D_TNM_001_Cau be tong.ifc",
+                       "crs_code":  "VN2000_HY",
+                       "created_at":  "2026-12-09T11:26:40.873401+00:00",
+                       "glb_url":  "./c265cb58f175/model.glb",
+                       "properties_url":  "./c265cb58f175/properties.json",
+                       "processing_seconds":  0.3,
+                       "processing_stages":  {
+                                                 "opening":  0.1,
+                                                 "georef":  0.0,
+                                                 "geometry":  0.2,
+                                                 "transform":  0.0,
+                                                 "export":  0.0
+                                             },
+                       "source_params":  {
+                                             "crs_code":  "VN2000_HY",
+                                             "custom_central_meridian":  null,
+                                             "custom_scale_factor":  null,
+                                             "override_x":  null,
+                                             "override_y":  null,
+                                             "override_z":  null,
+                                             "override_heading_deg":  null,
+                                             "simplify_ratio":  0.0
+                                         },
+                       "ifc_schema":  "IFC4X3_ADD2",
+                       "element_count":  22,
+                       "raw_faces":  74040,
+                       "optimized_faces":  74040,
+                       "glb_size_bytes":  900944,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.08179388727626,
+                                     "lat":  20.73214065276583,
+                                     "height":  0.6900000000000004,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  560395.307395,
+                                                "y":  2293409.17378,
+                                                "z":  0.6900000000000004
+                                            },
+                       "local_anchor":  {
+                                            "x":  560395.307395,
+                                            "y":  2293409.17378,
+                                            "z":  0.6900000000000004
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  723.7303899999242,
+                                            "depth_y":  177.36489999992773,
+                                            "height_z":  3.12061
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "7fe448608966",
+                       "project_id":  "duong-tinh-377",
+                       "filename":  "NUT377_UCTV_TK_ZZ_3D_CX_001_Cau be tong.ifc",
+                       "crs_code":  "VN2000_HY",
+                       "created_at":  "2026-12-09T11:26:07.560989+00:00",
+                       "glb_url":  "./7fe448608966/model.glb",
+                       "properties_url":  "./7fe448608966/properties.json",
+                       "processing_seconds":  471.9,
+                       "processing_stages":  {
+                                                 "opening":  0.2,
+                                                 "georef":  0.1,
+                                                 "geometry":  467.8,
+                                                 "transform":  0.0,
+                                                 "export":  3.6
+                                             },
+                       "source_params":  {
+                                             "crs_code":  "VN2000_HY",
+                                             "custom_central_meridian":  null,
+                                             "custom_scale_factor":  null,
+                                             "override_x":  null,
+                                             "override_y":  null,
+                                             "override_z":  null,
+                                             "override_heading_deg":  null,
+                                             "simplify_ratio":  0.0
+                                         },
+                       "ifc_schema":  "IFC2X3",
+                       "element_count":  1048,
+                       "raw_faces":  3258112,
+                       "optimized_faces":  3258112,
+                       "glb_size_bytes":  40514844,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.08208938185153,
+                                     "lat":  20.73215026939494,
+                                     "height":  3.548975816515416,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  560426.0787227924,
+                                                "y":  2293410.349065534,
+                                                "z":  3.548975816515416
+                                            },
+                       "local_anchor":  {
+                                            "x":  560426.0787227924,
+                                            "y":  2293410.349065534,
+                                            "z":  3.548975816515416
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  1218.3044621141162,
+                                            "depth_y":  157.000551444944,
+                                            "height_z":  7.019884133697177
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "2f8d3ca74677",
+                       "project_id":  "duong-tinh-377",
+                       "filename":  "NUT377_UCTV_TK_ZZ_3D_NMD_001_Cau be tong.ifc",
+                       "crs_code":  "VN2000_HY",
+                       "created_at":  "2026-12-09T11:17:12.847856+00:00",
+                       "glb_url":  "./2f8d3ca74677/model.glb",
+                       "properties_url":  "./2f8d3ca74677/properties.json",
+                       "processing_seconds":  123.9,
+                       "processing_stages":  {
+                                                 "opening":  8.8,
+                                                 "georef":  0.0,
+                                                 "geometry":  111.7,
+                                                 "transform":  0.0,
+                                                 "export":  1.0
+                                             },
+                       "source_params":  {
+                                             "crs_code":  "VN2000_HY",
+                                             "custom_central_meridian":  null,
+                                             "custom_scale_factor":  null,
+                                             "override_x":  null,
+                                             "override_y":  null,
+                                             "override_z":  null,
+                                             "override_heading_deg":  null,
+                                             "simplify_ratio":  0.0
+                                         },
+                       "ifc_schema":  "IFC2X3",
+                       "element_count":  1512,
+                       "raw_faces":  1102814,
+                       "optimized_faces":  1102814,
+                       "glb_size_bytes":  37667956,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.08294111287144,
+                                     "lat":  20.732156891973382,
+                                     "height":  -27.7,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  560514.7821307562,
+                                                "y":  2293411.4015178815,
+                                                "z":  -27.7
+                                            },
+                       "local_anchor":  {
+                                            "x":  560514.7821307562,
+                                            "y":  2293411.4015178815,
+                                            "z":  -27.7
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  1398.8259377230424,
+                                            "depth_y":  495.8599818646908,
+                                            "height_z":  38.37053873707364
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
+                       "id":  "f0407be88fce",
+                       "project_id":  "duong-tinh-377",
+                       "filename":  "NUT377_UCTV_TK_ZZ_3D_ATGT_001_Cau be tong.ifc",
+                       "crs_code":  "VN2000_HY",
+                       "created_at":  "2026-12-09T10:59:31.463734+00:00",
+                       "glb_url":  "./f0407be88fce/model.glb",
+                       "properties_url":  "./f0407be88fce/properties.json",
+                       "source_params":  {
+                                             "crs_code":  "VN2000_HY",
+                                             "custom_central_meridian":  null,
+                                             "custom_scale_factor":  null,
+                                             "override_x":  null,
+                                             "override_y":  null,
+                                             "override_z":  null,
+                                             "override_heading_deg":  null,
+                                             "simplify_ratio":  0.0
+                                         },
+                       "ifc_schema":  "IFC4X3_ADD2",
+                       "element_count":  5004,
+                       "raw_faces":  21851754,
+                       "optimized_faces":  21851754,
+                       "glb_size_bytes":  266979080,
+                       "georef_source":  "ifc_world_coords",
+                       "wgs84":  {
+                                     "lon":  106.08294096930074,
+                                     "lat":  20.732154153959016,
+                                     "height":  -0.15503,
+                                     "heading_deg":  0.0
+                                 },
+                       "projected_anchor":  {
+                                                "x":  560514.76827,
+                                                "y":  2293411.0983484527,
+                                                "z":  -0.15503
+                                            },
+                       "local_anchor":  {
+                                            "x":  560514.76827,
+                                            "y":  2293411.0983484527,
+                                            "z":  -0.15503
+                                        },
+                       "dimensions_m":  {
+                                            "width_x":  1397.5370799999218,
+                                            "depth_y":  499.8813369059935,
+                                            "height_z":  11.7724
+                                        },
+                       "ifc_georef_raw":  {
+                                              "has_map_conversion":  false,
+                                              "has_site_latlon":  false,
+                                              "eastings":  null,
+                                              "northings":  null,
+                                              "orthogonal_height":  0.0,
+                                              "rotation_deg":  0.0,
+                                              "scale":  1.0,
+                                              "projected_crs_name":  null,
+                                              "site_lat":  null,
+                                              "site_lon":  null,
+                                              "site_elevation":  0.0
+                                          }
+                   },
+                   {
                        "id":  "ab9e2966a61a",
                        "project_id":  "duong-tinh-377",
                        "filename":  "NUT377_UCTV_TK_ZZ_3D_CAU_001_Cau be tong.ifc",
