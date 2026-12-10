@@ -314,18 +314,18 @@ window.DATA.thuVien = [
     "moTa": "Bảng tính Excel kiểm toán thành hố ga, nắp đan chịu tải trọng xe, bản đáy và thống kê khối lượng bê tông cốt thép.",
     "the": [
       "Bảng tính",
-      "Hố ga",
-      "XLSX"
+      "XLSX",
+      "Miễn phí"
     ],
     "thongTin": [
       "Excel / XLSX",
       "Tải tự do"
     ],
-    "ngay": "2026-12-09",
+    "ngay": "2026-12-10",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/14MQX4lxJqJowoMfyP3CXDuitL9mgytoj?usp=drive_link"
       }
     ]
   },
