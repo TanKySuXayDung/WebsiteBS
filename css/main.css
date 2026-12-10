@@ -14,3 +14,28 @@
 @import url("forms.css");       /* form liên hệ */
 @import url("article.css");     /* trang bài viết */
 @import url("enhance.css");     /* hiệu ứng động + làm đẹp bổ sung */
+/* Giới thiệu: ảnh Model2 cao bằng cột nội dung */
+@media (min-width: 993px) {
+  #tong-quan .split {
+    align-items: stretch;
+  }
+
+  #tong-quan .about-media-card {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    height: auto;
+    margin-top: 104px;    /* bằng chiều cao tiêu đề, tăng/giảm để canh */
+    margin-bottom: 0;
+  }
+
+  #tong-quan .about-media-card img {
+    flex: 1 0 440px;      /* tối thiểu 440px, không co về 0 */
+    width: 100%;
+    min-height: 440px;
+    max-height: none;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+}
