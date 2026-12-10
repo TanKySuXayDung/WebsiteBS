@@ -172,7 +172,7 @@ window.DATA.tinTuc = [
   {
     "id": "kenh-youtube-kienthucxaydung",
     "tieuDe": "Kênh YouTube Kiến thức xây dựng 4.0",
-    "anh": "assets/images/Daotao.png",
+    "anh": "assets/images/tin-tuc/kenh-youtube-kienthucxaydung.svg",
     "danhMuc": "Hướng dẫn phần mềm",
     "moTa": "Theo dõi các video hướng dẫn Revit, Civil 3D, Dynamo và chia sẻ kinh nghiệm BIM.",
     "link": "https://www.youtube.com/@kienthucxaydung4.0",
