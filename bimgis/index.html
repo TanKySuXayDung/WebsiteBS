@@ -9,8 +9,64 @@
     <title>BSVN-BIMGIS | Bản đồ BIM-GIS 3D</title>
     <script type="module" crossorigin src="./assets/index-D3VEArdt.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B-jBJkZx.css">
+    <!-- ĐỊA CẦU NỀN CỔNG BIM-GIS (chèn trực tiếp, không cần build React) -->
+    <style id="bimgis-globe-style">
+      body{ background:#0c1424; }
+      #root{ background:transparent !important; position:relative; z-index:1; }
+      /* Bỏ nền đặc của màn hình cổng để lộ địa cầu phía sau, giữ lại 2 vầng màu thương hiệu */
+      .project-directory-screen{
+        background:
+          radial-gradient(circle at top left, rgba(39,82,150,.28), transparent 46%),
+          radial-gradient(circle at bottom right, rgba(191,32,38,.14), transparent 46%) !important;
+      }
+      #bimgis-bg{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+      /* Quả địa cầu phát sáng, quay chậm */
+      #bimgis-bg .bgx-globe{
+        position:absolute; top:46%; left:50%;
+        width:min(62vw,620px); aspect-ratio:1; transform:translate(-50%,-50%);
+        border-radius:50%; opacity:.55; overflow:hidden;
+        background:
+          radial-gradient(120% 120% at 34% 26%, rgba(150,200,255,.45), transparent 44%),
+          radial-gradient(circle at 50% 50%, #2a5aa8 0%, #1b3c74 46%, #0e2250 100%);
+        box-shadow:
+          inset -26px -30px 70px rgba(4,12,30,.70),
+          inset 20px 22px 50px rgba(120,170,255,.28),
+          0 0 90px rgba(39,110,210,.35);
+      }
+      #bimgis-bg .bgx-globe::before{ /* vĩ tuyến */
+        content:""; position:absolute; inset:0; border-radius:50%;
+        background:repeating-linear-gradient(0deg, transparent 0, transparent 30px,
+          rgba(150,200,255,.30) 30px, rgba(150,200,255,.30) 31px);
+        -webkit-mask:radial-gradient(circle at 50% 50%, #000 70%, transparent 72%);
+                mask:radial-gradient(circle at 50% 50%, #000 70%, transparent 72%);
+      }
+      #bimgis-bg .bgx-globe::after{ /* kinh tuyến cuộn -> quay */
+        content:""; position:absolute; top:0; bottom:0; left:0; width:200%;
+        background:repeating-linear-gradient(90deg, transparent 0, transparent 28px,
+          rgba(150,200,255,.28) 28px, rgba(150,200,255,.28) 29px);
+        -webkit-mask:radial-gradient(circle at 25% 50%, #000 36%, transparent 38%);
+                mask:radial-gradient(circle at 25% 50%, #000 36%, transparent 38%);
+        animation:bgxSpin 18s linear infinite;
+      }
+      #bimgis-bg .bgx-orbit{
+        position:absolute; top:46%; left:50%;
+        width:min(84vw,820px); aspect-ratio:1; transform:translate(-50%,-50%) rotate(-16deg);
+        border:1.5px dashed rgba(90,140,220,.26); border-radius:50%;
+      }
+      #bimgis-bg .bgx-orbit.b{
+        width:min(72vw,700px); transform:translate(-50%,-50%) rotate(22deg);
+        border-color:rgba(90,140,220,.16);
+      }
+      @keyframes bgxSpin{ to{ transform:translateX(-50%); } }
+      @media (prefers-reduced-motion: reduce){ #bimgis-bg .bgx-globe::after{ animation:none; } }
+    </style>
   </head>
   <body>
+    <div id="bimgis-bg" aria-hidden="true">
+      <span class="bgx-orbit"></span>
+      <span class="bgx-orbit b"></span>
+      <div class="bgx-globe"></div>
+    </div>
     <div id="root"></div>
   </body>
 </html>
