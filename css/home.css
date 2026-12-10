@@ -538,17 +538,6 @@
 .hero-compat-item i{ color:#6ea8ff; }
 
 /* Hạt bay trang trí nền trái */
-.hero-fx{ position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-.hero-fx span{
-  position:absolute; width:6px; height:6px; border-radius:50%;
-  background:#6ea8ff; opacity:.5; box-shadow:0 0 12px #6ea8ff;
-  animation:heroFloat linear infinite;
-}
-.hero-fx span:nth-child(1){ left:6%; top:30%; animation-duration:9s; }
-.hero-fx span:nth-child(2){ left:14%; top:70%; width:4px; height:4px; animation-duration:12s; animation-delay:1s; }
-.hero-fx span:nth-child(3){ left:24%; top:48%; width:8px; height:8px; background:#ffd36b; box-shadow:0 0 12px #ffd36b; animation-duration:11s; animation-delay:.5s; }
-.hero-fx span:nth-child(4){ left:34%; top:22%; width:5px; height:5px; animation-duration:14s; }
-.hero-fx span:nth-child(5){ left:40%; top:80%; animation-duration:10s; animation-delay:2s; }
-.hero-fx span:nth-child(6){ left:3%; top:58%; width:4px; height:4px; background:#e23b3b; box-shadow:0 0 10px #e23b3b; animation-duration:13s; }
-@keyframes heroFloat{ 0%{transform:translateY(0)} 50%{transform:translateY(-26px)} 100%{transform:translateY(0)} }
-@media (prefers-reduced-motion: reduce){ .hero-fx span, .hero-news-tag{ animation:none !important; } }
+/* Mạng điểm nối động (canvas vẽ trong hero-net.js) */
+.hero-net{ position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.6; }
+@media (prefers-reduced-motion: reduce){ .hero-news-tag{ animation:none !important; } }

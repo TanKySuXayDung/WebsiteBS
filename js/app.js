@@ -37,6 +37,7 @@ const FILES = [
   "js/components/library-page.js",
   "js/components/news-detail.js",
   "js/components/reveal.js",
+  "js/components/hero-net.js",
 ];
 
 /* ---- Không cần sửa phần dưới ---- */
