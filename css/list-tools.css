@@ -1,16 +1,105 @@
-/* ===================== TÌM KIẾM + BỘ LỌC ===================== */
+/* =====================================================================
+   LIST-TOOLS.CSS — thanh Tìm kiếm + Bộ lọc danh mục cho các trang danh sách
+   (Tin tức, Thư viện, Dự án, Phần mềm...). Dùng chung với list.js.
+   ===================================================================== */
 
-.list-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 26px;
+}
 
-.search { position: relative; flex: 1 1 280px; }
-.search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-.search input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; }
-.search input:focus { outline: 2px solid #bcd3ff; }
+/* Ô tìm kiếm */
+.list-tools .search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.list-tools .search i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #90a3bd;
+  font-size: 14px;
+  pointer-events: none;
+}
+.list-tools .search input {
+  width: 100%;
+  padding: 12px 14px 12px 40px;
+  border: 1px solid #d5deeb;
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: #1f2a44;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.list-tools .search input:focus {
+  outline: none;
+  border-color: #275296;
+  box-shadow: 0 0 0 3px rgba(39, 82, 150, 0.14);
+}
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1px solid var(--border); background: #fff; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; }
-.chip:hover { border-color: var(--primary); color: var(--primary); }
-.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+/* Bộ lọc dạng chip */
+.list-tools .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.list-tools .chip {
+  border: 1px solid #d5deeb;
+  background: #fff;
+  color: #3d4a63;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.list-tools .chip:hover {
+  border-color: #93c5fd;
+  color: #275296;
+}
+.list-tools .chip.active {
+  background: #275296;
+  border-color: #275296;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(39, 82, 150, 0.22);
+}
 
-.selects { display: flex; flex-wrap: wrap; gap: 10px; }
-.selects select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; font-size: 14px; background: #fff; }
+/* Bộ lọc dạng select (khi nhiều trường) */
+.list-tools .selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.list-tools .selects select {
+  padding: 10px 14px;
+  border: 1px solid #d5deeb;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #1f2a44;
+  background: #fff;
+  cursor: pointer;
+}
+.list-tools .selects select:focus {
+  outline: none;
+  border-color: #275296;
+}
+
+/* Trạng thái rỗng */
+.data-list .empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #90a3bd;
+  padding: 40px 0;
+}
+
+@media (max-width: 640px) {
+  .list-tools { gap: 10px; }
+  .list-tools .search { flex-basis: 100%; max-width: none; }
+}
