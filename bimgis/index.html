@@ -9,19 +9,73 @@
     <title>BSVN-BIMGIS | Bản đồ BIM-GIS 3D</title>
     <script type="module" crossorigin src="./assets/index-DbPdTGYq.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CW2jcOK5.css">
-    <!-- Nút về trang chủ + nút Chi tiết/Link (giữ địa cầu của React, bỏ địa cầu chèn thêm) -->
     <style id="bimgis-aux">
-      /* Nút về trang chủ */
-      .bgx-home{
-        position:fixed; top:14px; left:14px; z-index:80;
-        display:inline-flex; align-items:center; gap:7px;
-        padding:9px 15px; border-radius:999px;
-        background:rgba(18,41,77,.85); border:1px solid rgba(90,140,220,.5);
-        color:#dbe9ff; text-decoration:none; font:700 13.5px/1 Arial,Helvetica,sans-serif;
-        -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
-        transition:background .15s ease, transform .15s ease;
+      /* ===== Ẩn địa cầu góc React, dùng địa cầu sao căn giữa ===== */
+      .pdir-globe{ display:none !important; }
+      body{ background:#0b1324; }
+      #root{ background:transparent !important; position:relative; z-index:1; }
+      /* chỉ hiện địa cầu + header + footer ở MÀN DANH SÁCH (ẩn khi xem bản đồ 3D) */
+      #bimgis-bg, .bgx-topbar, .bgx-footer{ display:none; }
+      body:has(.project-directory-screen) #bimgis-bg{ display:flex; }
+      body:has(.project-directory-screen) .bgx-topbar{ display:flex; }
+      body:has(.project-directory-screen) .bgx-footer{ display:block; }
+      body:has(.project-directory-screen) .project-directory-screen{ padding-top:76px !important; padding-bottom:64px !important; }
+      .project-directory-screen{
+        background:
+          radial-gradient(circle at top left, rgba(39,82,150,.22), transparent 52%),
+          radial-gradient(circle at bottom right, rgba(191,32,38,.12), transparent 52%) !important;
       }
-      .bgx-home:hover{ background:#1f3f72; transform:translateY(-1px); }
+      #bimgis-bg{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+        align-items:center; justify-content:center; opacity:.5; }
+      #bimgis-bg .gx-svg{ width:min(560px,86vw); height:auto; }
+      .gx-node{ fill:#fff; stroke:#ffd36b; stroke-width:2; }
+      .gx-gnode{ fill:#7fd8ff; animation:gxPulse 3s ease-in-out infinite; }
+      .gx-star{ stroke-dasharray:8 6; animation:gxFlow 3s linear infinite; }
+      .gx-link{ fill:none; stroke:#5fd0ff; stroke-width:1.1; stroke-opacity:.5; stroke-dasharray:5 7; animation:gxFlow 3s linear infinite; }
+      .gx-orbits ellipse{ fill:none; stroke:#6f9fe0; stroke-opacity:.28; stroke-dasharray:3 6; }
+      .gx-sat{ fill:#ffd36b; }
+      .gx-orb{ transform-origin:320px 320px; animation-name:gxSpin; animation-timing-function:linear; animation-iteration-count:infinite; }
+      .gx-pin{ animation:gxPinGlow 2s ease-in-out infinite; }
+      .gx-ping{ transform-box:fill-box; transform-origin:center; animation:gxPing 2.6s ease-out infinite; }
+      .gx-spingrid line{ stroke:#9cc6ff; stroke-width:1; opacity:.16; }
+      .gx-spingrid{ animation:gxGridSpin 20s linear infinite; }
+      @keyframes gxSpin{ to{ transform:rotate(360deg); } }
+      @keyframes gxFlow{ to{ stroke-dashoffset:-28; } }
+      @keyframes gxPulse{ 0%,100%{opacity:.5} 50%{opacity:1} }
+      @keyframes gxPing{ 0%{transform:scale(1);opacity:.85} 100%{transform:scale(4.4);opacity:0} }
+      @keyframes gxPinGlow{ 0%,100%{opacity:1} 50%{opacity:.5} }
+      @keyframes gxGridSpin{ to{ transform:translateX(-54px); } }
+
+      /* ===== HEADER cổng ===== */
+      .bgx-topbar{
+        position:fixed; top:0; left:0; right:0; z-index:70; height:60px;
+        align-items:center; gap:18px; padding:0 20px;
+        background:rgba(9,18,38,.82); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+        border-bottom:1px solid rgba(90,140,220,.25);
+      }
+      .bgx-brand{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; }
+      .bgx-brand img{ width:34px; height:34px; object-fit:contain; }
+      .bgx-brand b{ font:800 18px/1 Arial,Helvetica,sans-serif; letter-spacing:.3px; }
+      .bgx-nav{ margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+      .bgx-nav a{ color:#cfe0ff; text-decoration:none; font:600 13.5px/1 Arial,Helvetica,sans-serif;
+        padding:8px 13px; border-radius:8px; transition:background .15s; }
+      .bgx-nav a:hover{ background:rgba(90,140,220,.2); color:#fff; }
+      .bgx-nav a.home{ background:var(--red,#bf2026); color:#fff; }
+      @media (max-width:620px){ .bgx-nav a:not(.home){ display:none; } .bgx-topbar{ gap:10px; } }
+
+      /* ===== FOOTER cổng ===== */
+      .bgx-footer{
+        position:fixed; left:0; right:0; bottom:0; z-index:60;
+        padding:10px 20px; text-align:center; font:500 12.5px/1.5 Arial,Helvetica,sans-serif;
+        color:#8fa6c7; background:rgba(9,18,38,.82); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+        border-top:1px solid rgba(90,140,220,.2);
+      }
+      .bgx-footer a{ color:#9cc6ff; text-decoration:none; }
+      .bgx-footer a:hover{ text-decoration:underline; }
+
+      /* ===== Làm đẹp thẻ dự án ===== */
+      .project-dir-card{ transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease !important; }
+      .project-dir-card:hover{ transform:translateY(-4px) !important; box-shadow:0 18px 40px rgba(16,33,65,.4) !important; border-color:rgba(120,165,235,.6) !important; }
 
 /* ====== Thẻ dự án: mô tả ngắn + nút Chi tiết + nút Link ====== */
           .project-dir-card .bgx-desc{
@@ -75,8 +129,51 @@
     </style>
   </head>
   <body>
-    <a class="bgx-home" href="../index.html">← Về trang chủ</a>
+    <header class="bgx-topbar">
+      <a class="bgx-brand" href="../index.html">
+        <img src="./bsvn-logo.png" alt="BIMTECHVN">
+        <span><b style="color:#e23b3b">BIM</b><b style="color:#5a9bff">TECH</b><b style="color:#e23b3b">VN</b></span>
+      </a>
+      <nav class="bgx-nav">
+        <a class="home" href="../index.html">← Trang chủ</a>
+        <a href="../giai-phap-bim.html">Giải pháp BIM</a>
+        <a href="../bim-gis-3d.html">BIM GIS 3D</a>
+        <a href="../dich-vu.html">Dịch vụ</a>
+        <a href="../lien-he.html">Liên hệ</a>
+      </nav>
+    </header>
+    <div id="bimgis-bg" aria-hidden="true"><svg class="gx-svg" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest">
+ <defs>
+  <radialGradient id="gxOc" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#4d85d9"/><stop offset=".5" stop-color="#255092"/><stop offset="1" stop-color="#0b1f45"/></radialGradient>
+  <radialGradient id="gxHi" cx="36%" cy="28%" r="42%"><stop offset="0" stop-color="rgba(190,220,255,.5)"/><stop offset="1" stop-color="rgba(190,220,255,0)"/></radialGradient>
+  <radialGradient id="gxLimb" cx="50%" cy="50%" r="50%"><stop offset=".76" stop-color="rgba(5,12,28,0)"/><stop offset="1" stop-color="rgba(5,11,26,.92)"/></radialGradient>
+  <clipPath id="gxBall"><circle cx="320" cy="320" r="240"/></clipPath>
+  <filter id="gxGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ </defs>
+ <g class="gx-links" filter="url(#gxGlow)"><path class="gx-link" d="M320,320 Q500,382 623,363"/><path class="gx-link" d="M320,320 Q279,531 320,666"/><path class="gx-link" d="M320,320 Q127,309 12,363"/><path class="gx-link" d="M320,320 Q305,144 242,47"/><path class="gx-link" d="M320,320 Q514,276 613,189"/></g>
+ <g class="gx-orbits"><g class="gx-orb" style="animation-duration:30s;animation-direction:normal"><ellipse cx="320" cy="320" rx="300" ry="112" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="620" cy="320" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="60" cy="376" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="217" cy="215" transform="rotate(20 320 320)"/></g><g class="gx-orb" style="animation-duration:38s;animation-direction:reverse"><ellipse cx="320" cy="320" rx="292" ry="96" transform="rotate(-42 320 320)"/><circle class="gx-sat" r="4.5" cx="544" cy="382" transform="rotate(-42 320 320)"/><circle class="gx-sat" r="4.5" cx="46" cy="287" transform="rotate(-42 320 320)"/></g><g class="gx-orb" style="animation-duration:46s;animation-direction:normal"><ellipse cx="320" cy="320" rx="318" ry="134" transform="rotate(74 320 320)"/><circle class="gx-sat" r="4.5" cx="320" cy="454" transform="rotate(74 320 320)"/><circle class="gx-sat" r="4.5" cx="265" cy="188" transform="rotate(74 320 320)"/></g><g class="gx-orb" style="animation-duration:34s;animation-direction:reverse"><ellipse cx="320" cy="320" rx="270" ry="150" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="574" cy="371" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="50" cy="320" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="455" cy="190" transform="rotate(-14 320 320)"/></g><g class="gx-orb" style="animation-duration:52s;animation-direction:normal"><ellipse cx="320" cy="320" rx="330" ry="90" transform="rotate(52 320 320)"/><circle class="gx-sat" r="4.5" cx="155" cy="398" transform="rotate(52 320 320)"/><circle class="gx-sat" r="4.5" cx="485" cy="242" transform="rotate(52 320 320)"/></g></g>
+ <g class="gx-gnodes" filter="url(#gxGlow)"><circle class="gx-gnode" cx="623" cy="363" r="3.4"/><circle class="gx-gnode" cx="527" cy="558" r="3.4"/><circle class="gx-gnode" cx="320" cy="666" r="3.4"/><circle class="gx-gnode" cx="119" cy="552" r="3.4"/><circle class="gx-gnode" cx="12" cy="363" r="3.4"/><circle class="gx-gnode" cx="54" cy="147" r="3.4"/><circle class="gx-gnode" cx="242" cy="47" r="3.4"/><circle class="gx-gnode" cx="451" cy="38" r="3.4"/><circle class="gx-gnode" cx="613" cy="189" r="3.4"/></g>
+ <circle cx="320" cy="320" r="240" fill="url(#gxOc)"/>
+ <g clip-path="url(#gxBall)" fill="none" stroke="#9cc6ff" stroke-width="1" opacity=".30">
+   <line x1="80" y1="320" x2="560" y2="320"/><line x1="100" y1="258" x2="540" y2="258"/><line x1="100" y1="382" x2="540" y2="382"/><line x1="150" y1="200" x2="490" y2="200"/><line x1="150" y1="440" x2="490" y2="440"/>
+   <ellipse cx="320" cy="320" rx="232" ry="240"/><ellipse cx="320" cy="320" rx="168" ry="240"/><ellipse cx="320" cy="320" rx="92" ry="240"/><line x1="320" y1="80" x2="320" y2="560"/>
+ </g>
+ <g clip-path="url(#gxBall)" filter="url(#gxGlow)">
+   <path class="gx-star" d="M 320,170 Q 368,304 408,441 Q 290,361 177,274 Q 320,269 463,274 Q 350,361 232,441 Q 272,304 320,170 Z" fill="rgba(255,196,60,0.10)" stroke="#ffd36b" stroke-width="3" stroke-linejoin="round"/>
+   <circle class="gx-node" cx="320" cy="170" r="6"/><circle class="gx-node" cx="463" cy="274" r="6"/><circle class="gx-node" cx="408" cy="441" r="6"/><circle class="gx-node" cx="232" cy="441" r="6"/><circle class="gx-node" cx="177" cy="274" r="6"/>
+ </g>
+ <circle cx="320" cy="320" r="240" fill="url(#gxHi)" clip-path="url(#gxBall)"/>
+ <circle cx="320" cy="320" r="240" fill="url(#gxLimb)" clip-path="url(#gxBall)"/>
+ <circle cx="320" cy="320" r="240" fill="none" stroke="rgba(150,200,255,.5)" stroke-width="1.8"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmMjM5NzU5YS1jMmJmLTRhNTYtYTEwNC1iNGYxM2Q3YTI4NmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBsuc6XcYtjwuZ92nxcSce4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkODQ2ODBiYS1mODA1LTRhMzItYTI1Zi0wMDI1YzM2ZDc0ZjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+CDs5cErQvTa8NDXag8T7gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggGyy5AxMZu7LOKLXPYJ3NrgdW+FuYXpEBfCpzJmB0FNqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJLBhN0lUqDf2nUIJXp/+ZUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYII4Z29Q2ZbMoiwOlvDW0qLGVnDoDWaQUuA90qYiY/p48ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRNDZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmYyMzk3NTlhLWMyYmYtNGE1Ni1hMTA0LWI0ZjEzZDdhMjg2ZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIzMDBmZWVmLWU1YjktNGZiYy04M2IyLTRmMjdjMzAyOTc0YXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAbLLkDExm7ss4otc9gnc2uB1b4W5hekQF8KnMmYHQU2qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggmtelBbdnY1APJFdI8lq1U/CmCb2V1Nt8wr6Bl7YJz6aiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggzWfG00Rbu17Vb4zdsS1oprRWgPU6BkywdshVGhxw6Dt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQE8oH1wCyrkuenDCM4F0W6383alQw0baIELRWhN9pKJbGfPdZIr02eAwuuMQKCKBG5sis8Z4GmhrYss7TET2bzg=</c2pa:manifest></metadata><circle class="gx-ping" cx="408" cy="441" r="8" fill="none" stroke="#e23b3b" stroke-width="2.5"/>
+ <circle class="gx-pin" cx="408" cy="441" r="7.5" fill="#e23b3b"/>
+</svg></div>
     <div id="root"></div>
+    <footer class="bgx-footer">
+      © 2026 Công ty TNHH Giải pháp BIM Việt Nam (BIMTECHVN) ·
+      <a href="../lien-he.html">Liên hệ</a> ·
+      <a href="../index.html">bimtechvn.com</a>
+    </footer>
     <!-- Chèn mô tả ngắn + nút Chi tiết + nút Link vào từng thẻ dự án (bản build chưa có) -->
         <script>
           (function(){
@@ -103,6 +200,13 @@
             }
             function openDetail(slug){
               var p=PROJ[slug]||{}; var url=BASE+'?duan='+encodeURIComponent(slug);
+              var thumb=((p.thumbnail||p.anh||p.image||p.cover)||'').trim();
+              if(thumb && !card.querySelector('.bgx-thumb')){
+                var im=document.createElement('img'); im.className='bgx-thumb'; im.loading='lazy';
+                im.src=(/^https?:|^\//.test(thumb))?thumb:(BASE+thumb); im.alt=(p.name||slug);
+                im.onerror=function(){ im.remove(); };
+                card.insertBefore(im, card.firstChild);
+              }
               mTitle.textContent=p.name||slug; mSub.textContent='Mã dự án: '+slug;
               var desc=((p.description||p.mo_ta)||'').trim();
               mBody.innerHTML=desc?esc(desc):'<span class="bgx-empty">Chưa có mô tả. Thêm trường "description" cho dự án trong projects.json.</span>';
