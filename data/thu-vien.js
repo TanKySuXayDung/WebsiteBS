@@ -395,18 +395,18 @@ window.DATA.thuVien = [
     "moTa": "Bảng tính chiều dày tấm bê tông xi măng, kiểm toán ứng suất tải trọng xe kết hợp nhiệt độ, khe co giãn và thanh truyền lực.",
     "the": [
       "Bảng tính",
-      "Áo đường cứng",
-      "XLSX"
+      "XLSX",
+      "Miễn phí"
     ],
     "thongTin": [
       "Excel / XLSX",
       "Tải tự do"
     ],
-    "ngay": "2026-12-09",
+    "ngay": "2026-12-10",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/1Y7jaxkhAtW4pTuWKwrDVK6TYOL0Gopzo?usp=drive_link"
       }
     ]
   }
