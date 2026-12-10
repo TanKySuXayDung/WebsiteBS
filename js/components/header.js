@@ -35,10 +35,10 @@
 
     box.outerHTML = `
       <header class="site-header">
-        <a class="logo" href="${url("index.html")}">
-          <img src="${url("assets/images/BS-Logo.png")}" alt="BIMTECH">
-          <span class="red">BIM<span class="blue">TECH</span></span>
-        </a>
+       <a class="logo" href="${url("index.html")}">
+        <img src="${url("assets/images/BS-Logo.png")}" alt="BIMTECHVN">
+        <span class="red">BIM</span><span class="blue">TECH</span><span class="red">VN</span>
+      </a>
         <button class="menu-toggle" aria-label="Mở menu"><i class="fas fa-bars"></i></button>
         <nav class="main-nav">${items}</nav>
       </header>`;
