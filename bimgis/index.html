@@ -7,64 +7,252 @@
     <meta name="theme-color" content="#0c1424" />
     <link rel="icon" type="image/png" href="./bsvn-logo.png" />
     <title>BSVN-BIMGIS | Bản đồ BIM-GIS 3D</title>
+    <!-- ĐỊA CẦU NỀN + NÚT THẺ DỰ ÁN (cố định trong nguồn — build/publish lần nào cũng có) -->
+    <style id="bimgis-globe-style">
+          body{ background:#0b1324; }
+          #root{ background:transparent !important; position:relative; z-index:1; }
+          /* Bỏ nền đặc của màn hình cổng để lộ địa cầu phía sau, giữ 2 vầng màu thương hiệu */
+          .project-directory-screen{
+            background:
+              radial-gradient(circle at top left, rgba(39,82,150,.24), transparent 50%),
+              radial-gradient(circle at bottom right, rgba(191,32,38,.12), transparent 50%) !important;
+          }
+          #bimgis-bg{
+            position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+            display:flex; align-items:center; justify-content:center;
+          }
+          #bimgis-bg .bgx-stage{
+            position:relative; width:min(60vw,560px); aspect-ratio:1; transform:translateY(5%);
+          }
+          #bimgis-bg .bgx-globe{
+            position:absolute; inset:0; opacity:.92;
+            filter:drop-shadow(0 0 60px rgba(40,110,210,.35));
+          }
+          #bimgis-bg .bgx-globe svg{ width:100%; height:100%; display:block; }
+          /* Vành quỹ đạo nhẹ, xoay chậm */
+          #bimgis-bg .bgx-orbit{
+            position:absolute; border-radius:50%;
+            border:1px dashed rgba(120,165,235,.22);
+          }
+          #bimgis-bg .bgx-orbit.o1{ inset:-9%; animation:bgxRot 70s linear infinite; }
+          #bimgis-bg .bgx-orbit.o2{
+            inset:-2%; border-style:dotted; border-color:rgba(120,165,235,.15);
+            animation:bgxRot 110s linear infinite reverse;
+          }
+          @keyframes bgxRot{ to{ transform:rotate(360deg); } }
+          @media (prefers-reduced-motion: reduce){ #bimgis-bg .bgx-orbit{ animation:none; } }
+          @media (max-width:760px){ #bimgis-bg .bgx-stage{ width:88vw; } }
+
+          /* ====== Thẻ dự án: mô tả ngắn + nút Chi tiết + nút Link ====== */
+          .project-dir-card .bgx-desc{
+            font-size:12.5px; line-height:1.5; color:#b7c5db; margin:2px 0 0;
+            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+          }
+          .project-dir-card .bgx-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+          .project-dir-card .bgx-btn{
+            display:inline-flex; align-items:center; gap:5px;
+            font-size:12px; font-weight:700; line-height:1; cursor:pointer; user-select:none;
+            padding:7px 12px; border-radius:9px;
+            transition:background .15s ease, transform .15s ease, color .15s ease, border-color .15s ease;
+          }
+          .project-dir-card .bgx-detail{ color:#bfe0ff; background:rgba(39,82,150,.28); border:1px solid rgba(90,140,220,.5); }
+          .project-dir-card .bgx-detail:hover{ background:#1f3f72; transform:translateY(-1px); }
+          .project-dir-card .bgx-copy{ color:#cfe0ff; background:rgba(18,41,77,.72); border:1px solid rgba(90,140,220,.4); }
+          .project-dir-card .bgx-copy:hover{ background:#1c3b6e; transform:translateY(-1px); }
+          .project-dir-card .bgx-copy.ok{ color:#86efac; border-color:rgba(74,222,128,.6); background:rgba(16,51,31,.85); }
+
+          /* ====== Popup chi tiết dự án ====== */
+          #bgx-modal{
+            position:fixed; inset:0; z-index:60; display:none;
+            align-items:center; justify-content:center; padding:20px;
+            background:rgba(6,12,26,.72); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+          }
+          #bgx-modal.open{ display:flex; }
+          #bgx-modal .bgx-panel{
+            width:min(560px,94vw); max-height:86vh; overflow:auto;
+            background:linear-gradient(180deg,#132a4e,#0e1f3d); color:#e8f0fd;
+            border:1px solid rgba(90,140,220,.4); border-top:3px solid #bf2026;
+            border-radius:14px; box-shadow:0 30px 70px rgba(0,0,0,.5); padding:22px 24px;
+            animation:bgxPop .18s ease;
+          }
+          @keyframes bgxPop{ from{ transform:translateY(10px); opacity:0; } to{ transform:none; opacity:1; } }
+          #bgx-modal .bgx-ph{ display:flex; align-items:flex-start; gap:12px; margin-bottom:6px; }
+          #bgx-modal h3{ margin:0; font-size:19px; line-height:1.3; }
+          #bgx-modal .bgx-x{ margin-left:auto; cursor:pointer; font-size:22px; line-height:1; color:#9fb3d4; background:none; border:none; padding:0 2px; }
+          #bgx-modal .bgx-x:hover{ color:#fff; }
+          #bgx-modal .bgx-sub{ font-size:12px; color:#8fa6c7; margin:0 0 12px; }
+          #bgx-modal .bgx-body{ font-size:14px; line-height:1.6; color:#cad7ec; white-space:pre-wrap; }
+          #bgx-modal .bgx-empty{ color:#8398b8; font-style:italic; }
+          #bgx-modal table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+          #bgx-modal td{ padding:7px 8px; border-bottom:1px solid rgba(120,150,200,.16); vertical-align:top; }
+          #bgx-modal td:first-child{ color:#92a7c6; width:40%; white-space:nowrap; }
+          #bgx-modal .bgx-open{
+            display:inline-flex; margin-top:16px; gap:7px; align-items:center;
+            background:#bf2026; color:#fff; text-decoration:none; font-weight:700; font-size:13px;
+            padding:10px 16px; border-radius:9px;
+          }
+          #bgx-modal .bgx-open:hover{ background:#d8242b; }
+        </style>
     <script type="module" crossorigin src="./assets/index-DbPdTGYq.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CW2jcOK5.css">
-    <!-- ĐỊA CẦU NGÔI SAO (chèn trực tiếp — đồng bộ với trang BIM-GIS 3D) -->
-    <style id="bimgis-globe-style">
-      body{ background:#0b1324; }
-      #root{ background:transparent !important; position:relative; z-index:1; }
-      .project-directory-screen{
-        background:
-          radial-gradient(circle at top left, rgba(39,82,150,.22), transparent 52%),
-          radial-gradient(circle at bottom right, rgba(191,32,38,.12), transparent 52%) !important;
-      }
-      #bimgis-bg{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
-        display:flex; align-items:center; justify-content:center; opacity:.5; }
-      #bimgis-bg .gx-svg{ width:min(620px,88vw); height:auto; }
-      .gx-node{ fill:#fff; stroke:#ffd36b; stroke-width:2; }
-      .gx-gnode{ fill:#7fd8ff; animation:gxPulse 3s ease-in-out infinite; }
-      .gx-star{ stroke-dasharray:8 6; animation:gxFlow 3s linear infinite; }
-      .gx-link{ fill:none; stroke:#5fd0ff; stroke-width:1.1; stroke-opacity:.5; stroke-dasharray:5 7; animation:gxFlow 3s linear infinite; }
-      .gx-orbits ellipse{ fill:none; stroke:#6f9fe0; stroke-opacity:.28; stroke-dasharray:3 6; }
-      .gx-sat{ fill:#ffd36b; }
-      .gx-orb{ transform-origin:320px 320px; animation-name:gxSpin; animation-timing-function:linear; animation-iteration-count:infinite; }
-      .gx-pin{ animation:gxPinGlow 2s ease-in-out infinite; }
-      .gx-ping{ transform-box:fill-box; transform-origin:center; animation:gxPing 2.6s ease-out infinite; }
-      @keyframes gxSpin{ to{ transform:rotate(360deg); } }
-      @keyframes gxFlow{ to{ stroke-dashoffset:-28; } }
-      @keyframes gxPulse{ 0%,100%{opacity:.5} 50%{opacity:1} }
-      @keyframes gxPing{ 0%{transform:scale(1);opacity:.85} 100%{transform:scale(4.4);opacity:0} }
-      @keyframes gxPinGlow{ 0%,100%{opacity:1} 50%{opacity:.5} }
-      @media (prefers-reduced-motion: reduce){ #bimgis-bg *{ animation:none !important; } }
-    </style>
   </head>
   <body>
-    <div id="bimgis-bg" aria-hidden="true"><svg class="gx-svg" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" xmlns:c2pa="http://c2pa.org/manifest">
- <defs>
-  <radialGradient id="gxOc" cx="40%" cy="32%" r="80%"><stop offset="0" stop-color="#4d85d9"/><stop offset=".5" stop-color="#255092"/><stop offset="1" stop-color="#0b1f45"/></radialGradient>
-  <radialGradient id="gxHi" cx="36%" cy="28%" r="42%"><stop offset="0" stop-color="rgba(190,220,255,.5)"/><stop offset="1" stop-color="rgba(190,220,255,0)"/></radialGradient>
-  <radialGradient id="gxLimb" cx="50%" cy="50%" r="50%"><stop offset=".76" stop-color="rgba(5,12,28,0)"/><stop offset="1" stop-color="rgba(5,11,26,.92)"/></radialGradient>
-  <clipPath id="gxBall"><circle cx="320" cy="320" r="240"/></clipPath>
-  <filter id="gxGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- </defs>
- <g class="gx-links" filter="url(#gxGlow)"><path class="gx-link" d="M320,320 Q500,382 623,363"/><path class="gx-link" d="M320,320 Q279,531 320,666"/><path class="gx-link" d="M320,320 Q127,309 12,363"/><path class="gx-link" d="M320,320 Q305,144 242,47"/><path class="gx-link" d="M320,320 Q514,276 613,189"/></g>
- <g class="gx-orbits"><g class="gx-orb" style="animation-duration:30s;animation-direction:normal"><ellipse cx="320" cy="320" rx="300" ry="112" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="620" cy="320" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="60" cy="376" transform="rotate(20 320 320)"/><circle class="gx-sat" r="4.5" cx="217" cy="215" transform="rotate(20 320 320)"/></g><g class="gx-orb" style="animation-duration:38s;animation-direction:reverse"><ellipse cx="320" cy="320" rx="292" ry="96" transform="rotate(-42 320 320)"/><circle class="gx-sat" r="4.5" cx="544" cy="382" transform="rotate(-42 320 320)"/><circle class="gx-sat" r="4.5" cx="46" cy="287" transform="rotate(-42 320 320)"/></g><g class="gx-orb" style="animation-duration:46s;animation-direction:normal"><ellipse cx="320" cy="320" rx="318" ry="134" transform="rotate(74 320 320)"/><circle class="gx-sat" r="4.5" cx="320" cy="454" transform="rotate(74 320 320)"/><circle class="gx-sat" r="4.5" cx="265" cy="188" transform="rotate(74 320 320)"/></g><g class="gx-orb" style="animation-duration:34s;animation-direction:reverse"><ellipse cx="320" cy="320" rx="270" ry="150" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="574" cy="371" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="50" cy="320" transform="rotate(-14 320 320)"/><circle class="gx-sat" r="4.5" cx="455" cy="190" transform="rotate(-14 320 320)"/></g><g class="gx-orb" style="animation-duration:52s;animation-direction:normal"><ellipse cx="320" cy="320" rx="330" ry="90" transform="rotate(52 320 320)"/><circle class="gx-sat" r="4.5" cx="155" cy="398" transform="rotate(52 320 320)"/><circle class="gx-sat" r="4.5" cx="485" cy="242" transform="rotate(52 320 320)"/></g></g>
- <g class="gx-gnodes" filter="url(#gxGlow)"><circle class="gx-gnode" cx="623" cy="363" r="3.4"/><circle class="gx-gnode" cx="527" cy="558" r="3.4"/><circle class="gx-gnode" cx="320" cy="666" r="3.4"/><circle class="gx-gnode" cx="119" cy="552" r="3.4"/><circle class="gx-gnode" cx="12" cy="363" r="3.4"/><circle class="gx-gnode" cx="54" cy="147" r="3.4"/><circle class="gx-gnode" cx="242" cy="47" r="3.4"/><circle class="gx-gnode" cx="451" cy="38" r="3.4"/><circle class="gx-gnode" cx="613" cy="189" r="3.4"/></g>
- <circle cx="320" cy="320" r="240" fill="url(#gxOc)"/>
- <g clip-path="url(#gxBall)" fill="none" stroke="#9cc6ff" stroke-width="1" opacity=".30">
-   <line x1="80" y1="320" x2="560" y2="320"/><line x1="100" y1="258" x2="540" y2="258"/><line x1="100" y1="382" x2="540" y2="382"/><line x1="150" y1="200" x2="490" y2="200"/><line x1="150" y1="440" x2="490" y2="440"/>
-   <ellipse cx="320" cy="320" rx="232" ry="240"/><ellipse cx="320" cy="320" rx="168" ry="240"/><ellipse cx="320" cy="320" rx="92" ry="240"/><line x1="320" y1="80" x2="320" y2="560"/>
- </g>
- <g clip-path="url(#gxBall)" filter="url(#gxGlow)">
-   <path class="gx-star" d="M 320,170 Q 368,304 408,441 Q 290,361 177,274 Q 320,269 463,274 Q 350,361 232,441 Q 272,304 320,170 Z" fill="rgba(255,196,60,0.10)" stroke="#ffd36b" stroke-width="3" stroke-linejoin="round"/>
-   <circle class="gx-node" cx="320" cy="170" r="6"/><circle class="gx-node" cx="463" cy="274" r="6"/><circle class="gx-node" cx="408" cy="441" r="6"/><circle class="gx-node" cx="232" cy="441" r="6"/><circle class="gx-node" cx="177" cy="274" r="6"/>
- </g>
- <circle cx="320" cy="320" r="240" fill="url(#gxHi)" clip-path="url(#gxBall)"/>
- <circle cx="320" cy="320" r="240" fill="url(#gxLimb)" clip-path="url(#gxBall)"/>
- <circle cx="320" cy="320" r="240" fill="none" stroke="rgba(150,200,255,.5)" stroke-width="1.8"/>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmMjM5NzU5YS1jMmJmLTRhNTYtYTEwNC1iNGYxM2Q3YTI4NmUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaBsuc6XcYtjwuZ92nxcSce4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkODQ2ODBiYS1mODA1LTRhMzItYTI1Zi0wMDI1YzM2ZDc0ZjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+CDs5cErQvTa8NDXag8T7gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggGyy5AxMZu7LOKLXPYJ3NrgdW+FuYXpEBfCpzJmB0FNqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJLBhN0lUqDf2nUIJXp/+ZUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYII4Z29Q2ZbMoiwOlvDW0qLGVnDoDWaQUuA90qYiY/p48ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRNDZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmYyMzk3NTlhLWMyYmYtNGE1Ni1hMTA0LWI0ZjEzZDdhMjg2ZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIzMDBmZWVmLWU1YjktNGZiYy04M2IyLTRmMjdjMzAyOTc0YXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAbLLkDExm7ss4otc9gnc2uB1b4W5hekQF8KnMmYHQU2qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggmtelBbdnY1APJFdI8lq1U/CmCb2V1Nt8wr6Bl7YJz6aiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggzWfG00Rbu17Vb4zdsS1oprRWgPU6BkywdshVGhxw6Dt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQE8oH1wCyrkuenDCM4F0W6383alQw0baIELRWhN9pKJbGfPdZIr02eAwuuMQKCKBG5sis8Z4GmhrYss7TET2bzg=</c2pa:manifest></metadata><circle class="gx-ping" cx="408" cy="441" r="8" fill="none" stroke="#e23b3b" stroke-width="2.5"/>
- <circle class="gx-pin" cx="408" cy="441" r="7.5" fill="#e23b3b"/>
-</svg></div>
+    <div id="bimgis-bg" aria-hidden="true">
+          <div class="bgx-stage">
+            <span class="bgx-orbit o1"></span>
+            <span class="bgx-orbit o2"></span>
+            <div class="bgx-globe">
+              <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="bgxOcean" cx="36%" cy="30%" r="78%">
+                    <stop offset="0%" stop-color="#4d85d9"/>
+                    <stop offset="45%" stop-color="#255092"/>
+                    <stop offset="100%" stop-color="#0b1f45"/>
+                  </radialGradient>
+                  <radialGradient id="bgxHi" cx="34%" cy="26%" r="42%">
+                    <stop offset="0%" stop-color="rgba(190,220,255,.55)"/>
+                    <stop offset="100%" stop-color="rgba(190,220,255,0)"/>
+                  </radialGradient>
+                  <radialGradient id="bgxLimb" cx="50%" cy="50%" r="50%">
+                    <stop offset="76%" stop-color="rgba(5,12,28,0)"/>
+                    <stop offset="100%" stop-color="rgba(5,11,26,.9)"/>
+                  </radialGradient>
+                  <clipPath id="bgxBall"><circle cx="200" cy="200" r="190"/></clipPath>
+                </defs>
+
+                <!-- Mặt biển + khối cầu -->
+                <circle cx="200" cy="200" r="190" fill="url(#bgxOcean)"/>
+
+                <!-- Lưới kinh/vĩ tuyến (bên trong khối cầu) -->
+                <g clip-path="url(#bgxBall)" fill="none" stroke="#9cc6ff" stroke-width="1" opacity=".4">
+                  <!-- Vĩ tuyến (ngang, dãn kiểu mặt cầu) -->
+                  <line x1="10"    y1="200"   x2="390"   y2="200"/>
+                  <line x1="16.5"  y1="150.8" x2="383.5" y2="150.8"/>
+                  <line x1="16.5"  y1="249.2" x2="383.5" y2="249.2"/>
+                  <line x1="35.5"  y1="105"   x2="364.5" y2="105"/>
+                  <line x1="35.5"  y1="295"   x2="364.5" y2="295"/>
+                  <line x1="65.7"  y1="65.7"  x2="334.3" y2="65.7"/>
+                  <line x1="65.7"  y1="334.3" x2="334.3" y2="334.3"/>
+                  <line x1="105"   y1="35.5"  x2="295"   y2="35.5"/>
+                  <line x1="105"   y1="364.5" x2="295"   y2="364.5"/>
+                  <line x1="150.8" y1="16.5"  x2="249.2" y2="16.5"/>
+                  <line x1="150.8" y1="383.5" x2="249.2" y2="383.5"/>
+                  <!-- Kinh tuyến (dọc, cong như mặt cầu) -->
+                  <ellipse cx="200" cy="200" rx="183.5" ry="190"/>
+                  <ellipse cx="200" cy="200" rx="164.5" ry="190"/>
+                  <ellipse cx="200" cy="200" rx="134.3" ry="190"/>
+                  <ellipse cx="200" cy="200" rx="95"    ry="190"/>
+                  <ellipse cx="200" cy="200" rx="49.2"  ry="190"/>
+                  <line x1="200" y1="10" x2="200" y2="390"/>
+                </g>
+
+                <!-- Vài điểm định vị phát sáng -->
+                <g clip-path="url(#bgxBall)">
+                  <circle cx="150" cy="150" r="3.4" fill="#ffd36b"/>
+                  <circle cx="238" cy="196" r="3.4" fill="#e23b3b"/>
+                  <circle cx="186" cy="262" r="3"   fill="#7ee0c0"/>
+                </g>
+
+                <!-- Khối sáng góc trên-trái + rìa tối tạo cảm giác 3D -->
+                <circle cx="200" cy="200" r="190" fill="url(#bgxHi)" clip-path="url(#bgxBall)"/>
+                <circle cx="200" cy="200" r="190" fill="url(#bgxLimb)" clip-path="url(#bgxBall)"/>
+
+                <!-- Viền khí quyển -->
+                <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(150,200,255,.5)" stroke-width="1.6"/>
+                <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(90,150,240,.25)" stroke-width="6"/>
+              </svg>
+            </div>
+          </div>
+        </div>
     <div id="root"></div>
+    <!-- Chèn mô tả ngắn + nút Chi tiết + nút Link vào từng thẻ dự án (bản build chưa có) -->
+        <script>
+          (function(){
+            var BASE = location.origin + location.pathname.replace(/index\.html?$/i,'');
+            var PROJ = {};
+            var modal, mTitle, mSub, mBody, mTable, mOpen;
+
+            function fmtDate(s){ if(!s) return ''; var d=new Date(s); return isNaN(d)?s:d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+            function esc(t){ var e=document.createElement('div'); e.textContent=(t==null?'':String(t)); return e.innerHTML; }
+
+            function buildModal(){
+              modal=document.createElement('div'); modal.id='bgx-modal';
+              modal.innerHTML='<div class="bgx-panel" role="dialog" aria-modal="true">'
+                +'<div class="bgx-ph"><h3></h3><button class="bgx-x" aria-label="Đóng">×</button></div>'
+                +'<p class="bgx-sub"></p><div class="bgx-body"></div><table></table>'
+                +'<a class="bgx-open" target="_blank" rel="noopener">Mở xem mô hình 3D →</a></div>';
+              document.body.appendChild(modal);
+              mTitle=modal.querySelector('h3'); mSub=modal.querySelector('.bgx-sub');
+              mBody=modal.querySelector('.bgx-body'); mTable=modal.querySelector('table'); mOpen=modal.querySelector('.bgx-open');
+              function close(){ modal.classList.remove('open'); }
+              modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
+              modal.querySelector('.bgx-x').addEventListener('click',close);
+              document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+            }
+            function openDetail(slug){
+              var p=PROJ[slug]||{}; var url=BASE+'?duan='+encodeURIComponent(slug);
+              mTitle.textContent=p.name||slug; mSub.textContent='Mã dự án: '+slug;
+              var desc=((p.description||p.mo_ta)||'').trim();
+              mBody.innerHTML=desc?esc(desc):'<span class="bgx-empty">Chưa có mô tả. Thêm trường "description" cho dự án trong projects.json.</span>';
+              var rows=[]; function row(k,v){ if(v!==undefined&&v!==null&&String(v).trim()!=='') rows.push('<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>'); }
+              row('Địa điểm', p.location||p.dia_diem);
+              row('Chủ đầu tư', p.owner||p.chu_dau_tu);
+              row('Số mô hình', typeof p.model_count==='number'?p.model_count+' mô hình':'');
+              row('Ngày tạo', fmtDate(p.created_at));
+              row('Link chia sẻ', url);
+              mTable.innerHTML=rows.join('');
+              mOpen.setAttribute('href',url);
+              modal.classList.add('open');
+            }
+            function mk(card){
+              if(card.querySelector(':scope > .bgx-actions')) return;
+              var codeEl=card.querySelector('.project-dir-meta code');
+              var slug=codeEl?(codeEl.textContent||'').trim():'';
+              if(!slug) return;
+              var p=PROJ[slug]||{}; var url=BASE+'?duan='+encodeURIComponent(slug);
+
+              var desc=((p.description||p.mo_ta)||'').trim();
+              if(desc && !card.querySelector('.bgx-desc')){
+                var d=document.createElement('div'); d.className='bgx-desc'; d.textContent=desc;
+                var meta=card.querySelector('.project-dir-meta');
+                if(meta&&meta.parentNode) meta.parentNode.insertBefore(d,meta.nextSibling); else card.appendChild(d);
+              }
+              var actions=document.createElement('div'); actions.className='bgx-actions';
+
+              var detail=document.createElement('span'); detail.className='bgx-btn bgx-detail';
+              detail.setAttribute('role','button'); detail.setAttribute('tabindex','0'); detail.innerHTML='ℹ Chi tiết';
+              function openD(e){ e.preventDefault(); e.stopPropagation(); openDetail(slug); }
+              detail.addEventListener('click',openD);
+              detail.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' ') openD(e); });
+
+              var copy=document.createElement('span'); copy.className='bgx-btn bgx-copy';
+              copy.setAttribute('role','button'); copy.setAttribute('tabindex','0'); copy.title='Sao chép link dự án này'; copy.innerHTML='🔗 Link';
+              function doCopy(e){ e.preventDefault(); e.stopPropagation();
+                function ok(){ copy.classList.add('ok'); copy.innerHTML='✔ Đã chép'; setTimeout(function(){ copy.classList.remove('ok'); copy.innerHTML='🔗 Link'; },1600); }
+                if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok).catch(function(){ window.prompt('Sao chép link:',url); });
+                else window.prompt('Sao chép link:',url);
+              }
+              copy.addEventListener('click',doCopy);
+              copy.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' ') doCopy(e); });
+
+              actions.appendChild(detail); actions.appendChild(copy); card.appendChild(actions);
+            }
+            function scan(){ document.querySelectorAll('.project-dir-card').forEach(mk); }
+            function start(){
+              buildModal();
+              var root=document.getElementById('root');
+              if(root){ new MutationObserver(scan).observe(root,{childList:true,subtree:true}); }
+              scan();
+            }
+            fetch(BASE+'published/projects.json',{cache:'no-store'})
+              .then(function(r){ return r.ok?r.json():null; })
+              .then(function(j){ if(j&&j.projects) j.projects.forEach(function(p){ if(p&&p.id) PROJ[p.id]=p; }); })
+              .catch(function(){})
+              .then(function(){
+                if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(start,300); });
+                else setTimeout(start,300);
+              });
+          })();
+        </script>
   </body>
 </html>
