@@ -36,6 +36,7 @@ const FILES = [
   "js/components/project-detail.js",
   "js/components/library-page.js",
   "js/components/news-detail.js",
+  "js/components/reveal.js",
 ];
 
 /* ---- Không cần sửa phần dưới ---- */
