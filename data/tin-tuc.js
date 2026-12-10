@@ -6,6 +6,17 @@
 
 window.DATA.tinTuc = [
   {
+    "id": "gioi-thieu-website-bimtechvn",
+    "tieuDe": "Giới thiệu BIMTechVN – Hệ sinh thái BIM, CDE và BIM-GIS 3D",
+    "anh": "assets/images/tin-tuc/gioi-thieu-website-bimtechvn.svg",
+    "danhMuc": "Tin doanh nghiệp",
+    "moTa": "Tổng quan về BIMTechVN: bộ công cụ BSVN BIM Tools (Civil 3D & Revit), nền tảng CDE Lạc Hồng, bản đồ BIM-GIS 3D, thư viện tài liệu và chuyên mục Tin tức & Kiến thức BIM.",
+    "noiDung": "Chào mừng bạn đến với BIMTechVN – website chính thức của Công ty TNHH Giải pháp BIM Việt Nam (BIM Solutions Vietnam). Chúng tôi là đơn vị phát triển công cụ, nền tảng và dịch vụ BIM cho ngành xây dựng, với thế mạnh ở lĩnh vực hạ tầng cầu – đường và chuyển đổi số công trình.\n\nTrang web này là nơi tập hợp toàn bộ hệ sinh thái sản phẩm và tri thức BIM của chúng tôi. Dưới đây là những gì bạn có thể khám phá:\n\n🔧 Bộ công cụ BSVN BIM Tools\nTập hợp các add-in cho Autodesk Civil 3D và Revit, giúp tự động hoá mô hình hạ tầng, dựng cầu – đường, quản lý dữ liệu thiết kế, xuất báo cáo và chuẩn hoá hồ sơ theo TCVN.\n\n☁️ Nền tảng Lạc Hồng CDE\nMôi trường dữ liệu chung (Common Data Environment) theo chuẩn ISO 19650, giúp các bên cùng quản lý, chia sẻ và kiểm soát thông tin dự án trên một nền tảng duy nhất.\n\n🌐 Bản đồ số BIM-GIS 3D\nNền tảng web đưa mô hình BIM/IFC lên bản đồ số 3D theo toạ độ thực (WGS84 / VN-2000), cho phép xem, đo đạc và quản lý công trình trực tuyến ngay trên trình duyệt.\n\n📚 Thư viện tài liệu\nKho tài liệu, tiêu chuẩn, Revit Family, template và biểu mẫu phục vụ công việc hằng ngày của kỹ sư xây dựng.\n\n📰 Tin tức & Kiến thức BIM\nCập nhật tin ngành và chính sách – nghị định mới (như quy định bắt buộc áp dụng BIM với công trình cấp II trở lên từ 1/7/2026), cùng các bài kiến thức về ISO 19650, Uniclass, OmniClass, openBIM và xu hướng AI trong xây dựng.\n\nDù bạn là kỹ sư, chủ đầu tư hay nhà thầu, BIMTechVN mong muốn đồng hành cùng bạn trên hành trình chuyển đổi số ngành xây dựng – từ thiết kế, thi công đến vận hành công trình.\n\nMẹo nhỏ: hãy dùng thanh tìm kiếm và bộ lọc danh mục ở mục Tin tức để nhanh chóng tìm đúng nội dung bạn cần. Mọi nhu cầu tư vấn, đào tạo hoặc dùng thử bộ công cụ BSVN BIM Tools, vui lòng liên hệ với chúng tôi.",
+    "youtube": "",
+    "link": "",
+    "ngay": "2026-12-10"
+  },
+  {
     "id": "nd-217-bat-buoc-bim-cap-ii",
     "tieuDe": "Bắt buộc áp dụng BIM với công trình cấp II trở lên từ 1/7/2026",
     "anh": "assets/images/tin-tuc/nd-217-bat-buoc-bim-cap-ii.svg",
