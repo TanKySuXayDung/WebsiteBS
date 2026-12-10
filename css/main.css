@@ -13,3 +13,4 @@
 @import url("software.css");    /* riêng mục Phần mềm */
 @import url("forms.css");       /* form liên hệ */
 @import url("article.css");     /* trang bài viết */
+@import url("enhance.css");  /* lam dep & sinh dong (hover, chuyen dong) */
