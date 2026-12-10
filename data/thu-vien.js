@@ -341,18 +341,18 @@ window.DATA.thuVien = [
     "moTa": "Bảng tính Excel kiểm tra ổn định lật, trượt, sức chịu tải nền đất và tính toán cốt thép tường chắn trọng lực / tường chắn chữ L.",
     "the": [
       "Bảng tính",
-      "Tường chắn",
-      "XLSX"
+      "XLSX",
+      "Miễn phí"
     ],
     "thongTin": [
       "Excel / XLSX",
       "Tải tự do"
     ],
-    "ngay": "2026-12-09",
+    "ngay": "2026-12-10",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/10ToG0NG-xpl_EA28t0-H1ov7U1sn0-Zm?usp=drive_link"
       }
     ]
   },
