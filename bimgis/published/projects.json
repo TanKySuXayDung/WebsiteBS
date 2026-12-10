@@ -1,12 +1,5 @@
 {
     "projects":  [
-                     {
-                         "id":  "cau-do-dua",
-                         "name":  "Cầu Đò Dừa",
-                         "github_repo":  "",
-                         "data_url":  "./published/cau-do-dua",
-                         "model_count":  6,
-                         "created_at":  "2026-12-09T05:56:11.977755+00:00"
-                     }
+
                  ]
 }
