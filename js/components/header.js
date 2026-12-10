@@ -35,9 +35,9 @@
 
     box.outerHTML = `
       <header class="site-header">
-       <a class="logo" href="${url("index.html")}">
+      <a class="logo" href="${url("index.html")}">
         <img src="${url("assets/images/BS-Logo.png")}" alt="BIMTECHVN">
-        <span class="red">BIM</span><span class="blue">TECH</span><span class="red">VN</span>
+        <span><span class="red">BIM</span><span class="blue">TECH</span><span class="red">VN</span></span>
       </a>
         <button class="menu-toggle" aria-label="Mở menu"><i class="fas fa-bars"></i></button>
         <nav class="main-nav">${items}</nav>
