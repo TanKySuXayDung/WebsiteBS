@@ -194,78 +194,49 @@
 }
 
 /* =====================================================================
-   14. TRANG BIM-GIS 3D — ĐỊA CẦU 3D QUAY TRONG HERO ("liên quan địa cầu")
+   14. TRANG BIM-GIS 3D — ĐỊA CẦU NGÔI SAO (căn giữa hero, kết nối GIS toàn cầu)
    ===================================================================== */
-.page-gis .page-hero { position: relative; overflow: hidden; }
-.page-gis .page-hero > *:not(.gis-globe-wrap) { position: relative; z-index: 2; }
+.page-gis .page-hero {
+  position: relative; overflow: hidden;
+  min-height: 520px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+/* Chữ nổi trên nền địa cầu */
+.page-gis .page-hero h1, .page-gis .page-hero p {
+  text-shadow: 0 2px 20px rgba(4,10,26,.9), 0 1px 4px rgba(4,10,26,.95);
+}
+/* Địa cầu căn giữa, phủ đều hai bên, mờ làm nền sau chữ */
+.gx-globe-bg {
+  position: absolute; inset: 0; z-index: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: .33;
+}
+.page-gis .page-hero > .gx-globe-bg { z-index: 0; }
+.gx-globe-bg .gx-svg { width: min(560px, 86vw); height: auto; }
 
-/* Lớp chứa địa cầu phủ toàn hero, nằm sau nội dung */
-.gis-globe-wrap { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+/* Thành phần SVG + chuyển động */
+.gx-node  { fill:#fff; stroke:#ffd36b; stroke-width:2; }
+.gx-gnode { fill:#7fd8ff; animation: gxPulse 3s ease-in-out infinite; }
+.gx-star  { stroke-dasharray:8 6; animation: gxFlow 3s linear infinite; }
+.gx-link  { fill:none; stroke:#5fd0ff; stroke-width:1.1; stroke-opacity:.5; stroke-dasharray:5 7; animation: gxFlow 3s linear infinite; }
+.gx-orbits ellipse { fill:none; stroke:#6f9fe0; stroke-opacity:.28; stroke-dasharray:3 6; }
+.gx-sat   { fill:#ffd36b; }
+.gx-orb   { transform-origin: 320px 320px; animation-name: gxSpin; animation-timing-function: linear; animation-iteration-count: infinite; }
+.gx-pin   { animation: gxPinGlow 2s ease-in-out infinite; }
+.gx-ping  { transform-box: fill-box; transform-origin: center; animation: gxPing 2.6s ease-out infinite; }
+@keyframes gxSpin { to { transform: rotate(360deg); } }
+@keyframes gxFlow { to { stroke-dashoffset: -28; } }
+@keyframes gxPulse { 0%,100% { opacity:.5; } 50% { opacity:1; } }
+@keyframes gxPing { 0% { transform: scale(1); opacity:.85; } 100% { transform: scale(4.4); opacity:0; } }
+@keyframes gxPinGlow { 0%,100% { opacity:1; } 50% { opacity:.5; } }
 
-/* Quả địa cầu đặt góc phải */
-.gis-globe {
-  position: absolute; right: clamp(-90px, -4vw, -20px); top: 50%;
-  width: clamp(240px, 32vw, 400px); aspect-ratio: 1;
-  transform: translateY(-50%);
-  border-radius: 50%; overflow: hidden; opacity: .92;
-  background:
-    radial-gradient(120% 120% at 32% 26%, rgba(255,255,255,.55), transparent 42%),
-    radial-gradient(circle at 50% 50%, #3f74c9 0%, #275296 48%, #16305f 100%);
-  box-shadow:
-    inset -22px -26px 60px rgba(8,22,48,.55),
-    inset 16px 18px 40px rgba(173,206,255,.35),
-    0 24px 60px rgba(16,33,65,.28);
-}
-/* Vĩ tuyến (ngang) */
-.gis-globe::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: repeating-linear-gradient(
-    0deg, transparent 0, transparent 26px,
-    rgba(200,224,255,.28) 26px, rgba(200,224,255,.28) 27px);
-  -webkit-mask: radial-gradient(circle at 50% 50%, #000 68%, transparent 70%);
-          mask: radial-gradient(circle at 50% 50%, #000 68%, transparent 70%);
-}
-/* Kinh tuyến (dọc) cuộn — tạo cảm giác địa cầu quay */
-.gis-globe::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
-  background: repeating-linear-gradient(
-    90deg, transparent 0, transparent 24px,
-    rgba(200,224,255,.26) 24px, rgba(200,224,255,.26) 25px);
-  -webkit-mask: radial-gradient(circle at 25% 50%, #000 34%, transparent 36%);
-          mask: radial-gradient(circle at 25% 50%, #000 34%, transparent 36%);
-  animation: gisSpin 16s linear infinite;
-}
-@keyframes gisSpin { to { transform: translateX(-50%); } }
-
-/* Vành quỹ đạo nghiêng quanh địa cầu */
-.gis-orbit {
-  position: absolute; right: clamp(-150px, -7vw, -70px); top: 50%;
-  width: clamp(330px, 44vw, 540px); aspect-ratio: 1;
-  transform: translateY(-50%) rotate(-18deg);
-  border: 1.5px dashed rgba(39,82,150,.35);
-  border-radius: 50%; opacity: .7;
-}
-/* Điểm định vị nhấp nháy trên địa cầu */
-.gis-pin {
-  position: absolute; right: clamp(60px, 9vw, 130px); top: calc(50% - 46px);
-  width: 12px; height: 12px; border-radius: 50%;
-  background: #e23b3b; box-shadow: 0 0 0 3px rgba(226,59,59,.28);
-}
-.gis-pin::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 50%;
-  border: 2px solid rgba(226,59,59,.5);
-  animation: gisPing 2.4s ease-out infinite;
-}
-@keyframes gisPing {
-  0%   { transform: scale(.5); opacity: .9; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
 @media (max-width: 760px) {
-  .gis-globe-wrap { display: none; }
+  .page-gis .page-hero { min-height: 420px; }
+  .gx-globe-bg { opacity: .26; }
 }
 
 /* Tôn trọng chế độ giảm chuyển động: tắt mọi animation nền */
 @media (prefers-reduced-motion: reduce) {
   .page-hero::before, .hero-tech::before, .page-hero::after, .hero-tech::after,
-  .hero-pill i, .gis-globe::after, .gis-pin::after { animation: none !important; }
+  .hero-pill i, .gx-orb, .gx-star, .gx-link, .gx-gnode, .gx-pin, .gx-ping { animation: none !important; }
 }

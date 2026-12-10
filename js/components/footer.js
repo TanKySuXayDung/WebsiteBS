@@ -15,7 +15,7 @@
       <footer class="site-footer">
         <div class="footer-grid">
           <div>
-            <h4><span class="red">BIM</span><span class="blue-light">TECH</span> SOLUTION</h4>
+            <h4><span class="red">BIM</span><span class="blue-light">TECH</span><span class="red">VN</span> SOLUTION</h4>
             ${c.legalName ? `<p style="font-weight:700;color:#f8fafc;margin-bottom:4px;">${c.legalName}</p>` : ""}
             ${c.taxId ? `<p style="font-size:13px;opacity:.85;margin-bottom:8px;">MST: ${c.taxId}${c.englishName ? ` · ${c.englishName}` : ""}</p>` : ""}
             <p>${c.slogan}</p>

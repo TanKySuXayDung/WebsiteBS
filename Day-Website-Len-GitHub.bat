@@ -14,6 +14,11 @@ if not defined PY (
   exit /b 1
 )
 
+rem --- Sua loi "dubious ownership" (thuong gap khi doi o dia D -> E) ---
+set "RD=%ROOT:~0,-1%"
+set "RD=%RD:\=/%"
+git config --global --add safe.directory "%RD%" >nul 2>&1
+
 echo ==================================================
 echo   DANG TU DONG LUU VA DAY WEBSITE LEN GITHUB...
 echo ==================================================
