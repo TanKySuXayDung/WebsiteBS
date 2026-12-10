@@ -368,18 +368,18 @@ window.DATA.thuVien = [
     "moTa": "Bảng tính kiểm toán mô đun đàn hồi chung, ứng suất kéo uốn, trượt cắt và độ lún kết cấu áo đường mềm theo tiêu chuẩn Việt Nam.",
     "the": [
       "Bảng tính",
-      "Áo đường mềm",
-      "XLSX"
+      "XLSX",
+      "Miễn phí"
     ],
     "thongTin": [
       "Excel / XLSX",
       "Tải tự do"
     ],
-    "ngay": "2026-12-09",
+    "ngay": "2026-12-10",
     "nut": [
       {
-        "text": "Đang cập nhật link tải",
-        "href": "#danh-sach"
+        "text": "Tải về miễn phí",
+        "href": "https://drive.google.com/drive/folders/1MT9U6Hcvp2mcUFCZlmjCG6puKdyG2a-Q?usp=drive_link"
       }
     ]
   },
