@@ -43,8 +43,32 @@ const FILES = [
 /* ---- Không cần sửa phần dưới ---- */
 window.DATA = window.DATA || {};
 window.SITE_ROOT = new URL("..", document.currentScript.src).href;   // thư mục gốc website
-window.siteUrl = (href) =>
-  !href || /^(https?:|mailto:|tel:|#|data:)/.test(href) ? href : window.SITE_ROOT + href;
+
+window.IS_LOCAL_HOST = (() => {
+  const h = location.hostname;
+  return location.protocol === "file:" || h === "127.0.0.1" || h === "localhost" || !h;
+})();
+
+// Trên web thật (bimtechvn.com / GitHub Pages): tự làm sạch đuôi .html trên thanh địa chỉ
+if (!window.IS_LOCAL_HOST && /\.html$/i.test(location.pathname)) {
+  const cleanPath = location.pathname
+    .replace(/\/index\.html$/i, "/")
+    .replace(/\.html$/i, "");
+  try {
+    history.replaceState(null, "", cleanPath + location.search + location.hash);
+  } catch (_e) {}
+}
+
+window.siteUrl = (href) => {
+  if (!href || /^(https?:|mailto:|tel:|#|data:)/i.test(href)) return href;
+  let full = window.SITE_ROOT + href;
+  if (!window.IS_LOCAL_HOST) {
+    full = full
+      .replace(/\/index\.html(?=$|[?#])/i, "/")
+      .replace(/\.html(?=$|[?#])/i, "");
+  }
+  return full;
+};
 
 // Chế độ quản trị: tự bật trên localhost/127.0.0.1/file:, hoặc bật qua ?admin=1 / nút Quản trị ở cuối trang
 window.isAdminMode = (toggle) => {
@@ -56,11 +80,9 @@ window.isAdminMode = (toggle) => {
       if (toggle) localStorage.setItem("bsvnAdmin", "1");
       else localStorage.removeItem("bsvnAdmin");
     }
-    const h = location.hostname;
-    const isLocal = location.protocol === "file:" || h === "127.0.0.1" || h === "localhost" || !h;
-    return isLocal || localStorage.getItem("bsvnAdmin") === "1";
+    return window.IS_LOCAL_HOST || localStorage.getItem("bsvnAdmin") === "1";
   } catch (e) {
-    return location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost";
+    return window.IS_LOCAL_HOST;
   }
 };
 
