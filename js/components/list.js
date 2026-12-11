@@ -17,7 +17,16 @@
    ===================================================================== */
 
 (function () {
-  const url = window.siteUrl;
+  const isLocal =
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost" ||
+    location.protocol === "file:";
+
+  const url = (p) => {
+    const u = window.siteUrl(p);
+    if (!u || isLocal || /^https?:\/\//i.test(u)) return u;
+    return u.replace(/\.html(?=$|[?#])/i, "");
+  };
 
   // Tên hiển thị cho các bộ lọc
   const FILTER_LABEL = {
@@ -57,13 +66,18 @@
         (it.tinhNang && it.tinhNang.length))
     );
     const detailHref = it.link || (hasRichDetail ? `${detailBase}?id=${encodeURIComponent(it.id)}` : "");
+    const isExtDetail = /^https?:\/\//i.test(detailHref);
+    const extDetailAttr = isExtDetail ? ' target="_blank" rel="noopener noreferrer"' : "";
+
     const tags = (it.the || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
     const info = (it.thongTin || []).map((t) => `<span>${esc(t)}</span>`).join("");
     const rawBtns = (it.nut || []).slice().filter((b) => !(source === "thuVien" && (!b.href || b.href === "#danh-sach")));
-    if (!rawBtns.some((b) => b.href === detailHref) && detailHref && !it.link) {
-      const btnLabel = source === "tinTuc"
-        ? (it.youtube ? "Xem bài & Video" : "Đọc chi tiết")
-        : (it.youtube ? "Giới thiệu & Video" : "Xem chi tiết");
+    if (!rawBtns.some((b) => b.href === detailHref) && detailHref) {
+      const btnLabel = isExtDetail
+        ? (source === "tinTuc" ? "Đọc bài gốc ↗" : "Mở liên kết ↗")
+        : (source === "tinTuc"
+            ? (it.youtube ? "Xem bài & Video" : "Đọc chi tiết")
+            : (it.youtube ? "Giới thiệu & Video" : "Xem chi tiết"));
       rawBtns.unshift({ text: btnLabel, href: detailHref });
     }
     if (source === "thuVien" && !rawBtns.length) {
@@ -79,14 +93,14 @@
       rawBtns.push({ text: "Sửa tin tức", href: `http://127.0.0.1:8090/?tab=news&edit=${encodeURIComponent(it.id)}` });
     }
     const btns = rawBtns.map((b, i) =>
-      `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:/.test(b.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(b.text)}</a>`
+      `<a class="btn ${i === 0 ? "btn-primary" : "btn-ghost"}" href="${url(b.href)}"${/^https?:\/\//i.test(b.href) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(b.text)}</a>`
     ).join("");
     const ngay = it.ngay ? `<span><i class="far fa-calendar"></i> ${new Date(it.ngay).toLocaleDateString("vi-VN")}</span>` : "";
     const ytBadge = it.youtube ? `<span class="badge badge-youtube"><i class="fab fa-youtube"></i> Video</span>` : "";
 
     return `
       <article class="card">
-        ${it.anh ? `<a class="card-img${it.anhLogo ? " is-logo" : ""}" href="${url(detailHref || "#")}"><img src="${url(it.anh)}" alt="${esc(it.tieuDe)}" loading="lazy"></a>` : ""}
+        ${it.anh ? `<a class="card-img${it.anhLogo ? " is-logo" : ""}" href="${url(detailHref || "#")}"${extDetailAttr}><img src="${url(it.anh)}" alt="${esc(it.tieuDe)}" loading="lazy"></a>` : ""}
         <div class="card-body">
           <div class="card-top">
             ${it.danhMuc ? `<span class="cat">${esc(it.danhMuc)}</span>` : ""}
@@ -95,7 +109,7 @@
               ${it.nhan ? `<span class="badge badge-${esc(it.mauNhan || "xanh")}">${esc(it.nhan)}</span>` : ""}
             </span>
           </div>
-          <h3>${detailHref ? `<a href="${url(detailHref)}">${esc(it.tieuDe)}</a>` : esc(it.tieuDe)}</h3>
+          <h3>${detailHref ? `<a href="${url(detailHref)}"${extDetailAttr}>${esc(it.tieuDe)}</a>` : esc(it.tieuDe)}</h3>
           ${it.moTa ? `<p>${esc(it.moTa)}</p>` : ""}
           ${tags ? `<div class="tags">${tags}</div>` : ""}
           ${info || ngay ? `<div class="meta">${ngay}${info}</div>` : ""}
