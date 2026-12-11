@@ -6,6 +6,17 @@
 
 window.DATA.tinTuc = [
   {
+    "id": "moi-truong-du-lieu-chung-cde-quy-dinh-2026-iso-19650",
+    "tieuDe": "Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026, Quy trình chuẩn ISO 19650 và Bài toán bảo mật dữ liệu",
+    "anh": "assets/images/DC/cde-bim-2026.png",
+    "danhMuc": "Kiến thức BIM",
+    "moTa": "Tổng hợp đầy đủ khung pháp lý về BIM và CDE có hiệu lực từ 01/7/2026 (Luật Xây dựng 135/2025/QH15, Nghị định 217/2026/NĐ-CP), quy trình 4 vùng trạng thái chuẩn ISO 19650, phân định trách nhiệm các bên và giải pháp bảo mật dữ liệu dự án với Lạc Hồng CDE.",
+    "noiDung": "",
+    "youtube": "",
+    "link": "bai-viet/cde-trong-bim-quy-dinh-2026.html",
+    "ngay": "2026-12-11"
+  },
+  {
     "id": "gioi-thieu-website-bimtechvn",
     "tieuDe": "Giới thiệu BIMTechVN – Hệ sinh thái BIM, CDE và BIM-GIS 3D",
     "anh": "assets/images/tin-tuc/gioi-thieu-website-bimtechvn.svg",

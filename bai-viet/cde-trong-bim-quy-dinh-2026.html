@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026 &amp; Bài toán chủ quyền dữ liệu | BIMTechVN</title>
+  <meta name="description" content="Tổng hợp đầy đủ quy định pháp lý về BIM và CDE có hiệu lực từ 01/7/2026 theo Luật Xây dựng 135/2025/QH15, Nghị định 217/2026/NĐ-CP, quy trình 4 vùng trạng thái ISO 19650 và giải pháp bảo mật dữ liệu dự án với Lạc Hồng CDE.">
+  <meta property="og:title" content="Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026 | BIMTechVN">
+  <meta property="og:description" content="Quy định pháp lý về BIM và CDE từ 01/7/2026, quy trình ISO 19650, phân định trách nhiệm các bên và giải pháp bảo mật dữ liệu với CDE nội địa.">
+  <meta property="og:image" content="https://bimtechvn.com/assets/images/DC/cde-bim-2026.png">
+
+  <link rel="icon" href="../assets/images/icon/favicon-48.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../assets/images/icon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <script src="../js/app.js"></script>
+
+  <style>
+    .bim-article {
+      max-width: 960px;
+      margin: 0 auto;
+      line-height: 1.78;
+      color: #1f2937;
+      font-size: 16px;
+      background: #ffffff;
+      padding: 32px 36px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(39, 82, 150, 0.08);
+      border-top: 5px solid #275296;
+    }
+    .bim-article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .bim-article-badge {
+      background: #BF2026;
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    .bim-article h1.article-title {
+      color: #275296;
+      font-size: 1.85rem;
+      line-height: 1.35;
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .bim-article h2 {
+      color: #275296;
+      border-left: 4px solid #BF2026;
+      padding-left: 14px;
+      margin-top: 36px;
+      margin-bottom: 16px;
+      font-size: 1.38rem;
+      font-weight: 700;
+    }
+    .bim-article h3 {
+      color: #1e3a8a;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      font-size: 1.14rem;
+      font-weight: 600;
+    }
+    .bim-article p {
+      margin-bottom: 14px;
+    }
+    .bim-article ul, .bim-article ol {
+      padding-left: 22px;
+      margin-bottom: 16px;
+    }
+    .bim-article li {
+      margin-bottom: 8px;
+    }
+    .bim-article .lead-box {
+      background: #f4f7fb;
+      border-left: 4px solid #275296;
+      padding: 18px 22px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      font-size: 1.02rem;
+    }
+    .bim-article .highlight-box {
+      background: #fff5f5;
+      border: 1px solid #f5c2c4;
+      border-left: 5px solid #BF2026;
+      padding: 20px 24px;
+      border-radius: 6px;
+      margin: 24px 0;
+    }
+    .bim-article .info-box {
+      background: #f0f5ff;
+      border: 1px solid #c7d9f8;
+      border-left: 5px solid #275296;
+      padding: 18px 22px;
+      border-radius: 6px;
+      margin: 22px 0;
+    }
+    .bim-article table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 22px 0;
+      font-size: 0.95rem;
+    }
+    .bim-article th {
+      background: #275296;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #1d3f75;
+      font-weight: 600;
+    }
+    .bim-article td {
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      vertical-align: top;
+    }
+    .bim-article tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+    .bim-article code {
+      background: #eef2ff;
+      color: #BF2026;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.92em;
+    }
+    .bim-article .naming-formula {
+      background: #275296;
+      color: #ffffff;
+      padding: 15px 20px;
+      border-radius: 6px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 1rem;
+      text-align: center;
+      margin: 18px 0;
+      overflow-x: auto;
+      border-bottom: 3px solid #BF2026;
+    }
+    .bim-article .figure-box {
+      margin: 26px 0;
+      text-align: center;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .bim-article .figure-box img {
+      width: 100%;
+      max-height: 480px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .bim-article .figure-box figcaption {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-top: 10px;
+      font-style: italic;
+    }
+    .bim-article .toc-box {
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 16px 22px;
+      margin-bottom: 26px;
+    }
+    .bim-article .toc-box strong {
+      color: #275296;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+    .bim-article .toc-box ol {
+      margin-bottom: 0;
+      padding-left: 20px;
+    }
+    .bim-article .toc-box a {
+      color: #1f2937;
+      text-decoration: none;
+    }
+    .bim-article .toc-box a:hover {
+      color: #BF2026;
+      text-decoration: underline;
+    }
+    .bim-article .back-bar {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .bim-article .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #275296;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .bim-article .btn-back:hover {
+      background: #BF2026;
+    }
+    @media (max-width: 768px) {
+      .bim-article {
+        padding: 20px 16px;
+      }
+      .bim-article h1.article-title {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="site-header"></div>   <!-- menu tự chèn từ js/config/menu.js -->
+
+<!-- ========== TIÊU ĐỀ TRANG ========== -->
+<section class="page-hero">
+  <div class="breadcrumb">
+    <a href="../index.html">Trang chủ</a> /
+    <a href="../tin-tuc.html">Tin tức &amp; Kiến thức</a> /
+    <span>Môi trường dữ liệu chung (CDE) trong BIM</span>
+  </div>
+  <h1>Tin tức &amp; Kiến thức</h1>
+  <p>Tin doanh nghiệp, tin ngành, kiến thức BIM và hướng dẫn phần mềm.</p>
+</section>
+
+<section class="blk">
+  <div class="container">
+    <article class="bim-article">
+      <div class="bim-article-meta">
+        <span class="bim-article-badge">Kiến thức BIM &amp; Pháp lý</span>
+        <span><i class="fa-regular fa-calendar"></i> Hiệu lực áp dụng từ 01/7/2026</span>
+        <span><i class="fa-regular fa-building"></i> BIMTechVN</span>
+      </div>
+
+      <h1 class="article-title">Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026, Quy trình chuẩn ISO 19650 và Bài toán chủ quyền dữ liệu dự án</h1>
+
+      <div class="lead-box">
+        <p style="margin-bottom: 10px;">Từ ngày <strong>01/7/2026</strong>, khung pháp lý về chuyển đổi số ngành xây dựng tại Việt Nam chính thức bước sang giai đoạn mới khi <strong>Luật Xây dựng số 135/2025/QH15</strong> cùng hệ thống nghị định hướng dẫn như <strong>Nghị định 217/2026/NĐ-CP</strong> có hiệu lực thi hành. Lần đầu tiên, khái niệm <strong>Môi trường dữ liệu chung (Common Data Environment – CDE)</strong> được đưa trực tiếp vào văn bản cấp Nghị định, trở thành hạ tầng cốt lõi trong quản lý thông tin dự án đối với các công trình thuộc diện áp dụng BIM.</p>
+        <p style="margin: 0;">Bên cạnh yêu cầu kỹ thuật theo chuẩn quốc tế <strong>ISO 19650</strong>, bối cảnh pháp lý mới cũng đặt ra bài toán cấp thiết về <strong>an toàn thông tin và chủ quyền dữ liệu hạ tầng</strong> — đặc biệt với các dự án đầu tư công, công trình trọng điểm quốc gia hoặc dự án có yêu cầu bảo mật cao, đòi hỏi sự dịch chuyển sang các nền tảng CDE phát triển trong nước thay vì phụ thuộc hoàn toàn vào máy chủ đám mây nước ngoài.</p>
+      </div>
+
+      <figure class="figure-box">
+        <img src="../assets/images/DC/cde-bim-2026.png" alt="Môi trường dữ liệu chung CDE trong BIM theo chuẩn ISO 19650">
+        <figcaption>Môi trường dữ liệu chung (CDE) kết nối xuyên suốt dữ liệu mô hình BIM từ giai đoạn thiết kế, thi công đến quản lý vận hành.</figcaption>
+      </figure>
+
+      <div class="toc-box">
+        <strong><i class="fa-solid fa-list-ul"></i> Nội dung chính trong bài viết</strong>
+        <ol>
+          <li><a href="#muc-1">Bối cảnh pháp lý về BIM và CDE có hiệu lực từ ngày 01/7/2026</a></li>
+          <li><a href="#muc-2">Bản chất của CDE: Vì sao không thể dùng Google Drive hay ổ đĩa mạng thay thế?</a></li>
+          <li><a href="#muc-3">Cấu trúc 4 vùng trạng thái, 3 cổng kiểm soát chất lượng và vòng đời CDE</a></li>
+          <li><a href="#muc-4">Quy tắc đặt tên tệp và quản trị siêu dữ liệu (Metadata)</a></li>
+          <li><a href="#muc-5">CDE do ai cung cấp và phân định trách nhiệm của từng bên</a></li>
+          <li><a href="#muc-6">Bài toán bảo mật dự án và xu hướng ưu tiên nền tảng CDE trong nước</a></li>
+          <li><a href="#muc-7">Giá trị pháp lý chữ ký số, chống khóa chặt nhà cung cấp và 4 nguyên tắc triển khai</a></li>
+        </ol>
+      </div>
+
+      <h2 id="muc-1">1. Bối cảnh pháp lý về BIM và CDE có hiệu lực từ ngày 01/7/2026</h2>
+      <p>Nếu như giai đoạn 2023–2025 triển khai BIM chủ yếu theo lộ trình tại Quyết định 258/QĐ-TTg và Nghị định 175/2024/NĐ-CP, thì từ mốc <strong>01/7/2026</strong>, việc ứng dụng BIM và thiết lập CDE đã có hành lang pháp lý đồng bộ từ Luật đến Thông tư hướng dẫn:</p>
+      <ul>
+        <li><strong>Luật Xây dựng số 135/2025/QH15 (Điều 7):</strong> Luật hóa việc ứng dụng Mô hình thông tin công trình (BIM) và giải pháp công nghệ số trong toàn bộ vòng đời dự án đầu tư xây dựng.</li>
+        <li><strong>Nghị định số 217/2026/NĐ-CP (Điều 8):</strong> Quy định chi tiết thi hành Luật Xây dựng về quản lý hoạt động xây dựng (thay thế Nghị định 175/2024/NĐ-CP):
+          <ul>
+            <li><em>Mở rộng diện bắt buộc:</em> Áp dụng BIM bắt buộc đối với <strong>tất cả công trình xây dựng mới từ cấp II trở lên</strong> ngay từ giai đoạn lập Báo cáo nghiên cứu khả thi (NCKT) hoặc Báo cáo kinh tế – kỹ thuật, không phân biệt nguồn vốn đầu tư công, PPP hay vốn tư nhân và không ràng buộc điều kiện nhóm dự án như trước đây (trừ các trường hợp đặc thù về công trình theo tuyến, bí mật nhà nước được người quyết định đầu tư xem xét quyết định).</li>
+            <li><em>Luật hóa CDE và bảo mật dữ liệu:</em> Yêu cầu thiết lập Môi trường dữ liệu chung để quản lý, lưu trữ, chia sẻ và kiểm soát thông tin xuyên suốt quá trình thực hiện dự án; đặc biệt bắt buộc Chủ đầu tư thiết lập và quản lý CDE đối với công trình cấp I trở lên thuộc dự án đầu tư công, đồng thời bảo đảm an toàn thông tin, bảo mật dữ liệu và quyền sở hữu trí tuệ đối với dữ liệu số của công trình.</li>
+            <li><em>Nộp dữ liệu IFC thẩm định và lưu trữ hoàn công:</em> Hồ sơ BIM trình cơ quan chuyên môn thẩm định sử dụng định dạng mở <strong>IFC</strong> (kèm định dạng gốc khi có yêu cầu). Khi đáp ứng hạ tầng công nghệ, mô hình BIM có thể sử dụng thay hồ sơ giấy và có giá trị pháp lý tương đương đối với các nội dung đã thể hiện đầy đủ. Khi hoàn thành công trình, chủ đầu tư cập nhật mô hình BIM hoàn công chuẩn hóa vào Cơ sở dữ liệu quốc gia về hoạt động xây dựng.</li>
+          </ul>
+        </li>
+        <li><strong>Nghị định 206/2026/NĐ-CP &amp; Thông tư 38/2026/TT-BXD:</strong> Ban hành hệ thống quản lý chi phí và định mức xây dựng mới, trong đó <strong>Phụ lục VIII</strong> quy định định mức chi phí áp dụng BIM làm căn cứ lập dự toán chi phí thiết lập BIM và hạ tầng CDE.</li>
+        <li><strong>Nghị định 207/2026/NĐ-CP &amp; Thông tư 34/2026/TT-BXD:</strong> Quy định chi tiết về quản lý chất lượng, thi công, bảo trì công trình gắn với dữ liệu số và phân cấp công trình mới làm căn cứ xác định đối tượng bắt buộc áp dụng BIM.</li>
+        <li><strong>Nghị định 339/2026/NĐ-CP:</strong> Quy định xử phạt vi phạm hành chính trong hoạt động xây dựng, thiết lập chế tài đối với các hành vi không tuân thủ quy định bắt buộc áp dụng BIM.</li>
+      </ul>
+
+      <h2 id="muc-2">2. Bản chất của CDE: Vì sao không thể dùng Google Drive hay ổ đĩa mạng thay thế?</h2>
+      <p>Theo tiêu chuẩn quốc tế <strong>ISO 19650-1</strong>, <strong>Môi trường dữ liệu chung (CDE)</strong> là nguồn thông tin thống nhất duy nhất (Single Source of Truth) cho một dự án hoặc tài sản xây dựng, được dùng để thu thập, quản lý và phổ biến từng <strong>gói thông tin (Information Container)</strong> thông qua một quy trình được kiểm soát chặt chẽ.</p>
+      <p>Nhiều đơn vị hiện nay vẫn nhầm lẫn giữa việc lưu trữ file trên ổ đĩa mạng nội bộ (NAS/File Server), Google Drive, OneDrive hay ứng dụng nhắn tin với một hệ thống CDE. Về mặt quản trị kỹ thuật và pháp lý, các công cụ lưu trữ phổ thông không đáp ứng được 4 cơ chế cốt lõi của CDE:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 24%;">Tiêu chí so sánh</th>
+            <th style="width: 38%;">Ổ đĩa mạng / Cloud phổ thông (Drive, OneDrive)</th>
+            <th style="width: 38%;">Môi trường dữ liệu chung (CDE chuẩn ISO 19650)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Quản lý phiên bản (Versioning)</strong></td>
+            <td>Cho phép ghi đè file cũ hoặc người dùng tự đặt tên <code>Ban_ve_Final_v2_sua.dwg</code>, dễ làm mất dữ liệu gốc.</td>
+            <td>Tuyệt đối không ghi đè; mỗi lần tải lên tự động tạo phiên bản mới (<code>P01.01</code>, <code>P01.02</code>...) và lưu toàn bộ lịch sử.</td>
+          </tr>
+          <tr>
+            <td><strong>Kiểm soát luồng phê duyệt</strong></td>
+            <td>Ai có quyền ghi đều có thể sửa hoặc xóa trực tiếp file trong thư mục chung.</td>
+            <td>Dữ liệu chỉ được chuyển trạng thái sau khi đi qua các cổng kiểm tra – phê duyệt (Workflow Gates) được phân quyền chặt chẽ.</td>
+          </tr>
+          <tr>
+            <td><strong>Truy vết trách nhiệm (Audit Trail)</strong></td>
+            <td>Chỉ ghi nhận thời điểm chỉnh sửa gần nhất, khó truy vết quy trình thẩm định qua nhiều cấp.</td>
+            <td>Ghi nhận đầy đủ nhật ký bất biến: ai tải lên, ai kiểm tra, ai từ chối, lý do từ chối, thời điểm phê duyệt chính thức.</td>
+          </tr>
+          <tr>
+            <td><strong>Quản trị bằng Siêu dữ liệu (Metadata)</strong></td>
+            <td>Tìm kiếm thủ công theo cây thư mục; không gắn được mã trạng thái sử dụng lên tệp tin.</td>
+            <td>Gắn trực tiếp <strong>Mã trạng thái (Status)</strong>, <strong>Mã phiên bản (Revision)</strong> và <strong>Mã phân loại (Classification)</strong> lên từng gói thông tin.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="muc-3">3. Cấu trúc 4 vùng trạng thái, 3 cổng kiểm soát chất lượng và vòng đời CDE</h2>
+      <p>Trong ISO 19650, CDE không nhất thiết phải chia thành 4 thư mục vật lý cứng nhắc, mà vận hành dựa trên <strong>4 vùng trạng thái logic</strong> của dữ liệu kết nối với nhau qua <strong>3 cổng kiểm soát chất lượng (Quality Gates)</strong>:</p>
+
+      <h3>3.1. Bốn vùng trạng thái dữ liệu theo ISO 19650</h3>
+      <ul>
+        <li><strong>Vùng WIP (Work In Progress – Đang triển khai, mã <code>S0</code>):</strong> Không gian làm việc nội bộ của từng nhóm nhiệm vụ (Task Team — ví dụ: nhóm Cầu, nhóm Đường, nhóm Kết cấu, nhóm Cơ điện). Chỉ thành viên trong cùng nhóm nhìn thấy và chỉnh sửa; các bộ môn khác và Chủ đầu tư không truy cập vùng này, tránh lấy nhầm dữ liệu đang làm dở để thiết kế theo.</li>
+        <li><strong>Vùng Shared (Chia sẻ – Phối hợp liên bộ môn, mã <code>S1</code>–<code>S4</code>):</strong> Lưu trữ các mô hình, bản vẽ đã kiểm tra nội bộ xong để các bộ môn khác tham chiếu (Link/Xref), kiểm tra xung đột (Clash Detection) và phối hợp thiết kế:
+          <ul>
+            <li><code>S1</code>: Phù hợp cho phối hợp liên bộ môn (Suitable for coordination).</li>
+            <li><code>S2</code>: Phù hợp cho tham chiếu thông tin (Suitable for information).</li>
+            <li><code>S3</code>: Phù hợp cho rà soát và góp ý (Suitable for review and comment).</li>
+            <li><code>S4</code>: Phù hợp cho phê duyệt giai đoạn (Suitable for stage approval).</li>
+          </ul>
+        </li>
+        <li><strong>Vùng Published (Phát hành – Đã phê duyệt chính thức, mã <code>A1</code>, <code>A2</code>... hoặc <code>CR</code>):</strong> Chứa hồ sơ đã được Chủ đầu tư chấp thuận chính thức để sử dụng cho bước tiếp theo (trình cơ quan chuyên môn thẩm định, mời thầu, thi công ngoài hiện trường hoặc bàn giao hoàn công <code>CR</code>). Quyền truy cập là chỉ đọc (Read-only) toàn dự án; mọi điều chỉnh phát sinh bắt buộc quay lại chu trình từ vùng <code>WIP</code> với chỉ số phiên bản mới.</li>
+        <li><strong>Vùng Archive (Lưu trữ – Lịch sử kiểm toán):</strong> Tự động lưu giữ toàn bộ các phiên bản đã bị thay thế (Superseded), nhật ký giao dịch, phiếu trao đổi kỹ thuật (BCF/Issues) và lịch sử phê duyệt làm cơ sở pháp lý đối chiếu khi thanh kiểm tra hoặc giải quyết tranh chấp. Không tài khoản nào có quyền xóa dữ liệu tại vùng này.</li>
+      </ul>
+
+      <h3>3.2. Ba cổng kiểm soát chất lượng &amp; Kiểm tra tuân thủ tự động (IDS)</h3>
+      <ul>
+        <li><strong>Cổng 1 (WIP &rarr; Shared — Kiểm tra nội bộ):</strong> Chủ trì bộ môn hoặc BIM Coordinator kiểm tra mô hình (đúng hệ tọa độ VN-2000, đúng quy tắc đặt tên, đủ thuộc tính đối tượng, không lỗi hình học) trước khi cho phép chia sẻ ra ngoài bộ môn.</li>
+        <li><strong>Cổng 2 (Shared &rarr; Client Review — Ủy quyền nộp):</strong> BIM Manager của Tổng thầu hoặc Liên danh tư vấn kiểm tra tính đồng bộ của mô hình liên hợp (Federated Model) và xử lý các xung đột nghiêm trọng trước khi trình Chủ đầu tư.</li>
+        <li><strong>Cổng 3 (Client Review &rarr; Published — Xác minh &amp; chấp thuận):</strong> Chủ đầu tư hoặc Tư vấn quản lý dự án đối chiếu hồ sơ trình nộp với Yêu cầu trao đổi thông tin (EIR) và Kế hoạch thực hiện BIM (BEP). Tại các cổng tiếp nhận hiện đại, CDE áp dụng quy trình <strong>kiểm tra tuân thủ tự động (IDS – Information Delivery Specification)</strong> để quét tên tệp, hệ tọa độ và mã phân loại Uniclass 2015 trước khi cho phép duyệt.</li>
+      </ul>
+
+      <h3>3.3. Chuyển tiếp từ CDE Dự án (Project CDE) sang CDE Tài sản (Asset CDE)</h3>
+      <div class="info-box">
+        <p style="margin: 0;">Theo <strong>ISO 19650-2</strong> và <strong>ISO 19650-3</strong>, vòng đời CDE không kết thúc khi xong thi công. Khi công trình nghiệm thu hoàn thành, chỉ các gói thông tin đạt trạng thái hoàn công (<code>CR</code>) từ <strong>Project CDE</strong> (giai đoạn thiết kế – thi công) mới được trích xuất sang <strong>Asset CDE</strong> (kết nối với hệ thống quản lý vận hành FM/BMS/GIS) để phục vụ bảo trì thiết bị suốt vòng đời công trình, đồng thời xuất gói chuẩn hóa nộp vào Cơ sở dữ liệu quốc gia về hoạt động xây dựng.</p>
+      </div>
+
+      <h2 id="muc-4">4. Quy tắc đặt tên tệp và quản trị siêu dữ liệu (Metadata)</h2>
+      <p>Để hệ thống CDE vận hành tự động và đồng bộ dữ liệu khi xuất sang định dạng <strong>IFC</strong> nộp thẩm định hoặc bóc tách khối lượng, mọi gói thông tin đưa lên CDE phải tuân thủ cấu trúc đặt tên chuẩn hóa phân tách bằng dấu gạch nối <code>-</code>:</p>
+      <div class="naming-formula">[Mã dự án] - [Đơn vị tạo lập] - [Phân khu/Hạng mục] - [Cao độ/Vị trí] - [Loại tài liệu] - [Bộ môn] - [Số thứ tự]</div>
+      <p><strong>Ví dụ minh họa:</strong> <code>DA01-TVTK-BR02-XX-M3-ST-0001.ifc</code></p>
+      <ul>
+        <li><code>DA01</code>: Mã định danh dự án.</li>
+        <li><code>TVTK</code>: Mã đơn vị tạo lập dữ liệu.</li>
+        <li><code>BR02</code>: Mã hạng mục công trình (Cầu số 02).</li>
+        <li><code>XX</code>: Không phân chia theo tầng cao.</li>
+        <li><code>M3</code>: Loại gói thông tin (Mô hình 3D; tương tự <code>DR</code> là bản vẽ 2D, <code>SH</code> là bảng thống kê, <code>RP</code> là báo cáo).</li>
+        <li><code>ST</code>: Bộ môn Kết cấu (Structural; tương tự <code>AR</code> là Kiến trúc, <code>CV</code> là Hạ tầng/Đường, <code>ME</code> là Cơ điện).</li>
+        <li><code>0001</code>: Số thứ tự định danh duy nhất.</li>
+      </ul>
+      <p>Song song với tên tệp, hệ thống CDE quản lý 3 trường siêu dữ liệu động (không ghi cứng vào tên tệp để tránh phải đổi tên file mỗi lần duyệt): <strong>Mã trạng thái</strong> (<code>S0</code>, <code>S1</code>... <code>A1</code>), <strong>Mã phiên bản</strong> (<code>P01.01</code> khi làm nháp/chia sẻ và chuyển sang <code>C01</code> khi phát hành chính thức) và <strong>Mã phân loại</strong> (như hệ thống <strong>Uniclass 2015</strong> với các bảng <code>Ss</code>, <code>EF</code>, <code>Pr</code>, <code>SL</code>).</p>
+
+      <h2 id="muc-5">5. CDE do ai cung cấp và phân định trách nhiệm của từng bên</h2>
+      <p>Theo <strong>Nghị định 217/2026/NĐ-CP</strong> và <strong>ISO 19650-2</strong>, <strong>Chủ đầu tư (Appointing Party)</strong> chịu trách nhiệm thiết lập, quản lý và vận hành CDE chung của dự án (bắt buộc đối với dự án đầu tư công có công trình từ cấp I trở lên; với công trình cấp II hoặc vốn khác, Chủ đầu tư có thể tự đầu tư hoặc thuê dịch vụ thông qua Tư vấn QLDA, Tư vấn BIM hoặc Tổng thầu EPC nhưng quyền quản trị cao nhất và quyền sở hữu dữ liệu thuộc về Chủ đầu tư). Từng nhà thầu/tư vấn tự trang bị không gian <code>WIP</code> nội bộ. Chi phí thiết lập và vận hành CDE được tính trong chi phí quản lý dự án hoặc chi phí áp dụng BIM theo <strong>Nghị định 206/2026/NĐ-CP</strong> và <strong>Thông tư 38/2026/TT-BXD</strong>.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 25%;">Chủ thể tham gia</th>
+            <th style="width: 22%;">Vai trò ISO 19650</th>
+            <th style="width: 53%;">Trách nhiệm cụ thể trong hệ thống CDE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Chủ đầu tư / Ban QLDA</strong><br><em>(hoặc Tư vấn QLDA ủy quyền)</em></td>
+            <td>Bên giao nhiệm vụ<br><em>(Appointing Party)</em></td>
+            <td>Thiết lập hạ tầng CDE chung, cấu hình phân quyền; ban hành EIR và quy tắc đặt tên tệp; phê duyệt Cổng 3 sang <code>Published</code>; bảo mật dữ liệu, quản lý <code>Archive</code> và xuất gói hoàn công nộp Cơ sở dữ liệu quốc gia.</td>
+          </tr>
+          <tr>
+            <td><strong>Tư vấn thiết kế chính (TVTK) / Tổng thầu EPC</strong></td>
+            <td>Bên nhận nhiệm vụ chính<br><em>(Lead Appointed Party)</em></td>
+            <td>Lập Kế hoạch thực hiện BIM (BEP); quản lý vùng <code>Shared</code> của nhóm thực hiện dự án; điều phối kiểm tra xung đột liên bộ môn, kiểm soát Cổng 2 và quản lý phiếu xử lý lỗi (BCF/Issues).</td>
+          </tr>
+          <tr>
+            <td><strong>Tư vấn bộ môn / Nhà thầu phụ</strong></td>
+            <td>Bên nhận nhiệm vụ<br><em>(Appointed Party)</em></td>
+            <td>Tạo lập mô hình, bản vẽ tại vùng nội bộ <code>WIP</code> (<code>S0</code>), tuân thủ quy tắc đặt tên và gắn đủ thuộc tính; kiểm tra chất lượng nội bộ (Cổng 1) trước khi đẩy sang <code>Shared</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Tư vấn thẩm tra &amp; Tư vấn giám sát</strong></td>
+            <td>Bên kiểm tra độc lập<br><em>(Reviewers)</em></td>
+            <td>Truy cập CDE theo phân quyền để xem mô hình 3D trực tuyến, tạo góp ý kỹ thuật (Issues/BCF) và phát hành báo cáo thẩm tra/nghiệm thu lên hệ thống.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="muc-6">6. Bài toán bảo mật dự án và xu hướng ưu tiên nền tảng CDE trong nước</h2>
+      <p>Trên thị trường hiện nay, các nền tảng CDE quốc tế như <strong>Autodesk Construction Cloud (ACC)</strong>, <strong>Trimble Connect</strong>, <strong>Bentley ProjectWise</strong> hay <strong>Dalux</strong> có thế mạnh về hệ sinh thái phần mềm dựng hình và đồ họa. Tuy nhiên, điểm nghẽn lớn nhất của nhóm giải pháp ngoại là <strong>dữ liệu lưu trữ trên máy chủ đám mây đặt tại nước ngoài (Mỹ, Châu Âu, Singapore, Úc...)</strong> và chi phí bản quyền tính theo từng đầu tài khoản người dùng khá cao.</p>
+
+      <div class="highlight-box">
+        <h3 style="color: #BF2026; margin-top: 0;"><i class="fa-solid fa-shield-halved"></i> Vì sao các dự án bảo mật và hạ tầng trọng điểm cần ưu tiên CDE phát triển trong nước?</h3>
+        <p>Đối với các dự án đầu tư công trọng điểm quốc gia, hạ tầng giao thông huyết mạch (đường sắt, cao tốc, cảng biển, hàng không), công trình năng lượng hoặc các dự án có yêu cầu bảo mật cao, việc đưa toàn bộ tọa độ địa hình VN-2000 và hồ sơ thiết kế kỹ thuật lên máy chủ nước ngoài tiềm ẩn rủi ro lớn về an toàn thông tin và khó đáp ứng yêu cầu kiểm soát chủ quyền dữ liệu nội địa theo <strong>Nghị định 217/2026/NĐ-CP</strong> cũng như Luật An ninh mạng.</p>
+        <p>Tiêu biểu cho xu hướng làm chủ công nghệ trong nước là nền tảng <strong>Lạc Hồng CDE</strong> (do <strong>Công ty TNHH Giải pháp BIM Việt Nam</strong> phát triển), bên cạnh một số giải pháp nội địa khác:</p>
+        <ul style="margin-bottom: 0;">
+          <li><strong>Làm chủ hạ tầng lưu trữ &amp; bảo mật tuyệt đối:</strong> Cho phép triển khai linh hoạt trên máy chủ đặt tại Việt Nam (Private Cloud) hoặc cài đặt trực tiếp trên hạ tầng máy chủ vật lý nội bộ của Chủ đầu tư/Doanh nghiệp (On-premise), bảo vệ toàn vẹn dữ liệu nhạy cảm trong phạm vi kiểm soát nội địa.</li>
+          <li><strong>Chuẩn hóa ISO 19650 và hành lang pháp lý Việt Nam:</strong> Thiết kế sẵn luồng trạng thái <code>WIP</code> &rarr; <code>Shared</code> &rarr; <code>Published</code> &rarr; <code>Archive</code>, tích hợp quy tắc đặt tên tệp, chữ ký số và biểu mẫu phê duyệt bám sát hướng dẫn áp dụng BIM của Bộ Xây dựng.</li>
+          <li><strong>Hỗ trợ định dạng mở IFC &amp; Liên kết đa CDE (Federated CDE):</strong> Tích hợp Web Viewer xem trực tuyến mô hình IFC dung lượng lớn ngay trên trình duyệt tiếng Việt; đồng thời hỗ trợ đồng bộ theo mốc (Milestone Sync) qua chuẩn mở <code>IFC</code>/<code>BCF</code> từ các phần mềm thiết kế khác nhau mà không gây phụ thuộc nhà cung cấp (Vendor Lock-in).</li>
+          <li><strong>Tối ưu chi phí mở rộng nhân sự toàn dự án:</strong> Cơ chế cấp phép linh hoạt theo dự án hoặc dung lượng lưu trữ giúp Chủ đầu tư dễ dàng phân quyền cho toàn bộ Ban QLDA, Tư vấn thiết kế, Thẩm tra, Giám sát và Nhà thầu thi công cùng tham gia trên một hệ thống thống nhất.</li>
+        </ul>
+      </div>
+
+      <h2 id="muc-7">7. Giá trị pháp lý chữ ký số, chống khóa chặt nhà cung cấp và 4 nguyên tắc triển khai</h2>
+      <p>Để việc áp dụng CDE vận hành thực chất và tránh các sai lầm phổ biến (như chia cây thư mục quá sâu giống ổ đĩa Windows, cho phép thi công lấy nhầm file từ vùng <code>Shared</code> thay vì <code>Published</code>, hoặc vẫn chốt phương án qua Zalo/Email ngoài luồng), các Ban QLDA và doanh nghiệp cần chú trọng 4 nguyên tắc cốt lõi:</p>
+      <ol>
+        <li><strong>Chốt yêu cầu bảo mật và nền tảng CDE ngay trong EIR / Hồ sơ mời thầu:</strong> Đánh giá mức độ bảo mật của dự án để lựa chọn nền tảng CDE đặt máy chủ tại Việt Nam (như Lạc Hồng CDE) ngay từ khâu chuẩn bị đầu tư, đồng thời khóa cứng quy tắc đặt tên tệp và hệ tọa độ VN-2000.</li>
+        <li><strong>Quản trị bằng Siêu dữ liệu thay vì chia nhỏ thư mục:</strong> Giữ cấu trúc thư mục gọn gàng, tận dụng bộ lọc thông minh theo Mã trạng thái, Mã bộ môn và Mã phân loại (Uniclass 2015) của hệ thống CDE.</li>
+        <li><strong>Gắn phê duyệt điện tử với Chữ ký số:</strong> Tích hợp chữ ký số chuyên dùng/công cộng vào quy trình duyệt Cổng 3 tại vùng <code>Published</code> để bảo đảm giá trị pháp lý trọn vẹn khi sử dụng mô hình BIM thay thế hồ sơ giấy theo Nghị định 217/2026/NĐ-CP.</li>
+        <li><strong>Quy định chuẩn đóng gói bàn giao cuối dự án (Project Archive Export):</strong> Yêu cầu xuất trọn bộ tệp gốc, tệp IFC, nhật ký kiểm toán (Audit Log) và lịch sử trao đổi BCF ở định dạng mở khi kết thúc dự án để tránh phụ thuộc phần mềm (Vendor Lock-in), phục vụ quản lý vận hành lâu dài và cập nhật Cơ sở dữ liệu quốc gia.</li>
+      </ol>
+
+      <div class="back-bar">
+        <a href="../tin-tuc.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Quay lại Tin tức &amp; Kiến thức</a>
+        <span style="font-size: 0.9rem; color: #6b7280;">Nguồn: BIMTechVN – Công ty TNHH Giải pháp BIM Việt Nam</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div id="site-footer"></div>   <!-- chân trang tự chèn -->
+
+</body>
+</html>
