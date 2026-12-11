@@ -5,7 +5,6 @@
    ===================================================================== */
 
 window.DATA.tinTuc = [
- 
   {
     "id": "gioi-thieu-website-bimtechvn",
     "tieuDe": "Giới thiệu BIMTechVN – Hệ sinh thái BIM, CDE và BIM-GIS 3D",
@@ -61,7 +60,7 @@ window.DATA.tinTuc = [
     "link": "https://thuvienphapluat.vn/phap-luat-nha-dat/ung-dung-mo-hinh-thong-tin-cong-trinh-bim-trong-hoat-dong-xay-dung-va-cac-giai-phap-cong-nghe-so-tu-17185.html",
     "ngay": "2026-12-09"
   },
-   {
+  {
     "id": "moi-truong-du-lieu-chung-cde-quy-dinh-2026-iso-19650",
     "tieuDe": "Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026, Quy trình chuẩn ISO 19650 và Bài toán bảo mật dữ liệu",
     "anh": "assets/images/DC/cde-bim-2026.jpg",
@@ -70,7 +69,7 @@ window.DATA.tinTuc = [
     "noiDung": "",
     "youtube": "",
     "link": "bai-viet/cde-trong-bim-quy-dinh-2026.html",
-    "ngay": "2026-12-10"
+    "ngay": "2026-12-09"
   },
   {
     "id": "iso-19650-ban-sua-doi-2026",
