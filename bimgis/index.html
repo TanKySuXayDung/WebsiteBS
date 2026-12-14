@@ -125,7 +125,7 @@
           }
           #bgx-modal .bgx-open:hover{ background:#d8242b; }
     </style>
-    <script type="module" crossorigin src="./assets/index-DMPTglMS.js"></script>
+    <script type="module" crossorigin src="./assets/index-DK0bRpvv.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CiBsJc9A.css">
   </head>
   <body>
@@ -182,6 +182,8 @@
             var modal, mTitle, mSub, mBody, mTable, mOpen;
 
             function fmtDate(s){ if(!s) return ''; var d=new Date(s); return isNaN(d)?s:d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+            // Du an cong khai (projects.json) + du an BAO MAT (app nap sau khi dang nhap, chi co trong bo nho)
+            function getP(slug){ return PROJ[slug] || ((window.__bimgisProjects||{})[slug]) || {}; }
             function esc(t){ var e=document.createElement('div'); e.textContent=(t==null?'':String(t)); return e.innerHTML; }
 
             function buildModal(){
@@ -189,7 +191,7 @@
               modal.innerHTML='<div class="bgx-panel" role="dialog" aria-modal="true">'
                 +'<div class="bgx-ph"><h3></h3><button class="bgx-x" aria-label="Đóng">×</button></div>'
                 +'<p class="bgx-sub"></p><div class="bgx-body"></div><table></table>'
-                +'<a class="bgx-open" target="_blank" rel="noopener">Mở xem mô hình 3D →</a></div>';
+                +'<a class="bgx-open" target="_self">Mở xem mô hình 3D →</a></div>';
               document.body.appendChild(modal);
               mTitle=modal.querySelector('h3'); mSub=modal.querySelector('.bgx-sub');
               mBody=modal.querySelector('.bgx-body'); mTable=modal.querySelector('table'); mOpen=modal.querySelector('.bgx-open');
@@ -199,15 +201,8 @@
               document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
             }
             function openDetail(slug){
-              var p=PROJ[slug]||{}; var url=BASE+'?duan='+encodeURIComponent(slug);
-              var thumb=((p.thumbnail||p.anh||p.image||p.cover)||'').trim();
-              if(thumb && !card.querySelector('.bgx-thumb')){
-                var im=document.createElement('img'); im.className='bgx-thumb'; im.loading='lazy';
-                im.src=(/^https?:|^\//.test(thumb))?thumb:(BASE+thumb); im.alt=(p.name||slug);
-                im.onerror=function(){ im.remove(); };
-                card.insertBefore(im, card.firstChild);
-              }
-              mTitle.textContent=p.name||slug; mSub.textContent='Mã dự án: '+slug;
+              var p=getP(slug); var url=BASE+'?duan='+encodeURIComponent(slug);
+              mTitle.textContent=p.name||slug; mSub.textContent='Mã dự án: '+slug+(p.access==='secure'?'  ·  🔒 Dự án bảo mật':'');
               var desc=((p.description||p.mo_ta)||'').trim();
               mBody.innerHTML=desc?esc(desc):'<span class="bgx-empty">Chưa có mô tả. Thêm trường "description" cho dự án trong projects.json.</span>';
               var rows=[]; function row(k,v){ if(v!==undefined&&v!==null&&String(v).trim()!=='') rows.push('<tr><td>'+k+'</td><td>'+esc(v)+'</td></tr>'); }
@@ -225,7 +220,7 @@
               var codeEl=card.querySelector('.project-dir-meta code');
               var slug=codeEl?(codeEl.textContent||'').trim():'';
               if(!slug) return;
-              var p=PROJ[slug]||{}; var url=BASE+'?duan='+encodeURIComponent(slug);
+              var p=getP(slug); var url=BASE+'?duan='+encodeURIComponent(slug);
 
               var desc=((p.description||p.mo_ta)||'').trim();
               if(desc && !card.querySelector('.bgx-desc')){
