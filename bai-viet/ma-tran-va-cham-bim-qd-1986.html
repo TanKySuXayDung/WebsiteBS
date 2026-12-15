@@ -4,10 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD: Hướng dẫn chi tiết từ A–Z &amp; Ví dụ thực tế Cầu Đường | BIMTechVN</title>
-  <meta name="description" content="Hướng dẫn thực chiến, trực quan và chi tiết về Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD ngày 18/11/2026: Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN, cơ chế Tolerance vs Clearance trên Navisworks/Solibri/Revit, giai đoạn áp dụng theo LOIN (ISO 7817-1), 6 ví dụ thực chiến Cầu – Đường, bảng Ma trận tam giác chuẩn BEP, 5 trạng thái Navisworks, phiếu BCF và 7 tình huống xử lý lỗi giả.">
+  <meta name="description" content="Hướng dẫn thực chiến, trực quan và chi tiết nhất về Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD ngày 18/11/2026 &amp; Nghị định 217/2026/NĐ-CP: Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN 07:2023/BXD, cơ chế nhập 1 ô Tolerance (Hard vs Clearance) trên Navisworks/Solibri/Revit, giai đoạn áp dụng theo LOIN (ISO 7817-1:2024), 6 ví dụ thực chiến Cầu – Đường, bảng Ma trận tam giác 13x13 chuẩn BEP, 5 trạng thái Navisworks, phiếu BCF và 7 tình huống xử lý lỗi giả.">
   <meta property="og:title" content="Ma trận va chạm (Clash Matrix) trong BIM theo QĐ 1986/QĐ-BXD: Hướng dẫn chi tiết &amp; Ví dụ Cầu Đường | BIMTechVN">
   <meta property="og:description" content="Giải thích cặn kẽ, trực quan cách phân cấp mức độ va chạm, cơ chế nhập thông số phần mềm, ví dụ thực tế công trình cầu đường, bảng ma trận tam giác chuẩn BEP và quy trình kiểm tra theo Quyết định 1986/QĐ-BXD.">
   <meta property="og:image" content="https://bimtechvn.com/assets/images/DC/clash-matrix-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bimtechvn.com/assets/images/DC/clash-matrix-cover.png">
 
   <link rel="icon" href="../assets/images/icon/favicon-48.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="../assets/images/icon/apple-touch-icon.png">
@@ -61,7 +65,7 @@
       color: #275296;
       border-left: 4px solid #BF2026;
       padding-left: 14px;
-      margin-top: 42px;
+      margin-top: 44px;
       margin-bottom: 16px;
       font-size: 1.38rem;
       font-weight: 700;
@@ -394,8 +398,8 @@
       <h1 class="article-title">Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD: Phân cấp mức độ, Giai đoạn áp dụng và Ví dụ thực chiến Cầu – Đường</h1>
 
       <div class="lead-box">
-        <p style="margin-bottom: 10px;">Khi triển khai BIM theo <strong>Quyết định số 1986/QĐ-BXD</strong> ngày 18/11/2026 của Bộ Xây dựng (<em>Hướng dẫn chung áp dụng BIM trong hoạt động xây dựng</em>), một trong những công việc mang lại hiệu quả kinh tế rõ rệt nhất là <strong>kiểm tra xung đột mô hình liên hợp (Federated Model)</strong> trước khi xuất bản vẽ ra công trường. Tuy nhiên, nếu kỹ sư mở phần mềm và cho tất cả cấu kiện tự chạy va chạm với nhau mà không có <strong>Ma trận va chạm (Clash Matrix)</strong>, phần mềm sẽ báo tới hàng chục nghìn điểm giao cắt — trong đó phần lớn là các chạm cấu tạo bình thường (“va chạm giả”), làm chìm lấp những lỗi sống còn như cống thoát nước đâm xuyên cọc khoan nhồi mố cầu hay ống thu nước mặt cầu cắt trúng bó cáp dự ứng lực.</p>
-        <p style="margin: 0;">Bài viết dưới đây trình bày cặn kẽ, trực quan kèm sơ đồ và hình ảnh minh họa thực tế: <strong>Ma trận va chạm tam giác là gì, phân cấp 4 mức độ từ cực kỳ nghiêm trọng đến loại trừ va chạm giả ra sao, cách nhập 1 ô <code>Tolerance</code> trên Autodesk Navisworks Manage / Solibri / Revit để tránh nhầm lẫn, giai đoạn nào cần hay không cần lập ma trận theo LOIN (ISO 7817-1:2024)</strong>, đi kèm <strong>6 ví dụ thực chiến công trình Cầu – Đường</strong>, bảng mẫu chuẩn BEP và <strong>7 mẹo xử lý bẫy lỗi thường gặp ngay trên công trường số</strong>.</p>
+        <p style="margin-bottom: 10px;">Từ khi <strong>Nghị định 217/2026/NĐ-CP</strong> và <strong>Quyết định số 1986/QĐ-BXD</strong> ngày 18/11/2026 của Bộ Xây dựng (<em>Hướng dẫn chung áp dụng BIM trong hoạt động xây dựng</em>, thay thế Quyết định 348/QĐ-BXD năm 2021) chính thức đi vào thực tiễn, <strong>kiểm tra xung đột trên mô hình liên hợp (Federated Model)</strong> trở thành thước đo chất lượng bắt buộc trước khi phát hành hồ sơ thi công. Tuy nhiên, nếu kỹ sư mở phần mềm và cho tất cả cấu kiện tự chạy va chạm với nhau mà không có <strong>Ma trận va chạm (Clash Matrix)</strong>, phần mềm sẽ báo tới hàng chục nghìn điểm giao cắt — trong đó phần lớn là các tiếp xúc cấu tạo bình thường (“va chạm giả”), làm chìm lấp những lỗi sống còn như cống thoát nước đâm xuyên cọc khoan nhồi mố cầu hay ống thu nước mặt cầu cắt trúng bó cáp dự ứng lực.</p>
+        <p style="margin: 0;">Bài viết chuyên sâu dưới đây tổng hợp đầy đủ quy định pháp lý mới nhất, tài liệu kỹ thuật từ <em>Autodesk Navisworks Manage, Solibri, buildingSMART</em> và quy chuẩn <em>QCVN 07:2023/BXD</em> kèm <strong>15 hình ảnh &amp; sơ đồ minh họa trực quan</strong>: <strong>Ma trận va chạm tam giác là gì, phân cấp 4 mức độ từ cực kỳ nghiêm trọng đến loại trừ va chạm giả ra sao, cơ chế nhập 1 ô <code>Tolerance</code> (Hard vs Clearance) trên phần mềm, giai đoạn nào cần hay không cần lập ma trận theo LOIN (ISO 7817-1:2024)</strong>, đi kèm <strong>6 ví dụ thực chiến công trình Cầu – Đường</strong>, bảng mẫu chuẩn BEP và <strong>7 bẫy lỗi thường gặp ngoài công trường số</strong>.</p>
       </div>
 
       <figure class="figure-box">
@@ -406,7 +410,7 @@
       <div class="toc-box">
         <strong><i class="fa-solid fa-list-ul"></i> Mục lục nội dung bài viết</strong>
         <ol>
-          <li><a href="#muc-1">Hiểu đúng bản chất Ma trận va chạm, Tháp ưu tiên và vị trí trong Quyết định 1986/QĐ-BXD</a></li>
+          <li><a href="#muc-1">Hiểu đúng bản chất Ma trận va chạm, Tháp ưu tiên và giá trị pháp lý trong QĐ 1986/QĐ-BXD</a></li>
           <li><a href="#muc-2">3 loại va chạm trong BIM: Va chạm cứng, Va chạm khoảng hở và Va chạm tiến độ 4D</a></li>
           <li><a href="#muc-3">Phân cấp 4 mức độ va chạm, cơ chế nhập 1 ô thông số phần mềm &amp; dẫn chứng quy chuẩn</a></li>
           <li><a href="#muc-4">Giai đoạn nào CẦN, giai đoạn nào KHÔNG CẦN lập Ma trận va chạm? (Theo LOIN – ISO 7817-1)</a></li>
@@ -419,14 +423,15 @@
         </ol>
       </div>
 
-      <h2 id="muc-1">1. Hiểu đúng bản chất Ma trận va chạm, Tháp ưu tiên và vị trí trong Quyết định 1986/QĐ-BXD</h2>
-      <p><strong>Ma trận va chạm (Clash Matrix)</strong> là một bảng quy tắc kỹ thuật bắt buộc trong Kế hoạch thực hiện BIM (BEP), quy định rõ: <em>hạng mục nào phải kiểm tra xung đột với hạng mục nào, kiểm tra ở giai đoạn thiết kế nào, áp dụng ngưỡng lọc hay khoảng hở bao nhiêu milimét, xếp vào nhóm ưu tiên nào (1, 2 hay 3) và bộ môn nào phải chịu trách nhiệm chỉnh sửa khi xảy ra va chạm</em>.</p>
+      <h2 id="muc-1">1. Hiểu đúng bản chất Ma trận va chạm, Tháp ưu tiên và giá trị pháp lý trong QĐ 1986/QĐ-BXD</h2>
+      <p><strong>Ma trận va chạm (Clash Matrix)</strong> là một bảng quy tắc kỹ thuật cốt lõi trong Kế hoạch thực hiện BIM (BEP), quy định rõ: <em>hạng mục nào phải kiểm tra xung đột với hạng mục nào, kiểm tra ở giai đoạn thiết kế nào, áp dụng ngưỡng lọc hay khoảng hở bao nhiêu milimét, xếp vào nhóm ưu tiên nào (1, 2 hay 3) và bộ môn nào phải chịu trách nhiệm chỉnh sửa khi xảy ra va chạm</em>.</p>
 
-      <p>Trong <strong>Quyết định số 1986/QĐ-BXD ngày 18/11/2026</strong> (thay thế Quyết định 348/QĐ-BXD năm 2021), công tác kiểm tra xung đột được gắn chặt với 3 quy định cốt lõi:</p>
+      <p>Trong khung pháp lý BIM hiện hành gồm <strong>Nghị định 217/2026/NĐ-CP</strong> (Điều 8), <strong>Nghị định 339/2026/NĐ-CP</strong> (Điều 15 về xử phạt vi phạm quy định áp dụng BIM) và <strong>Quyết định số 1986/QĐ-BXD ngày 18/11/2026</strong>, công tác kiểm tra xung đột được định vị rất rõ ràng:</p>
       <ul>
-        <li><strong>Mục 3.4.2 &amp; Phụ lục 02 (Nội dung áp dụng BIM số 1.8):</strong> Yêu cầu ghép nối <em>mô hình liên hợp (Federated Model)</em> từ các bộ môn để phát hiện va chạm, tổ chức họp phối hợp xử lý dứt điểm xung đột trước khi nộp hồ sơ đi thẩm tra, phê duyệt.</li>
+        <li><strong>Từ “tài liệu tham khảo” thành “nghĩa vụ hợp đồng bắt buộc”:</strong> Bản thân Quyết định 1986/QĐ-BXD là hướng dẫn chung để tham khảo, nhưng khi Chủ đầu tư đưa các nội dung kiểm tra xung đột vào Yêu cầu thông tin trao đổi (<strong>EIR – Phụ lục 03</strong>) hoặc phê duyệt <strong>Kế hoạch thực hiện BIM (BEP – Phụ lục 04)</strong>, Ma trận va chạm trở thành cam kết pháp lý ràng buộc giữa các bên tư vấn và nhà thầu.</li>
+        <li><strong>Mục 3.4.2 &amp; Phụ lục 02 (Nội dung áp dụng BIM số 1.8):</strong> Quy định việc ghép nối <em>mô hình liên hợp (Federated Model)</em> từ các bộ môn để phát hiện va chạm, tổ chức họp phối hợp xử lý dứt điểm xung đột trước khi nộp hồ sơ đi thẩm tra, phê duyệt.</li>
         <li><strong>Mục 3.3.7 &amp; Tiêu chuẩn ISO 7817-1:2024 (Mức độ nhu cầu thông tin – LOIN):</strong> Thay thế cách gọi thang số cứng cũ bằng <strong>LOIN</strong> (gồm chi tiết hình học <code>LOD-G</code>, thông tin phi hình học <code>LOD-I</code> và tài liệu <code>DOC</code>), làm thước đo xác định mức độ chi tiết hình học ở từng giai đoạn có đủ điều kiện chạy va chạm hay không.</li>
-        <li><strong>Phụ lục 04 – Kế hoạch thực hiện BIM (BEP) &amp; Biểu mẫu 09:</strong> Đưa <em>Kiểm tra xung đột</em> vào danh sách <strong>7 loại kiểm tra chất lượng mô hình bắt buộc</strong> (cùng với kiểm tra trực quan, tiêu chuẩn, độ đầy đủ LOIN, đối chiếu khối lượng, trao đổi định dạng mở IFC và toàn vẹn dữ liệu), yêu cầu lập <em>Báo cáo xung đột</em> ghi rõ danh sách xung đột, phân loại mức độ, trạng thái xử lý và giải trình trước khi phát hành hồ sơ.</li>
+        <li><strong>Phụ lục 04 – Biểu mẫu 09 (Kiểm tra chất lượng mô hình):</strong> Đưa <em>Kiểm tra xung đột</em> vào danh sách <strong>7 loại kiểm tra chất lượng mô hình bắt buộc</strong> (cùng với kiểm tra trực quan, tiêu chuẩn, độ đầy đủ LOIN, đối chiếu khối lượng, trao đổi định dạng mở IFC và toàn vẹn dữ liệu), yêu cầu lập <em>Báo cáo xung đột</em> ghi rõ danh sách xung đột, phân loại mức độ, trạng thái xử lý và giải trình trước khi phát hành hồ sơ. Đồng thời, <strong>Mục 3.3.8 QĐ 1986</strong> nhấn mạnh kiểm tra mô hình BIM là một phần hỗ trợ kiểm soát chất lượng thiết kế, không thay thế trách nhiệm thẩm tra và trách nhiệm pháp lý chuyên môn của tổ chức tư vấn.</li>
       </ul>
 
       <figure class="figure-box">
@@ -473,10 +478,13 @@
       <p><strong>Quyết định 1986/QĐ-BXD (Biểu mẫu 09 – Phụ lục 04)</strong> yêu cầu trong Kế hoạch thực hiện BIM (BEP) phải xác định rõ phương án kiểm tra xung đột và tiêu chí chấp nhận, nhưng <strong>không ấn định một con số dung sai milimét cứng chung cho mọi dự án</strong>. Trong thực tế, kỹ sư cần phân biệt rõ <strong>độ sâu cấn mép / đâm xuyên vật lý</strong> của phần mềm kiểm tra va chạm với <strong>khoảng cách an toàn tối thiểu</strong> bắt buộc theo Quy chuẩn kỹ thuật quốc gia (QCVN/TCVN):</p>
 
       <div class="callout">
-        <strong>Phần mềm nhập 2 giá trị cùng lúc hay chỉ nhập 1 số?</strong>
-        <p style="margin: 8px 0 6px 0;">Rất nhiều người mới làm điều phối nhầm tưởng phải gõ cả 2 giá trị <em>Tolerance</em> và <em>Clearance</em> vào cùng một bài kiểm tra. Thực tế, trong 1 bài test (<em>Clash Test</em>), phần mềm <strong>chỉ nhận 1 giá trị số duy nhất</strong>:</p>
+        <strong>Phần mềm nhập 2 giá trị cùng lúc hay chỉ nhập 1 số? (Giải phẫu thao tác thực tế)</strong>
+        <p style="margin: 8px 0 6px 0;">Rất nhiều người mới làm điều phối nhầm tưởng phải gõ cả 2 giá trị <em>Tolerance</em> và <em>Clearance</em> vào cùng một bài kiểm tra. Thực tế, theo tài liệu chính thức của <strong>Autodesk Navisworks Manage</strong>, trong 1 bài test (<em>Clash Test</em>), phần mềm <strong>chỉ nhận 1 giá trị số duy nhất</strong>:</p>
         <ul style="margin: 6px 0 0 0; padding-left: 20px;">
-          <li><strong>Autodesk Navisworks Manage (Clash Detective – tab <code>Select</code>):</strong> Chỉ có <strong>1 ô nhập <code>Tolerance</code> duy nhất</strong> cho mỗi bài test. Khi chọn <code>Type = Hard</code>, con số nhập vào là <em>ngưỡng bỏ qua vết lẹm mép nhỏ</em> (ví dụ <code>5 mm</code> &rarr; bỏ qua các vết chạm sát bề mặt dưới 5 mm do sai số xuất file, làm tròn tọa độ; chỉ đâm xuyên từ 5 mm trở lên mới báo lỗi). Khi chọn <code>Type = Clearance</code>, vẫn nhập vào <strong>chính ô <code>Tolerance</code> đó</strong> (ví dụ <code>300 mm</code>) nhưng phần mềm hiểu là <em>khoảng cách an toàn tối thiểu</em> giữa 2 bề mặt. Vì vậy, nếu một cặp hạng mục vừa cần kiểm tra đâm xuyên (<code>0–5 mm</code>) vừa cần giữ khoảng hở (<code>300 mm</code>), bạn bắt buộc tạo <strong>2 bài test riêng biệt</strong>.</li>
+          <li><strong>Autodesk Navisworks Manage (Clash Detective – tab <code>Select</code>):</strong> Chỉ có <strong>1 ô nhập <code>Tolerance</code> duy nhất</strong> cho mỗi bài test.
+            <br>&ndash; Khi chọn <code>Type = Hard</code>: Con số nhập vào là <em>ngưỡng bỏ qua vết lẹm mép nhỏ</em> (ví dụ <code>5 mm</code> &rarr; bỏ qua các vết chạm sát bề mặt dưới 5 mm do sai số xuất file, làm tròn tọa độ; chỉ đâm xuyên từ 5 mm trở lên mới báo lỗi). Ngoài ra có tùy chọn <code>Hard (Conservative)</code> để bắt cả các cặp tam giác lưới sát nhau có nguy cơ giao cắt.
+            <br>&ndash; Khi chọn <code>Type = Clearance</code>: Vẫn nhập vào <strong>chính ô <code>Tolerance</code> đó</strong> (ví dụ <code>300 mm</code>) nhưng phần mềm hiểu là <em>khoảng cách an toàn tối thiểu</em> giữa 2 bề mặt (và tự động bắt luôn cả các va chạm cứng đâm xuyên bên trong).
+            <br>&ndash; <em>Hệ quả thực hành:</em> Nếu một cặp hạng mục vừa cần kiểm tra đâm xuyên (<code>0–5 mm</code>) vừa cần giữ khoảng hở (<code>300 mm</code>), bạn bắt buộc tạo <strong>2 bài test riêng biệt</strong> để phân loại đúng mức độ ưu tiên.</li>
           <li><strong>Solibri Model Checker / BIMcollab Zoom:</strong> Tách thành 2 luật (Rule) riêng — luật giao cắt (<em>Intersection/Overlap</em>) dùng ngưỡng độ sâu đâm xuyên; luật khoảng cách (<em>Clearance/Distance</em>) dùng khoảng trống tối thiểu giữa hai bề mặt.</li>
           <li><strong>Autodesk Revit (lệnh <code>Interference Check</code> mặc định):</strong> Không có ô nhập dung sai hay khoảng hở; chỉ bắt giao cắt hình học trực tiếp. Muốn kiểm soát khoảng hở ngay trên mô hình, kỹ sư phải dựng thêm khối không gian bảo trì (<em>Clearance Box</em>) hoặc xuất sang Navisworks để chạy.</li>
         </ul>
@@ -566,7 +574,7 @@
             <tr>
               <td><span class="lvl-box lvl-3">3</span> <strong>Ưu tiên thấp / Khoảng hở</strong><br><em>Clearance &amp; Cảnh báo</em></td>
               <td><strong>Clearance (Soft Clash)</strong><br>Theo QCVN/Nghị định:<br><strong>150 mm – 5.500 mm</strong></td>
-              <td>• <strong>QCVN 07:2023/BXD (Mục 2.2.2 &amp; Quy định hào/tuyến ngầm):</strong> Khoảng cách ngang tối thiểu giữa ống cấp nước sinh hoạt, cáp điện và cáp thông tin ngầm gần nhất <strong>&ge; 0,3 m (300 mm)</strong>; khoảng cách từ ống/công xôn đỡ cáp đến đáy hào <strong>&ge; 0,15–0,2 m (150–200 mm)</strong>.<br>• <strong>Nghị định 14/2014/NĐ-CP &amp; NĐ 51/2020/NĐ-CP (Điều 11 &amp; 13):</strong> Khoảng cách an toàn từ dây dẫn điện ở trạng thái võng cực đại tới điểm cao nhất phương tiện đường bộ (4,5 m) tối thiểu <strong>2,5 m</strong> (đến 110 kV), <strong>3,5 m</strong> (220 kV), <strong>5,5 m</strong> (500 kV); hành lang cáp ngầm đặt trực tiếp trong đất rộng <strong>1,0–1,5 m</strong> mỗi phía.</td>
+              <td>• <strong>QCVN 07:2023/BXD (Mục 2.2.2 &amp; Quy định hào/tuyến ngầm):</strong> Khoảng cách ngang tối thiểu giữa ống cấp nước sinh hoạt, cáp điện và cáp thông tin ngầm gần nhất <strong>&ge; 0,3 m (300 mm)</strong>; khoảng cách từ ống/công xôn đỡ cáp đến đáy hào <strong>&ge; 0,15–0,2 m (150–200 mm)</strong>; mép hào dưới hè cách tường nhà dân tối thiểu <strong>1,0 m</strong>; lối đi bảo trì trong tuy nen tối thiểu <strong>1,2 m</strong>.<br>• <strong>Nghị định 14/2014/NĐ-CP &amp; NĐ 51/2020/NĐ-CP (Điều 11 &amp; 13):</strong> Khoảng cách an toàn từ dây dẫn điện ở trạng thái võng cực đại tới điểm cao nhất phương tiện đường bộ (4,5 m) tối thiểu <strong>2,5 m</strong> (đến 110 kV), <strong>3,5 m</strong> (220 kV), <strong>5,5 m</strong> (500 kV); hành lang cáp ngầm đặt trực tiếp trong đất rộng <strong>1,0–1,5 m</strong> mỗi phía.</td>
               <td>• Ống cấp nước đi sát cáp điện ngầm nhỏ hơn <code>300 mm</code>.<br>• Cầu vượt hoặc cần trục 4D vi phạm hành lang lưới điện cao áp.<br>• Hố trồng cây xanh vỉa hè đụng móng cột biển báo.<br>• Khoảng trống thao tác bảo trì trước tủ điện hẹp.<br><em>&rarr; Điều chỉnh thiết kế hoặc duyệt ngoại lệ có giải trình.</em></td>
             </tr>
             <tr>
