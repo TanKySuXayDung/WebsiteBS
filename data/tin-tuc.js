@@ -76,7 +76,7 @@ window.DATA.tinTuc = [
   {
     "id": "ma-tran-va-cham-clash-matrix-bim-qd-1986",
     "tieuDe": "Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD: Phân cấp mức độ, Giai đoạn áp dụng và Ví dụ thực chiến Cầu – Đường",
-    "anh": "assets/images/DC/clash-matrix-cover.png",
+    "anh": "assets/images/DC/clash-matrix-cover.jpg",
     "danhMuc": "Kiến thức BIM",
     "moTa": "Hướng dẫn chi tiết, trực quan về Ma trận va chạm (Clash Matrix) bám sát Quyết định 1986/QĐ-BXD ngày 18/11/2026: Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN, giai đoạn cần/không cần theo LOIN (ISO 7817-1), 6 ví dụ thực tế Cầu – Đường, bảng Ma trận tam giác chuẩn BEP, 5 trạng thái Navisworks và quy trình xuất phiếu BCF trên CDE.",
     "noiDung": "",
