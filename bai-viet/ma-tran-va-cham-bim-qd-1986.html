@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD | BIMTechVN</title>
+  <meta name="description" content="Hướng dẫn chi tiết, trực quan về Ma trận va chạm (Clash Matrix) bám sát Quyết định 1986/QĐ-BXD ngày 18/11/2026: Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN, giai đoạn áp dụng theo LOIN (ISO 7817-1), 6 ví dụ thực tế Cầu – Đường, bảng Ma trận tam giác chuẩn BEP, 5 trạng thái Navisworks và phiếu BCF.">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .article-container { max-width: 980px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #1e293b; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    .article-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 24px; margin-bottom: 32px; }
+    .article-badge { display: inline-block; background: #eff6ff; color: #275296; font-weight: 700; font-size: 0.85rem; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; border: 1px solid #bfdbfe; }
+    .article-title { font-size: 2rem; color: #0f172a; line-height: 1.3; margin: 0 0 14px 0; }
+    .article-meta { color: #64748b; font-size: 0.92rem; display: flex; flex-wrap: wrap; gap: 16px; }
+    .toc-box { background: #f8fafc; border-left: 4px solid #275296; padding: 18px 22px; border-radius: 8px; margin-bottom: 32px; }
+    .toc-box h3 { margin: 0 0 10px 0; font-size: 1.05rem; color: #275296; }
+    .toc-box ul { margin: 0; padding-left: 20px; }
+    .toc-box li { margin-bottom: 6px; }
+    .toc-box a { color: #1e40af; text-decoration: none; }
+    .toc-box a:hover { text-decoration: underline; }
+    h2 { color: #275296; font-size: 1.48rem; margin-top: 42px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    h3 { color: #0f172a; font-size: 1.18rem; margin-top: 26px; margin-bottom: 10px; }
+    .callout { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; padding: 16px 20px; border-radius: 8px; margin: 22px 0; }
+    .callout-warn { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #BF2026; padding: 16px 20px; border-radius: 8px; margin: 22px 0; }
+    .callout-tip { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; padding: 16px 20px; border-radius: 8px; margin: 22px 0; }
+    .figure-box { margin: 28px 0; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .figure-box img { max-width: 100%; height: auto; border-radius: 6px; }
+    .figure-caption { margin-top: 10px; font-size: 0.9rem; color: #475569; font-style: italic; }
+    table.bim-table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 0.93rem; }
+    table.bim-table th { background: #275296; color: #fff; text-align: left; padding: 11px 12px; border: 1px solid #1e3a8a; }
+    table.bim-table td { padding: 10px 12px; border: 1px solid #cbd5e1; vertical-align: top; }
+    table.bim-table tr:nth-child(even) { background: #f8fafc; }
+    .pill-1 { display: inline-block; background: #fee2e2; color: #991b1b; font-weight: 700; padding: 2px 9px; border-radius: 6px; border: 1px solid #fca5a5; }
+    .pill-2 { display: inline-block; background: #fef3c7; color: #92400e; font-weight: 700; padding: 2px 9px; border-radius: 6px; border: 1px solid #fcd34d; }
+    .pill-3 { display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; padding: 2px 9px; border-radius: 6px; border: 1px solid #86efac; }
+    .pill-0 { display: inline-block; background: #f1f5f9; color: #475569; font-weight: 700; padding: 2px 9px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    /* Triangular Clash Matrix */
+    .matrix-wrap { overflow-x: auto; margin: 24px 0; border: 1px solid #cbd5e1; border-radius: 8px; }
+    table.clash-matrix { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
+    table.clash-matrix th, table.clash-matrix td { border: 1px solid #cbd5e1; padding: 7px 6px; }
+    table.clash-matrix th { background: #1e3a8a; color: #fff; font-weight: 600; }
+    table.clash-matrix td.row-label { text-align: left; background: #f8fafc; font-weight: 600; color: #0f172a; padding-left: 10px; white-space: nowrap; }
+    table.clash-matrix td.diag { background: #e2e8f0; color: #475569; font-weight: 700; }
+    table.clash-matrix td.upper { background: #f8fafc; color: #cbd5e1; }
+    table.clash-matrix td.m1 { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+    table.clash-matrix td.m2 { background: #fef3c7; color: #b45309; font-weight: 700; }
+    table.clash-matrix td.m3 { background: #dcfce7; color: #15803d; font-weight: 700; }
+    table.clash-matrix td.ign { background: #ffffff; color: #94a3b8; }
+    .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin: 20px 0; }
+    .case-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px 18px; background: #fff; }
+    .case-card h4 { margin: 8px 0 8px 0; color: #0f172a; font-size: 1.03rem; }
+    .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 22px 0; }
+    .compare-bad { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 14px 16px; }
+    .compare-good { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 16px; }
+    @media (max-width: 720px) { .compare-box { grid-template-columns: 1fr; } .article-title { font-size: 1.55rem; } }
+      .ref-box { background: #f8fafc; border: 1px solid #dbeafe; border-left: 4px solid #275296; border-radius: 8px; padding: 18px 22px; margin-top: 32px; }
+    .ref-box ul { margin: 8px 0 0 0; padding-left: 20px; }
+    .ref-box li { margin-bottom: 8px; }
+    .ref-box a { color: #1e40af; font-weight: 600; text-decoration: none; }
+    .ref-box a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="article-container">
+    <header class="article-header">
+      <span class="article-badge">KIẾN THỨC BIM &bull; QUYẾT ĐỊNH 1986/QĐ-BXD</span>
+      <h1 class="article-title">Ma trận va chạm (Clash Matrix) trong BIM theo Quyết định 1986/QĐ-BXD: Phân cấp mức độ, Giai đoạn áp dụng và Ví dụ thực chiến Cầu – Đường</h1>
+      <div class="article-meta">
+        <span>Tác giả: <strong>Tân Kỹ Sư Xây Dựng (BIMTechVN)</strong></span>
+        <span>Cập nhật: 15/12/2026</span>
+        <span>Chuyên ngành: Hạ tầng giao thông &bull; Cầu – Đường &bull; Phối hợp BIM/CDE</span>
+      </div>
+    </header>
+
+    <div class="toc-box">
+      <h3>Nội dung chính trong bài viết</h3>
+      <ul>
+        <li><a href="#muc-1">1. Ma trận va chạm là gì và vai trò pháp lý trong Quyết định 1986/QĐ-BXD?</a></li>
+        <li><a href="#muc-2">2. Ba loại va chạm cơ bản trong BIM (Va chạm cứng, Khoảng hở và Tiến độ 4D)</a></li>
+        <li><a href="#muc-3">3. Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN &amp; cơ chế phần mềm</a></li>
+        <li><a href="#muc-4">4. Giai đoạn nào CẦN và KHÔNG CẦN lập Ma trận va chạm theo LOIN (ISO 7817-1)?</a></li>
+        <li><a href="#muc-5">5. Sáu ví dụ va chạm thực chiến chuyên ngành Cầu – Đường &amp; Hạ tầng kỹ thuật</a></li>
+        <li><a href="#muc-6">6. Mẫu bảng Ma trận va chạm tam giác chuẩn BEP cho dự án Cầu – Đường</a></li>
+        <li><a href="#muc-7">7. Quản lý 5 trạng thái va chạm trên Navisworks Manage &amp; Biểu mẫu 09</a></li>
+        <li><a href="#muc-8">8. Quy trình 6 bước kiểm tra va chạm &amp; cách dùng Phiếu BCF trên CDE</a></li>
+        <li><a href="#muc-9">9. Bảy tình huống thực chiến &amp; mẹo tránh bẫy lỗi giả khi chạy va chạm</a></li>
+        <li><a href="#muc-10">10. Danh sách tài liệu tham khảo &amp; liên kết tra cứu</a></li>
+      </ul>
+    </div>
+
+    <p>Khi triển khai mô hình thông tin công trình (BIM) cho các dự án hạ tầng giao thông hay dân dụng, sai lầm phổ biến nhất của người mới làm điều phối là ghép toàn bộ mô hình các bộ môn lại rồi nhấn nút chạy kiểm tra xung đột trên toàn bộ đối tượng. Kết quả thường là hàng chục nghìn cảnh báo đỏ rực — từ lớp bê tông nhựa chạm vào móng cấp phối đá dăm cho tới lá cây chạm vào cột đèn — làm nghẽn toàn bộ cuộc họp phối hợp thiết kế.</p>
+
+    <p>Để giải quyết triệt để tình trạng này, <strong>Ma trận va chạm (Clash Matrix)</strong> ra đời như một "bản đồ quy tắc" bắt buộc trong Kế hoạch thực hiện BIM (BEP), giúp phân định rõ <em>cặp hạng mục nào phải kiểm tra với nhau, kiểm tra với dung sai bao nhiêu và bộ môn nào chịu trách nhiệm điều chỉnh</em>.</p>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-bridge-pile-3d.png" alt="Mô hình 3D BIM phát hiện xung đột cống thoát nước đâm xuyên cọc khoan nhồi mố cầu">
+      <div class="figure-caption">Hình 1: Phát hiện xung đột mức độ nghiêm trọng (P1) trên mô hình liên hợp BIM — tuyến cống thoát nước D1200 đâm xuyên cọc khoan nhồi mố cầu trước khi xuất bản vẽ thi công.</div>
+    </div>
+
+    <h2 id="muc-1">1. Ma trận va chạm là gì và vai trò trong Quyết định 1986/QĐ-BXD?</h2>
+    <p><strong>Ma trận va chạm (Clash Matrix)</strong> là bảng đối chiếu hai chiều giữa các bộ môn hoặc nhóm cấu kiện BIM, quy định rõ thứ tự ưu tiên kiểm tra, loại xung đột cần rà soát, giá trị dung sai (Tolerance) hoặc khoảng cách an toàn tối thiểu (Clearance) và trách nhiệm xử lý của từng bên.</p>
+
+    <p>Trong <strong>Quyết định số 1986/QĐ-BXD</strong> ngày 18/11/2026 của Bộ Xây dựng (hướng dẫn áp dụng BIM thay thế Quyết định 348/QĐ-BXD năm 2021), công tác kiểm tra xung đột và Ma trận va chạm được gắn chặt vào quy trình quản lý chất lượng mô hình:</p>
+    <ul>
+      <li><strong>Mục 3.4.2 &amp; Phụ lục 02 (Nội dung 1.8):</strong> Quy định việc tạo lập mô hình liên hợp (Federated Model), chạy phát hiện va chạm – xung đột hình học và tổ chức họp phối hợp đa bộ môn để giải quyết dứt điểm các xung đột theo BEP trước khi trình thẩm tra, phê duyệt hồ sơ thiết kế.</li>
+      <li><strong>Phụ lục 04 – Biểu mẫu 09 (Kế hoạch thực hiện BIM – BEP):</strong> Liệt kê <strong>Kiểm tra xung đột (Clash Detection)</strong> là một trong <strong>7 loại kiểm tra chất lượng mô hình</strong> bắt buộc (cùng với kiểm tra trực quan, tiêu chuẩn, độ đầy đủ LOIN, đối chiếu khối lượng, trao đổi định dạng mở IFC và toàn vẹn dữ liệu), yêu cầu ghi rõ phương pháp kiểm tra, mức phân loại và trạng thái xử lý.</li>
+    </ul>
+
+    <h2 id="muc-2">2. Ba loại va chạm cơ bản trong BIM</h2>
+    <p>Trước khi lập bảng ma trận, kỹ sư điều phối cần phân biệt rõ 3 kiểu xung đột mà phần mềm BIM (như Autodesk Navisworks Manage, Solibri hoặc công cụ kiểm tra trên CDE) xử lý:</p>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-3-types-diagram.png" alt="Sơ đồ 3 loại va chạm trong BIM: Va chạm cứng, Va chạm khoảng hở và Va chạm tiến độ 4D">
+      <div class="figure-caption">Hình 2: Ba loại va chạm cốt lõi trong điều phối BIM — Va chạm cứng (Hard Clash), Va chạm khoảng hở (Clearance) và Va chạm tiến độ thi công (4D Clash).</div>
+    </div>
+
+    <ol>
+      <li><strong>Va chạm cứng (Hard Clash):</strong> Hai cấu kiện vật lý chiếm cùng một vùng không gian 3D (ví dụ: cống ngang đâm xuyên cọc khoan nhồi mố cầu, hoặc ống thoát nước đâm ngang dầm chính bê tông cốt thép).</li>
+      <li><strong>Va chạm khoảng hở / Va chạm mềm (Clearance / Soft Clash):</strong> Hai vật thể chưa đâm vào nhau nhưng vi phạm vùng không gian an toàn, hành lang bảo vệ hoặc khoảng trống thao tác bảo trì xung quanh (ví dụ: cầu vượt vi phạm hành lang an toàn lưới điện cao áp, hoặc cửa tủ điện mở ra bị vướng bó vỉa).</li>
+      <li><strong>Va chạm tiến độ – không gian thi công (4D / Workflow Clash):</strong> Xung đột phát sinh theo thời gian thi công giữa thiết bị máy móc, hệ đà giáo, ván khuôn với công trình hiện hữu hoặc các hạng mục đang thi công song song (ví dụ: cần trục bánh xích cẩu lắp dầm Super-T vướng nhịp cầu cũ đang khai thác).</li>
+    </ol>
+
+    <h2 id="muc-3">3. Phân cấp 4 mức độ va chạm kèm dẫn chứng QCVN &amp; cơ chế phần mềm</h2>
+    <p>Không phải mọi điểm giao cắt phần mềm báo đỏ đều phải dừng hồ sơ để sửa. Để tránh đưa ra các con số cảm tính, Ma trận va chạm phân chia xung đột thành <strong>4 cấp độ</strong> dựa trên cơ chế tính toán của phần mềm BIM và các Quy chuẩn kỹ thuật quốc gia (QCVN) hiện hành:</p>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-tolerance-vs-clearance.png" alt="Sơ đồ mặt cắt kỹ thuật so sánh cơ chế Hard Clash Tolerance và Clearance khoảng cách an toàn tối thiểu trong BIM">
+      <div class="figure-caption">Hình 3: Phân biệt cơ chế thông số trong phần mềm — Tolerance là ngưỡng bỏ qua giao cắt nông của Hard Clash (bên trái), còn Clearance là vùng đệm khoảng cách tối thiểu bắt buộc của Soft Clash (bên phải).</div>
+    </div>
+
+    <div class="callout">
+      <strong>Lưu ý kỹ thuật rất quan trọng khi cài đặt Autodesk Navisworks Manage:</strong><br>
+      Trong Navisworks (<em>Clash Detective</em>), tham số <strong>Tolerance</strong> ở chế độ <em>Hard Clash</em> được hiểu là <strong>ngưỡng bỏ qua các va chạm nông</strong> (nếu đặt Tolerance = 25 mm, phần mềm sẽ bỏ qua các vết chạm sâu dưới 25 mm và chỉ báo các vết đâm sâu hơn 25 mm). Do đó, cặp đối tượng càng nghiêm trọng thì giá trị Tolerance cài đặt càng phải nhỏ (<strong>0 – 5 mm</strong>). Ngược lại, với <em>Clearance (Soft Clash)</em>, thông số nhập vào là <strong>khoảng cách tối thiểu yêu cầu</strong> theo quy chuẩn kỹ thuật.
+    </div>
+
+    <table class="bim-table">
+      <thead>
+        <tr>
+          <th style="width: 17%;">Cấp độ &amp; Mã màu</th>
+          <th style="width: 18%;">Thông số cài đặt</th>
+          <th style="width: 35%;">Dẫn chứng cơ sở &amp; Quy chuẩn áp dụng</th>
+          <th style="width: 30%;">Ví dụ thực tế &amp; Yêu cầu xử lý</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill-1">Mức 1 – Cao</span><br><strong>Nghiêm trọng (Critical)</strong></td>
+          <td><strong>Hard Clash</strong><br>Tolerance: <code>0 – 5 mm</code></td>
+          <td>
+            &bull; <strong>QĐ 1986/QĐ-BXD (Mục 3.4.2):</strong> Bắt buộc giải quyết xong trước khi trình thẩm tra/phê duyệt.<br>
+            &bull; <strong>Tài liệu kỹ thuật Autodesk Navisworks:</strong> Đặt ngưỡng 0–5 mm cho kết cấu chịu lực chính và kết cấu chế tạo chính xác cao để bắt trọn mọi điểm đâm xuyên.
+          </td>
+          <td>Cống thoát nước đâm cọc khoan nhồi; kết cấu cầu đụng công trình hiện hữu; ống kỹ thuật cắt ngang cáp dự ứng lực.<br><em>&rarr; Bắt buộc sửa 100% trước khi duyệt hồ sơ.</em></td>
+        </tr>
+        <tr>
+          <td><span class="pill-2">Mức 2 – Trung bình</span><br><strong>Quan trọng (Major)</strong></td>
+          <td><strong>Hard Clash</strong><br>Tolerance: <code>10 – 25 mm</code><br><em>(TKKT có thể tới 50 mm)</em></td>
+          <td>
+            &bull; <strong>Thông lệ BEP &amp; Navisworks Tolerance:</strong> Nới ngưỡng lọc lên 10–25 mm ở giai đoạn thiết kế để bỏ qua tiếp xúc bề mặt nhỏ (lớp bảo ôn, mặt bích, phụ kiện chưa chi tiết hóa hết), tập trung vào xung đột tuyến chính.
+          </td>
+          <td>Tuyến cấp nước D400 đụng hào cáp điện hoặc ống thoát nước thải; ống gió HVAC đụng máng cáp điện.<br><em>&rarr; Sửa dứt điểm trước khi xuất TKBVTC.</em></td>
+        </tr>
+        <tr>
+          <td><span class="pill-3">Mức 3 – Thấp</span><br><strong>Khoảng hở (Clearance)</strong></td>
+          <td><strong>Clearance (Soft Clash)</strong><br>Theo QCVN/Nghị định:<br><code>150 – 5.500 mm</code></td>
+          <td>
+            &bull; <strong>QCVN 07:2023/BXD (Mục 2.2.2):</strong> Khoảng cách ngang tối thiểu giữa ống cấp nước sinh hoạt, cáp điện và cáp thông tin ngầm gần nhất <strong>&ge; 0,3 m (300 mm)</strong>; khoảng cách từ ống/công xôn đỡ cáp đến đáy hào <strong>&ge; 0,15–0,2 m (150–200 mm)</strong>.<br>
+            &bull; <strong>Nghị định 14/2014/NĐ-CP &amp; NĐ 51/2020/NĐ-CP (Điều 11 &amp; 13):</strong> Khoảng cách an toàn từ dây dẫn điện ở trạng thái võng cực đại tới điểm cao nhất phương tiện đường bộ (4,5 m) tối thiểu <strong>2,5 m</strong> (đến 110 kV), <strong>3,5 m</strong> (220 kV), <strong>5,5 m</strong> (500 kV); hành lang cáp ngầm đặt trực tiếp trong đất rộng <strong>1,0–1,5 m</strong> mỗi phía.
+          </td>
+          <td>Ống cấp nước đi sát cáp điện ngầm nhỏ hơn 300 mm; cầu vượt/cần trục 4D vi phạm hành lang lưới điện; hố cây xanh đụng móng biển báo; khoảng trống mở cửa tủ điện hẹp.<br><em>&rarr; Điều chỉnh linh hoạt hoặc duyệt ngoại lệ có điều kiện.</em></td>
+        </tr>
+        <tr>
+          <td><span class="pill-0">Loại trừ (—)</span><br><strong>Va chạm giả (False Positive)</strong></td>
+          <td><strong>Ignore Rules</strong><br><em>(Bỏ qua trong Ma trận)</em></td>
+          <td>
+            &bull; <strong>QĐ 1986/QĐ-BXD (Biểu mẫu 09) &amp; Navisworks Ignore Rules:</strong> Loại trừ các cặp tiếp xúc cấu tạo tự nhiên để báo cáo chất lượng mô hình không bị nhiễu.
+          </td>
+          <td>Nền đường đào đắp vào địa hình tự nhiên; bê tông nhựa chạm lớp móng cấp phối đá dăm; vữa trát chạm tường gạch.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="muc-4">4. Giai đoạn nào CẦN và KHÔNG CẦN lập Ma trận va chạm theo LOIN (ISO 7817-1)?</h2>
+    <p>Một điểm mới quan trọng trong <strong>Quyết định 1986/QĐ-BXD (Mục 3.3.7)</strong> là chuyển dịch từ khái niệm LOD truyền thống sang <strong>Mức độ nhu cầu thông tin (LOIN – Level of Information Need theo ISO 7817-1:2024)</strong>, bao gồm mức độ chi tiết hình học (<code>LOD-G</code>), thông tin phi hình học (<code>LOD-I</code>) và tài liệu (<code>DOC</code>). Dựa trên mức độ hoàn thiện hình học ở từng bước, nhu cầu áp dụng Ma trận va chạm được phân định rõ như sau:</p>
+
+    <table class="bim-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Giai đoạn dự án</th>
+          <th style="width: 18%;">Mức độ cần thiết</th>
+          <th style="width: 58%;">Lý do kỹ thuật &amp; Phạm vi kiểm tra thực tế</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Báo cáo tiền khả thi / Thiết kế ý tưởng</strong><br><em>(Tương đương LOD 100)</em></td>
+          <td><span class="pill-0">Không cần</span></td>
+          <td>Mô hình mới ở dạng hướng tuyến sơ bộ hoặc khối ý tưởng (massing), chưa có kích thước tiết diện kết cấu hay cao độ cống/hào kỹ thuật nên không có cơ sở hình học để chạy va chạm.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Báo cáo nghiên cứu khả thi (NCKT) / Thiết kế cơ sở</strong><br><em>(Tương đương LOD 200)</em></td>
+          <td><span class="pill-3">Chưa cần thiết</span><br><em>(Chỉ rà soát vĩ mô)</em></td>
+          <td>Chỉ rà soát trực quan các xung đột không gian lớn (tĩnh không thông thuyền, khổ giới hạn đường/hầm, cao độ đáy dầm cầu với mực nước hoặc đường giao cắt bên dưới). Chưa lập ma trận chi tiết vì vị trí cọc, hố ga, tuyến ống còn thay đổi nhiều.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Thiết kế kỹ thuật (TKKT)</strong><br><em>(Tương đương LOD 300)</em></td>
+          <td><span class="pill-1">Rất cần (Bắt buộc)</span></td>
+          <td>Hình học và vị trí các kết cấu chịu lực chính đã định hình. Ma trận va chạm tập trung vào các xung đột lớn giữa <strong>Cầu/Hầm – Nền đường – Cống thoát nước chính – Hạ tầng ngầm hiện hữu</strong> trước khi khóa cứng trắc dọc và mặt bằng.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Thiết kế bản vẽ thi công (TKBVTC)</strong><br><em>(Tương đương LOD 350)</em></td>
+          <td><span class="pill-1">Quan trọng nhất</span><br><em>(Bắt buộc toàn diện)</em></td>
+          <td>Đây là giai đoạn trọng tâm của Ma trận va chạm. Toàn bộ bệ mố trụ, bản quá độ, hố ga, cống ngang, hào cáp điện, hệ thống thoát nước mặt cầu và ống luồn cáp đều đã có đủ kích thước thực tế để loại bỏ 100% lỗi mức 1 và mức 2 trước khi phát hành ra công trường.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Thi công &amp; Chế tạo (Shop Drawing / BIM 4D)</strong><br><em>(Tương đương LOD 400)</em></td>
+          <td><span class="pill-2">Cần cho khu vực phức tạp</span></td>
+          <td>Áp dụng dung sai chặt (0–5 mm) cho kết cấu thép, dầm đúc sẵn, cốt thép dày đặc tại đỉnh trụ/nút khung, trạm bơm; đồng thời chạy va chạm 4D (cần trục cẩu lắp, ván khuôn, đà giáo, mặt bằng tạm).</td>
+        </tr>
+        <tr>
+          <td><strong>6. Hoàn công &amp; Quản lý vận hành (AIM / O&amp;M)</strong><br><em>(Tương đương LOD 500)</em></td>
+          <td><span class="pill-0">Không cần</span></td>
+          <td>Mô hình phản ánh công trình đã thi công nghiệm thu xong ngoài thực địa, chỉ phục vụ bàn giao dữ liệu tài sản (Asset CDE) và tra cứu bảo trì.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="muc-5">5. Sáu ví dụ va chạm thực chiến chuyên ngành Cầu – Đường &amp; Hạ tầng kỹ thuật</h2>
+    <div class="case-grid">
+      <div class="case-card">
+        <span class="pill-1">Ví dụ 1 &bull; Mức 1 (0 mm)</span>
+        <h4>Cống thoát nước D1200 đâm cọc khoan nhồi mố cầu</h4>
+        <p><strong>Tình huống:</strong> Tuyến cống hộp thoát nước mưa chạy dọc vỉa hè đi qua gầm cầu vượt nút giao cắt trực tiếp hàng cọc khoan nhồi D1000 của đài mố M1.</p>
+        <p><strong>Cách xử lý:</strong> Móng cọc chịu lực ưu tiên số 1 &rarr; Bộ môn Thoát nước bố trí hố ga chuyển hướng, nắn tuyến cống vòng ra ngoài phạm vi đài cọc và kiểm tra lại độ dốc thủy lực.</p>
+      </div>
+      <div class="case-card">
+        <span class="pill-1">Ví dụ 2 &bull; Mức 1 (0 mm)</span>
+        <h4>Ống thu nước mặt cầu cắt trúng bó cáp dự ứng lực</h4>
+        <p><strong>Tình huống:</strong> Ống thoát nước mặt cầu DN200 đặt xuyên bản cánh dầm hộp đúc hẫng nhưng không đồng bộ ống lồng chờ (Sleeve) với bộ môn Kết cấu.</p>
+        <p><strong>Cách xử lý:</strong> Chạy va chạm mức 1 giữa nhóm <code>MEP-Cầu</code> và <code>Kết cấu nhịp + Cáp DƯL</code> ở bước TKBVTC/Shop Drawing để định vị ống lồng thép chờ trước khi đổ bê tông.</p>
+      </div>
+      <div class="case-card">
+        <span class="pill-1">Ví dụ 3 &bull; Mức 1 (5 mm)</span>
+        <h4>Bản quá độ đầu cầu đụng hố ga thu nước mặt đường</h4>
+        <p><strong>Tình huống:</strong> Bản quá độ dài 5 m sau mố cầu đâm trực tiếp vào cổ hố ga thu nước đầu cầu và móng tường chắn đất hai bên đường dẫn.</p>
+        <p><strong>Cách xử lý:</strong> Dịch chuyển hố ga ra ngoài phạm vi bản quá độ hoặc tích hợp rãnh thu nước liền kề tường cánh mố.</p>
+      </div>
+      <div class="case-card">
+        <span class="pill-2">Ví dụ 4 &bull; Mức 2 (15 mm)</span>
+        <h4>Hào cáp điện 22kV đụng tuyến ống cấp nước D400</h4>
+        <p><strong>Tình huống:</strong> Tại nút giao đô thị, hào cáp điện ngầm có cao độ đáy trùng với cao độ đỉnh tuyến ống cấp nước gang dẻo D400.</p>
+        <p><strong>Cách xử lý:</strong> Ống cấp nước áp lực linh hoạt hơn &rarr; Bố trí đoạn ống chữ U (cút chếch 45&deg;) hạ cao độ chui dưới đáy hào cáp, đảm bảo khoảng hở &ge; 300 mm theo QCVN 07:2023/BXD và đặt van xả cặn tại điểm thấp.</p>
+      </div>
+      <div class="case-card">
+        <span class="pill-2">Ví dụ 5 &bull; Mức 2 (15 mm)</span>
+        <h4>Rãnh thoát nước đường gom lấn chân taluy đường chính</h4>
+        <p><strong>Tình huống:</strong> Rãnh hình thang thoát nước đường gom đặt lấn vào phạm vi chân taluy đắp nền đường cao tốc đi trên cao và chỉ giới GPMB.</p>
+        <p><strong>Cách xử lý:</strong> Chuyển từ rãnh hở sang rãnh hộp có nắp đan chịu lực hoặc bố trí tường chắn BTCT để thu hẹp bề rộng chiếm dụng đất.</p>
+      </div>
+      <div class="case-card">
+        <span class="pill-3">Ví dụ 6 &bull; Mức 3 (Clearance &amp; 4D)</span>
+        <h4>Tủ điện kỹ thuật &amp; Hố ga bơm bị vướng không gian mở</h4>
+        <p><strong>Tình huống:</strong> Tủ điện chiếu sáng đặt sát bó vỉa khiến cánh cửa tủ không mở hết góc 90&deg;, hoặc thang cáp đi ngang phía trên nắp hố ga trạm bơm cản trở việc cẩu rút bơm bảo trì.</p>
+        <p><strong>Cách xử lý:</strong> Tạo khối không gian bảo trì (Clearance Box) gắn sẵn vào Family/Block thiết bị để phần mềm tự động phát hiện và nắn tuyến thang cáp.</p>
+      </div>
+    </div>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-clearance-box.png" alt="Minh họa khối không gian bảo trì Clearance Box trước cửa tủ điện và phía trên hố ga trạm bơm">
+      <div class="figure-caption">Hình 4: Tạo khối không gian bảo trì bán trong suốt (màu đỏ đứt nét) trước cửa tủ điện và phía trên nắp hố ga trạm bơm giúp phát hiện sớm các xung đột vận hành mà kiểm tra va chạm cứng thông thường bỏ sót.</div>
+    </div>
+
+    <h2 id="muc-6">6. Mẫu bảng Ma trận va chạm tam giác chuẩn BEP cho dự án Cầu – Đường</h2>
+    <p>Trong hồ sơ BEP thực tế, bảng Ma trận va chạm được thiết kế dạng <strong>Ma trận tam giác dưới (Lower Triangular Matrix)</strong> theo 3 nguyên tắc vàng:</p>
+    <ul>
+      <li><strong>Sắp xếp theo tháp ưu tiên từ trên xuống dưới (Cố định nhất &rarr; Linh hoạt nhất):</strong> Hạng mục khó dịch chuyển nhất (Địa hình, Công trình hiện hữu, Cầu/Hầm) nằm ở hàng trên cùng; các hạng mục dễ uốn tuyến hơn (Cấp nước, Hào điện, Chiếu sáng, Cây xanh) nằm ở phía dưới. Khi hai hạng mục đụng nhau, <strong>hạng mục nằm hàng dưới phải nhường đường và tự điều chỉnh mô hình</strong>.</li>
+      <li><strong>Không lặp lại hai lần:</strong> Toàn bộ phần tam giác phía trên đường chéo được khóa mờ để tránh chạy trùng lặp cùng một cặp đối tượng hai lần.</li>
+      <li><strong>Loại trừ các cặp tiếp xúc tự nhiên bằng ký hiệu <code>—</code>:</strong> Toàn bộ cột Địa hình tự nhiên (<code>A1</code>) và cặp Nền đường (<code>B1</code>) – Kết cấu áo đường (<code>B2</code>) được đánh dấu <code>—</code> để không báo hàng chục nghìn lỗi giả.</li>
+    </ul>
+
+    <div class="matrix-wrap">
+      <table class="clash-matrix">
+        <thead>
+          <tr>
+            <th style="text-align:left; min-width: 225px;">Hạng mục BIM (Thứ tự ưu tiên &darr;)</th>
+            <th>A1</th><th>A2</th><th>C1</th><th>B1</th><th>B2</th><th>B3</th><th>B4</th><th>B5</th><th>B6</th><th>B7</th><th>C2</th><th>B8</th><th>B9</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">A1. Địa hình tự nhiên (TIN)</td>
+            <td class="diag">A1</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">A2. Công trình &amp; HT hiện hữu</td>
+            <td class="ign">&mdash;</td><td class="diag">A2</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">C1. Cầu, Hầm &amp; CT trên tuyến</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="diag">1</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B1. San nền &amp; Nền đường đào đắp</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="diag">B1</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B2. Kết cấu áo đường &amp; Vỉa hè</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="ign">&mdash;</td><td class="diag">B2</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B3. Thoát nước mưa (Cống, Ga)</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m1">1</td><td class="diag">1</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B4. Thoát nước thải (Tự chảy)</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m1">1</td><td class="m1">1</td><td class="diag">1</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B5. Cấp nước &amp; PCCC ngoài nhà</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="diag">2</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B6. Hào kỹ thuật &amp; Cấp điện</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="diag">2</td><td class="upper"></td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B7. Thông tin liên lạc &amp; Viễn thông</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="diag">2</td><td class="upper"></td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">C2. Trạm bơm &amp; Trạm XLNT</td>
+            <td class="ign">&mdash;</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td class="m1">1</td><td class="m1">1</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="diag">1</td><td class="upper"></td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B8. Tổ chức giao thông &amp; Chiếu sáng</td>
+            <td class="ign">&mdash;</td><td class="m2">2</td><td class="m1">1</td><td class="m3">3</td><td class="m3">3</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m2">2</td><td class="m3">3</td><td class="m3">3</td><td class="diag">3</td><td class="upper"></td>
+          </tr>
+          <tr>
+            <td class="row-label">B9. Cây xanh &amp; Cảnh quan</td>
+            <td class="ign">&mdash;</td><td class="m3">3</td><td class="m2">2</td><td class="m3">3</td><td class="m3">3</td><td class="m2">2</td><td class="m2">2</td><td class="m3">3</td><td class="m2">2</td><td class="m3">3</td><td class="m3">3</td><td class="m3">3</td><td class="diag">3</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 0.9rem; color: #475569;"><strong>Chú thích bảng:</strong> <span class="pill-1">1</span> Ưu tiên cao (Hard Clash 0–5 mm, bắt buộc sửa); <span class="pill-2">2</span> Ưu tiên trung bình (Hard Clash 10–25 mm); <span class="pill-3">3</span> Ưu tiên thấp / Kiểm tra khoảng hở (Clearance theo QCVN); <code>&mdash;</code> Không chạy kiểm tra giữa hai hạng mục này.</p>
+
+    <h2 id="muc-7">7. Quản lý 5 trạng thái va chạm trên Navisworks Manage &amp; Biểu mẫu 09</h2>
+    <p>Chạy phần mềm tìm ra lỗi mới chỉ là một nửa chặng đường. Để không bị thất thoát lỗi giữa các lần cập nhật mô hình và đáp ứng cột <em>Trạng thái</em> trong <strong>Biểu mẫu 09 (Quyết định 1986/QĐ-BXD)</strong>, nhóm điều phối cần tuân thủ chặt chẽ vòng đời <strong>5 trạng thái chuẩn của Autodesk Navisworks Clash Detective</strong>:</p>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/navisworks-clash-status-flow.png" alt="Sơ đồ vòng đời 5 trạng thái va chạm trong Autodesk Navisworks Clash Detective">
+      <div class="figure-caption">Hình 5: Vòng đời 5 trạng thái quản lý va chạm trong Navisworks Manage — chỉ khi toàn bộ va chạm mức 1 và mức 2 chuyển sang Resolved hoặc Approved có giải trình, hồ sơ mới đủ điều kiện phát hành.</div>
+    </div>
+
+    <table class="bim-table">
+      <thead>
+        <tr>
+          <th style="width: 19%;">Trạng thái Navisworks</th>
+          <th style="width: 19%;">Trạng thái Biểu mẫu 09</th>
+          <th style="width: 34%;">Ý nghĩa kỹ thuật &amp; Khi nào xuất hiện</th>
+          <th style="width: 28%;">Cách xử lý &amp; Người phụ trách</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. New</strong> <em>(Đỏ)</em></td>
+          <td>Mới phát hiện</td>
+          <td>Va chạm vừa được phần mềm phát hiện lần đầu tiên trong phiên chạy hiện tại.</td>
+          <td><strong>BIM Coordinator</strong> rà soát, gom nhóm, loại bỏ lỗi giả và gán mức ưu tiên 1–2–3.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Active</strong> <em>(Cam)</em></td>
+          <td>Chưa giải quyết</td>
+          <td>Va chạm đã có từ kỳ họp trước, sau khi cập nhật mô hình và nhấn <em>Re-run Test</em> vẫn chưa được sửa.</td>
+          <td><strong>BIM Manager</strong> đôn đốc Chủ trì bộ môn chịu trách nhiệm theo tháp ưu tiên Ma trận.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Reviewed</strong> <em>(Xanh dương)</em></td>
+          <td>Đang xử lý</td>
+          <td>Đã được kiểm tra thủ công, xác nhận là lỗi thật và xuất phiếu <code>BCF</code> giao đích danh người sửa.</td>
+          <td><strong>Kỹ sư bộ môn</strong> sửa mô hình gốc (Civil 3D / Revit / Tekla) và đẩy lên vùng <code>Shared</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Approved</strong> <em>(Xanh lá)</em></td>
+          <td>Chấp nhận ngoại lệ</td>
+          <td>Không cần sửa trên mô hình vì hợp lý về cấu tạo hoặc xử lý linh hoạt ngoài công trường (mức 3). Khi nhấn <em>Re-run</em>, phần mềm không báo lỗi lại.</td>
+          <td><strong>BIM Manager</strong> phê duyệt trạng thái <em>Approved</em> và ghi rõ lý do vào Biểu mẫu 09.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Resolved</strong> <em>(Xám)</em></td>
+          <td>Đã xử lý</td>
+          <td>Sau khi cập nhật mô hình và chạy lại (<em>Re-run Test</em>), điểm giao cắt không còn nằm trong vùng dung sai &rarr; Phần mềm <strong>tự động</strong> chuyển sang <em>Resolved</em>.</td>
+          <td><strong>Tự động bởi phần mềm.</strong> Căn cứ đóng lỗi để chuyển hồ sơ sang vùng <code>Published</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout-warn">
+      <strong>Nguyên tắc sống còn: Tuyệt đối không nhấn nút "Delete Result" để xóa thủ công kết quả va chạm!</strong><br>
+      Nếu xóa thủ công, ở lần chạy kiểm tra tiếp theo phần mềm sẽ nhận diện lại điểm chạm đó là lỗi <em>New</em> (màu đỏ) và làm mất toàn bộ lịch sử phối hợp. Với các điểm chạm không cần sửa, bắt buộc chuyển sang trạng thái <strong>Approved</strong> kèm ghi chú giải trình.
+    </div>
+
+    <h2 id="muc-8">8. Quy trình 6 bước kiểm tra va chạm &amp; cách dùng Phiếu BCF trên CDE</h2>
+
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-6-step-workflow.png" alt="Sơ đồ quy trình 6 bước kiểm tra và xử lý va chạm BIM từ mô hình liên hợp đến phê duyệt trên CDE">
+      <div class="figure-caption">Hình 6: Quy trình khép kín 6 bước phối hợp kiểm tra va chạm BIM sử dụng gói dữ liệu mở BCF trên Môi trường dữ liệu chung (CDE).</div>
+    </div>
+
+    <ol>
+      <li><strong>Bước 1 – Chuẩn hóa tọa độ &amp; xuất mô hình từ vùng <code>Shared</code>:</strong> Các bộ môn kiểm tra nội bộ tại vùng <code>WIP</code> (đúng hệ tọa độ VN-2000, đúng mã phân loại cấu kiện) trước khi chia sẻ lên vùng <code>Shared</code> trên CDE.</li>
+      <li><strong>Bước 2 – Tạo bộ lọc <code>Search Sets</code> theo đúng các hàng/cột của Ma trận:</strong> Thay vì chọn thủ công từng đối tượng, BIM Coordinator tạo sẵn các <em>Search Sets</em> dựa trên Layer (Civil 3D) hoặc Category/Thuộc tính IFC (Revit/Tekla) để tái sử dụng cho mọi phiên bản cập nhật sau này.</li>
+      <li><strong>Bước 3 – Chạy kiểm tra theo thứ tự ưu tiên &amp; Gom nhóm (<code>Clash Grouping</code>):</strong> Chạy từ cặp ưu tiên 1 đến ưu tiên 3, sau đó gom nhóm các điểm va chạm thuộc cùng một tuyến ống hoặc cùng một kết cấu trước khi xuất báo cáo.</li>
+      <li><strong>Bước 4 – Họp phối hợp &amp; Xuất Phiếu BCF giao việc:</strong> Trong cuộc họp điều phối tuần, thống nhất phương án sửa theo tháp ưu tiên của Ma trận và xuất các lỗi sang định dạng mở <code>.bcf</code>.</li>
+      <li><strong>Bước 5 – Chỉnh sửa trên phần mềm gốc &amp; Chạy lại (<code>Re-run Test</code>):</strong> Kỹ sư mở phiếu BCF trực tiếp trên Civil 3D/Revit để sửa đúng vị trí, cập nhật lại mô hình lên CDE để Navisworks tự động chuyển các lỗi đã sửa sang <em>Resolved</em>.</li>
+      <li><strong>Bước 6 – Xuất Báo cáo xung đột (Biểu mẫu 09 – QĐ 1986/QĐ-BXD):</strong> Tổng hợp bảng thống kê trạng thái va chạm kèm giải trình các mục <em>Approved</em> để phục vụ nghiệm thu và thẩm tra thiết kế.</li>
+    </ol>
+
+    <div class="callout-tip">
+      <strong>Giải thích nhanh: Phiếu BCF (BIM Collaboration Format) là gì và dùng để làm gì?</strong><br>
+      <strong>Phiếu BCF</strong> là một tệp giao việc kỹ thuật số chuẩn mở (do tổ chức quốc tế <em>buildingSMART</em> phát triển) có dung lượng siêu nhẹ (chỉ khoảng <strong>50 KB – 200 KB</strong>), dùng để trao đổi lỗi va chạm giữa các phần mềm khác nhau (Civil 3D, Revit, Tekla, Navisworks, Solibri, CDE) mà <strong>không cần gửi đi gửi lại cả tệp mô hình 3D nặng hàng trăm MB</strong>. Bên trong một phiếu BCF lưu sẵn 5 dữ liệu:
+      <ul style="margin: 8px 0 0 0;">
+        <li><strong>Tọa độ góc nhìn camera 3D (Viewpoint):</strong> Khi kỹ sư mở phiếu BCF trong Civil 3D hay Revit, màn hình tự động bay tới đúng lý trình/vị trí xảy ra va chạm.</li>
+        <li><strong>Mã định danh cấu kiện (<code>IFC GUID</code>):</strong> Tự động chọn và tô sáng đúng 2 cấu kiện đang đụng nhau.</li>
+        <li><strong>Ảnh chụp khoanh vùng (Snapshot)</strong> kèm mũi tên, ghi chú tại thời điểm phát hiện lỗi.</li>
+        <li><strong>Thông tin giao việc:</strong> Tiêu đề lỗi, mức độ ưu tiên, tên người chịu trách nhiệm sửa và hạn hoàn thành.</li>
+        <li><strong>Lịch sử phản hồi (Comments):</strong> Lưu vết toàn bộ trao đổi qua lại làm hồ sơ giải trình chất lượng mô hình theo QĐ 1986/QĐ-BXD.</li>
+      </ul>
+    </div>
+
+    <h2 id="muc-9">9. Bảy tình huống thực chiến &amp; mẹo tránh bẫy lỗi giả khi chạy va chạm</h2>
+    <p>Dưới đây là 7 tình huống thực tế mà các kỹ sư và BIM Coordinator thường gặp nhất khi triển khai trên <strong>Autodesk Navisworks Manage, Civil 3D và Revit</strong>, kèm cách xử lý trực tiếp:</p>
+
+    <h3>Tình huống 1: Một tuyến ống chạy dọc đâm qua 20 dầm ngang bị đếm thành 20 lỗi rời rạc</h3>
+    <div class="figure-box">
+      <img src="../assets/images/DC/navisworks-clash-grouping.png" alt="Minh họa kỹ thuật gom nhóm va chạm trong Navisworks từ 12 lỗi rời rạc thành 1 nhóm điều phối duy nhất">
+      <div class="figure-caption">Hình 7: Gom nhóm va chạm (Clash Grouping) trong Navisworks Manage giúp biến hàng chục điểm chạm rời rạc thành 1 đầu việc duy nhất cho kỹ sư xử lý.</div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Cách làm dễ vỡ trận:</strong> Xuất nguyên bảng 20 dòng lỗi rời rạc ra báo cáo. Bảng lỗi phình lên hàng nghìn dòng làm kỹ sư mất phương hướng không biết sửa từ đâu.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý trên Navisworks:</strong> Chuột phải vào danh sách kết quả &rarr; chọn <em>Group Clashes Involving Item</em> (gom theo tuyến ống hoặc theo cấu kiện kết cấu bị đụng) để gộp 20 điểm chạm thành <strong>1 nhóm duy nhất</strong> trước khi xuất phiếu BCF.</div>
+    </div>
+
+    <h3>Tình huống 2: Thư viện cây xanh dựng chi tiết cả lá cây báo hàng nghìn va chạm giả</h3>
+    <div class="figure-box">
+      <img src="../assets/images/DC/bim-tree-loin-clash.png" alt="So sánh mô hình cây xanh dựng cả lá cây báo nhiều va chạm giả và mô hình cây xanh 3 khối chuẩn LOIN">
+      <div class="figure-caption">Hình 8: Tách mô hình cây xanh (B9) thành 3 khối hình học đơn giản theo chuẩn LOIN (ISO 7817-1) giúp loại bỏ hoàn toàn các cảnh báo giả từ lá cây.</div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Nguyên nhân hay gặp:</strong> Đưa thư viện cây xanh có hàng nghìn chiếc lá dạng lưới tam giác (mesh) vào Navisworks; mỗi chiếc lá chạm cột đèn hoặc biển báo đều bị đếm thành 1 lỗi riêng.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý chuẩn LOIN:</strong> Tắt layer lá cây (<code>Leaves/Foliage</code>) khi xuất mô hình; tách cây xanh thành <strong>3 khối đơn giản</strong>: (1) <em>Khối bầu rễ</em> chạy va chạm cứng với cống/hào cáp ngầm; (2) <em>Khối thân cây</em> chạy với móng cột đèn/biển báo; (3) <em>Khối bao tán cây trơn</em> chỉ kiểm tra khoảng hở với dây điện trên không và tầm nhìn biển báo.</div>
+    </div>
+
+    <h3>Tình huống 3: Dự án cải tạo, mở rộng cầu đường báo cầu mới đụng vào cầu cũ sắp phá dỡ</h3>
+    <div class="figure-box">
+      <img src="../assets/images/DC/clash-existing-demolished.png" alt="Mặt cắt kỹ thuật phân tách kết cấu cầu cũ phá dỡ và cầu mới xây dựng trong kiểm tra va chạm BIM">
+      <div class="figure-caption">Hình 9: Phân tách riêng các hạng mục hiện trạng thuộc diện phá dỡ/di dời (nét đứt màu xám) khỏi tập kiểm tra va chạm với công trình xây mới (màu xanh).</div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Nguyên nhân hay gặp:</strong> Xuất chung cả công trình hiện trạng giữ lại lẫn hạng mục phá dỡ vào cùng một tệp rồi chạy va chạm với thiết kế mới, hoặc chạy dữ liệu quét laser (Point Cloud) với dung sai 0 mm.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý trên Civil 3D &amp; Navisworks:</strong> Tách riêng layer/thuộc tính <code>Hiện trạng giữ lại</code> và <code>Hiện trạng phá dỡ (Demolished)</code> ngay từ Civil 3D/Revit; chỉ chạy va chạm với phần giữ lại. Với dữ liệu quét 3D (Point Cloud), đặt dung sai riêng khoảng <code>25–50 mm</code> do sai số bề mặt thực tế.</div>
+    </div>
+
+    <h3>Tình huống 4: Chia bảng Ma trận quá vụn làm bùng nổ hàng trăm bài test</h3>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Nguyên nhân hay gặp:</strong> Chia nhỏ mô hình thành 30–40 nhóm cấu kiện vụn vặt, tạo ra tới 400–700 cặp kiểm tra khác nhau khiến BIM Coordinator kiệt sức khi cập nhật mô hình.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý thực tế:</strong> Chỉ tách nhóm cấu kiện khi khác <strong>bên chịu trách nhiệm sửa</strong> hoặc khác <strong>mức dung sai</strong>. Với dự án cầu đường và hạ tầng kỹ thuật, duy trì khoảng <strong>12–15 nhóm</strong> như bảng mẫu ở Mục 6 là cân bằng và hiệu quả nhất.</div>
+    </div>
+
+    <h3>Tình huống 5: Bỏ sót va chạm không gian mở cửa, rút lõi bơm và thao tác bảo trì</h3>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Nguyên nhân hay gặp:</strong> Lệnh <em>Clearance</em> mặc định của Navisworks chỉ tạo vùng đệm đều xung quanh cả 6 mặt vật thể, không kiểm tra riêng hướng mở cửa tủ điện hay khoảng không cẩu rút bơm theo phương đứng.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý trên Revit &amp; Civil 3D:</strong> Dựng sẵn các <strong>khối hộp đệm (Clearance Box)</strong> bán trong suốt ngay trong Family/Block thiết bị (như Hình 4) ở đúng hướng mở cửa hoặc hướng rút thiết bị để Navisworks chạy <em>Hard Clash</em> trực tiếp.</div>
+    </div>
+
+    <h3>Tình huống 6: Đánh giá chất lượng mô hình bằng "tổng số lỗi" thay vì mức độ rủi ro</h3>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Cách báo cáo hình thức:</strong> Báo cáo Chủ đầu tư rằng <em>"tuần trước có 800 va chạm, tuần này giảm còn 50 va chạm"</em> nhưng trong 50 lỗi còn lại vẫn kẹt 5 lỗi cống đâm cọc khoan nhồi.</div>
+      <div class="compare-good"><strong>&check; Cách báo cáo chuẩn QĐ 1986:</strong> Luôn tách số liệu theo <strong>Mức 1 – Mức 2 – Mức 3</strong> trong Biểu mẫu 09; khẳng định điều kiện nghiệm thu mô hình là <strong>0 lỗi Mức 1</strong> và <strong>0 lỗi Mức 2</strong> còn tồn đọng.</div>
+    </div>
+
+    <h3>Tình huống 7: Chạy va chạm quá muộn &amp; giao việc nhưng không chốt hạn xử lý</h3>
+    <div class="compare-box">
+      <div class="compare-bad"><strong>&cross; Nguyên nhân hay gặp:</strong> Đợi sát ngày nộp hồ sơ TKBVTC mới ghép mô hình chạy va chạm lần đầu, hoặc xuất file PDF gửi nhóm chat mà không ghi rõ ai sửa và bao giờ xong.</div>
+      <div class="compare-good"><strong>&check; Cách xử lý trên CDE:</strong> Chạy va chạm định kỳ hàng tuần ngay từ giai đoạn Thiết kế kỹ thuật (TKKT) trước khi khóa cứng trắc dọc; mọi phiếu BCF phát hành phải điền đủ <strong>Người chịu trách nhiệm + Hạn hoàn thành</strong> trước kỳ họp tuần kế tiếp.</div>
+    </div>
+
+        <section id="muc-10" class="ref-box">
+      <h2 style="margin-top: 0; border-bottom: none; padding-bottom: 0; font-size: 1.32rem;">10. Danh sách tài liệu tham khảo &amp; liên kết tra cứu</h2>
+      <ul>
+        <li><strong>Quyết định số 1986/QĐ-BXD</strong> (18/11/2026) – Hướng dẫn chung áp dụng BIM: <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Quyet-dinh-1986-QD-BXD-2026-Huong-dan-chung-ap-dung-Mo-hinh-thong-tin-cong-trinh-trong-hoat-dong-xay-dung-734753.aspx" target="_blank" rel="noopener noreferrer">Tra cứu tại Thư viện Pháp luật</a></li>
+        <li><strong>Nghị định số 217/2026/NĐ-CP</strong> – Quy định chi tiết quản lý hoạt động xây dựng &amp; lộ trình BIM: <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Nghi-dinh-217-2026-ND-CP-huong-dan-Luat-Xay-dung-quan-ly-hoat-dong-xay-dung-696494.aspx" target="_blank" rel="noopener noreferrer">Tra cứu tại Thư viện Pháp luật</a></li>
+        <li><strong>QCVN 07:2023/BXD</strong> – Quy chuẩn kỹ thuật quốc gia về các công trình hạ tầng kỹ thuật: <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Quy-chuan-ky-thuat-quoc-gia-QCVN-07-2023-BXD-cong-trinh-ha-tang-ky-thuat-602460.aspx" target="_blank" rel="noopener noreferrer">Tra cứu QCVN 07:2023/BXD</a></li>
+        <li><strong>Nghị định 14/2014/NĐ-CP &amp; Nghị định 51/2020/NĐ-CP</strong> – Quy định về an toàn điện: <a href="https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Nghi-dinh-51-2020-ND-CP-sua-doi-Nghi-dinh-14-2014-ND-CP-an-toan-dien-442431.aspx" target="_blank" rel="noopener noreferrer">Tra cứu Nghị định 51/2020/NĐ-CP</a></li>
+        <li><strong>ISO 7817-1:2024 (LOIN) &amp; OpenBIM (IFC / BCF / IDS)</strong> – buildingSMART International: <a href="https://www.buildingsmart.org/" target="_blank" rel="noopener noreferrer">buildingsmart.org</a></li>
+        <li><strong>Autodesk Navisworks Manage (Clash Detective)</strong> – Tài liệu kỹ thuật chính thức: <a href="https://help.autodesk.com/view/NAV/2026/ENU/" target="_blank" rel="noopener noreferrer">Autodesk Help</a></li>
+        <li><strong>Bài viết liên quan trên BIMTechVN:</strong> <a href="cde-trong-bim-quy-dinh-2026.html">Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026 &amp; Quy trình ISO 19650</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
