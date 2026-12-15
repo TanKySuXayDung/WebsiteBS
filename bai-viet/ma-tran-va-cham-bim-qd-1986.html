@@ -180,50 +180,50 @@
       </tbody>
     </table>
 
-    <h2 id="muc-4">4. Giai đoạn nào CẦN và KHÔNG CẦN lập Ma trận va chạm theo LOIN (ISO 7817-1)?</h2>
-    <p>Một điểm mới quan trọng trong <strong>Quyết định 1986/QĐ-BXD (Mục 3.3.7)</strong> là chuyển dịch từ khái niệm LOD truyền thống sang <strong>Mức độ nhu cầu thông tin (LOIN – Level of Information Need theo ISO 7817-1:2024)</strong>, bao gồm mức độ chi tiết hình học (<code>LOD-G</code>), thông tin phi hình học (<code>LOD-I</code>) và tài liệu (<code>DOC</code>). Dựa trên mức độ hoàn thiện hình học ở từng bước, nhu cầu áp dụng Ma trận va chạm được phân định rõ như sau:</p>
+  <h2 id="muc-4">4. Giai đoạn nào CẦN và KHÔNG CẦN lập Ma trận va chạm theo LOIN (ISO 7817-1)?</h2>
+<p>Theo <strong>Quyết định 1986/QĐ-BXD</strong>, cách gọi <code>LOD 100–500</code> cũ được thay bằng <strong>Mức độ nhu cầu thông tin (LOIN – ISO 7817-1)</strong> gồm chi tiết hình học (<code>LOD-G</code>), thông tin (<code>LOD-I</code>) và tài liệu (<code>DOC</code>). Lưu ý: chuẩn quốc tế <strong>không có <code>LOD-G 500</code></strong> (nếu dự án có quy ước nội bộ cho hồ sơ hoàn công thì cần ghi rõ trong BEP, không coi là chuẩn mặc định). Vì vậy, Ma trận va chạm chỉ nên bật ở các bước đã có đủ hình học để đối chiếu:</p>
 
-    <table class="bim-table">
-      <thead>
-        <tr>
-          <th style="width: 24%;">Giai đoạn dự án</th>
-          <th style="width: 18%;">Mức độ cần thiết</th>
-          <th style="width: 58%;">Lý do kỹ thuật &amp; Phạm vi kiểm tra thực tế</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>1. Báo cáo tiền khả thi / Thiết kế ý tưởng</strong><br><em>(Tương đương LOD 100)</em></td>
-          <td><span class="pill-0">Không cần</span></td>
-          <td>Mô hình mới ở dạng hướng tuyến sơ bộ hoặc khối ý tưởng (massing), chưa có kích thước tiết diện kết cấu hay cao độ cống/hào kỹ thuật nên không có cơ sở hình học để chạy va chạm.</td>
-        </tr>
-        <tr>
-          <td><strong>2. Báo cáo nghiên cứu khả thi (NCKT) / Thiết kế cơ sở</strong><br><em>(Tương đương LOD 200)</em></td>
-          <td><span class="pill-3">Chưa cần thiết</span><br><em>(Chỉ rà soát vĩ mô)</em></td>
-          <td>Chỉ rà soát trực quan các xung đột không gian lớn (tĩnh không thông thuyền, khổ giới hạn đường/hầm, cao độ đáy dầm cầu với mực nước hoặc đường giao cắt bên dưới). Chưa lập ma trận chi tiết vì vị trí cọc, hố ga, tuyến ống còn thay đổi nhiều.</td>
-        </tr>
-        <tr>
-          <td><strong>3. Thiết kế kỹ thuật (TKKT)</strong><br><em>(Tương đương LOD 300)</em></td>
-          <td><span class="pill-1">Rất cần (Bắt buộc)</span></td>
-          <td>Hình học và vị trí các kết cấu chịu lực chính đã định hình. Ma trận va chạm tập trung vào các xung đột lớn giữa <strong>Cầu/Hầm – Nền đường – Cống thoát nước chính – Hạ tầng ngầm hiện hữu</strong> trước khi khóa cứng trắc dọc và mặt bằng.</td>
-        </tr>
-        <tr>
-          <td><strong>4. Thiết kế bản vẽ thi công (TKBVTC)</strong><br><em>(Tương đương LOD 350)</em></td>
-          <td><span class="pill-1">Quan trọng nhất</span><br><em>(Bắt buộc toàn diện)</em></td>
-          <td>Đây là giai đoạn trọng tâm của Ma trận va chạm. Toàn bộ bệ mố trụ, bản quá độ, hố ga, cống ngang, hào cáp điện, hệ thống thoát nước mặt cầu và ống luồn cáp đều đã có đủ kích thước thực tế để loại bỏ 100% lỗi mức 1 và mức 2 trước khi phát hành ra công trường.</td>
-        </tr>
-        <tr>
-          <td><strong>5. Thi công &amp; Chế tạo (Shop Drawing / BIM 4D)</strong><br><em>(Tương đương LOD 400)</em></td>
-          <td><span class="pill-2">Cần cho khu vực phức tạp</span></td>
-          <td>Áp dụng dung sai chặt (0–5 mm) cho kết cấu thép, dầm đúc sẵn, cốt thép dày đặc tại đỉnh trụ/nút khung, trạm bơm; đồng thời chạy va chạm 4D (cần trục cẩu lắp, ván khuôn, đà giáo, mặt bằng tạm).</td>
-        </tr>
-        <tr>
-          <td><strong>6. Hoàn công &amp; Quản lý vận hành (AIM / O&amp;M)</strong><br><em>(Tương đương LOD 500)</em></td>
-          <td><span class="pill-0">Không cần</span></td>
-          <td>Mô hình phản ánh công trình đã thi công nghiệm thu xong ngoài thực địa, chỉ phục vụ bàn giao dữ liệu tài sản (Asset CDE) và tra cứu bảo trì.</td>
-        </tr>
-      </tbody>
-    </table>
+<table class="bim-table">
+  <thead>
+    <tr>
+      <th style="width: 26%;">Giai đoạn dự án</th>
+      <th style="width: 18%;">Mức độ cần thiết</th>
+      <th style="width: 56%;">Lý do kỹ thuật &amp; Phạm vi kiểm tra thực tế</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Báo cáo tiền khả thi / Ý tưởng</strong></td>
+      <td><span class="pill-0">Không cần</span></td>
+      <td>Mới dừng ở hướng tuyến hoặc khối sơ bộ, chưa có tiết diện cọc, dầm hay tuyến cống để chạy va chạm.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Báo cáo NCKT / Thiết kế cơ sở</strong></td>
+      <td><span class="pill-3">Chưa cần ma trận chi tiết</span></td>
+      <td>Chỉ rà soát trực quan các xung đột vĩ mô (tĩnh không, khổ giới hạn, giao cắt lớn); chưa khóa vị trí cọc, hố ga, tuyến ống.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Thiết kế kỹ thuật (TKKT)</strong></td>
+      <td><span class="pill-1">Rất cần</span></td>
+      <td>Kiểm tra các cặp hạng mục chính (Cầu/Hầm – Nền đường – Thoát nước chính – Hạ tầng hiện hữu) trước khi chốt trắc dọc.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Thiết kế bản vẽ thi công (TKBVTC)</strong></td>
+      <td><span class="pill-1">Bắt buộc toàn diện</span></td>
+      <td>Giai đoạn trọng tâm: đủ kích thước cấu kiện, cống ngang, hào cáp và ống chờ để loại bỏ lỗi Mức 1 – Mức 2 trước khi phát hành.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Thi công / Shop Drawing &amp; 4D</strong></td>
+      <td><span class="pill-2">Cần cho khu phức tạp</span></td>
+      <td>Áp dụng kiểm tra chặt cho nút thép, kết cấu thép, trạm bơm và chạy va chạm 4D cho cần trục, đà giáo, biện pháp thi công.</td>
+    </tr>
+    <tr>
+      <td><strong>6. Hoàn công &amp; Vận hành (AIM / O&amp;M)</strong></td>
+      <td><span class="pill-0">Không cần</span></td>
+      <td>Phục vụ bàn giao dữ liệu tài sản và bảo trì trên CDE; không dùng Ma trận va chạm thiết kế.</td>
+    </tr>
+  </tbody>
+</table>
 
     <h2 id="muc-5">5. Sáu ví dụ va chạm thực chiến chuyên ngành Cầu – Đường &amp; Hạ tầng kỹ thuật</h2>
     <div class="case-grid">
