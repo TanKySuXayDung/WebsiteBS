@@ -8,6 +8,119 @@
   <meta property="og:title" content="Môi trường dữ liệu chung (CDE) trong BIM: Quy định từ 01/7/2026 &amp; Quy trình ISO 19650 | BIMTechVN">
   <meta property="og:description" content="Giải thích toàn diện và dễ hiểu về CDE trong BIM, quy định bắt buộc từ 01/7/2026, ma trận trách nhiệm các bên, chữ ký số và bảo mật hạ tầng nội địa.">
   <meta property="og:image" content="https://bimtechvn.com/assets/images/DC/cde-bim-2026.jpg">
+  <link rel="canonical" href="https://bimtechvn.com/bai-viet/cde-trong-bim-quy-dinh-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bimtechvn.com/bai-viet/cde-trong-bim-quy-dinh-2026.html">
+  <meta property="og:site_name" content="BIMTechVN">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="article:published_time" content="2026-12-09T08:00:00+07:00">
+  <meta property="article:modified_time" content="2026-12-15T18:00:00+07:00">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bimtechvn.com/assets/images/DC/cde-bim-2026.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Môi trường dữ liệu chung (CDE) trong BIM: Quy định pháp lý từ 01/7/2026 & Hướng dẫn triển khai chuẩn ISO 19650",
+  "image": [
+    "https://bimtechvn.com/assets/images/DC/cde-bim-2026.jpg"
+  ],
+  "datePublished": "2026-12-09T08:00:00+07:00",
+  "dateModified": "2026-12-15T18:00:00+07:00",
+  "inLanguage": "vi",
+  "author": {
+    "@type": "Organization",
+    "name": "BIMTechVN – Công ty TNHH Giải pháp BIM Việt Nam",
+    "url": "https://bimtechvn.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "BIMTechVN",
+    "url": "https://bimtechvn.com/"
+  },
+  "mainEntityOfPage": "https://bimtechvn.com/bai-viet/cde-trong-bim-quy-dinh-2026.html"
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "CDE (Môi trường dữ liệu chung) là gì?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Theo ISO 19650-1, CDE là nguồn thông tin thống nhất duy nhất của dự án hoặc tài sản xây dựng, dùng để thu thập, quản lý và phổ biến từng gói thông tin qua một quy trình được kiểm soát. CDE không chỉ là kho chứa tệp trên mây mà là hệ thống làm việc có phân quyền, luồng duyệt và lưu vết."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Có dùng Google Drive, OneDrive hoặc NAS làm CDE được không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Được dùng cho vùng làm việc nội bộ (WIP) của từng đơn vị, kèm quy chế đặt tên tệp, sao lưu và phân quyền. Nhưng không thay thế được CDE tổng của dự án — nơi các bên phối hợp, phê duyệt và lưu trữ pháp lý — vì thiếu kiểm soát luồng trạng thái, nhật ký truy vết bất biến, trình xem IFC trực tuyến và cơ chế quản trị an toàn dữ liệu tập trung."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Từ 01/7/2026, công trình nào bắt buộc áp dụng BIM và CDE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Theo Nghị định 217/2026/NĐ-CP, công trình xây dựng mới từ cấp II trở lên phải áp dụng BIM ngay từ giai đoạn lập Báo cáo nghiên cứu khả thi hoặc Báo cáo kinh tế – kỹ thuật. Chủ đầu tư phải thiết lập và quản lý CDE đối với công trình cấp I trở lên thuộc dự án đầu tư công."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Dữ liệu trong CDE được tổ chức theo những vùng trạng thái nào?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Theo ISO 19650, có 4 vùng: WIP (đang triển khai, chỉ bộ môn tạo lập nhìn thấy) → Shared (chia sẻ phối hợp, mã S1–S4) → Published (đã phê duyệt, chỉ đọc, mã A hoặc CR) → Archive (lưu trữ phiên bản cũ và lịch sử, không ai được xóa). Hồ sơ chỉ chuyển vùng sau khi qua 3 bước kiểm duyệt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Có cần ghi trạng thái và số lần sửa vào tên tệp không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Không. Tên tệp chỉ gồm các trường định danh cố định (mã dự án, đơn vị, hạng mục, vị trí, loại tài liệu, bộ môn, số thứ tự). Mã trạng thái, mã phiên bản và mã phân loại được CDE quản lý dưới dạng siêu dữ liệu đi kèm tệp, nên không phải đổi tên sau mỗi lần duyệt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Chủ đầu tư chưa có nhân sự BIM thì ai thiết lập và vận hành CDE?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chủ đầu tư có thể thuê Tư vấn QLDA hoặc Tư vấn BIM vận hành thay, hoặc giao Tư vấn thiết kế chính/Tổng thầu EPC cung cấp hạ tầng trong thời gian hợp đồng. Dù theo mô hình nào, tài khoản quản trị gốc, quyền sở hữu dữ liệu và quyền phê duyệt cuối cùng tại vùng Published vẫn thuộc Chủ đầu tư."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Chi phí CDE được tính vào đâu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chi phí bản quyền, máy chủ và thuê tư vấn quản trị CDE chung của Chủ đầu tư tính trong Chi phí quản lý dự án hoặc Chi phí tư vấn đầu tư xây dựng khác; chi phí không gian WIP nội bộ của nhà thầu tính trong định mức chi phí áp dụng BIM của gói thầu tương ứng (Nghị định 206/2026/NĐ-CP và Thông tư 38/2026/TT-BXD)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Làm sao để mô hình BIM/tệp IFC có giá trị pháp lý thay bản vẽ giấy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CDE bảo đảm bằng 3 lớp: ký số lên phiếu phê duyệt phát hành gắn với mã định danh của tệp; mã băm (hash) để phát hiện mọi chỉnh sửa sau khi ký; và nhật ký lưu vết bất biến ai lập, ai kiểm tra, ai ký duyệt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Khi kết thúc dự án, dữ liệu trên CDE xử lý thế nào?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chỉ các gói thông tin đạt trạng thái hoàn công (CR) được chuyển sang CDE tài sản để vận hành, bảo trì; Chủ đầu tư cập nhật mô hình hoàn công (IFC) vào Cơ sở dữ liệu quốc gia về hoạt động xây dựng. Hợp đồng nên yêu cầu xuất trọn bộ tệp gốc, IFC, nhật ký và lịch sử BCF ở định dạng mở để tránh phụ thuộc phần mềm."
+      }
+    }
+  ]
+}
+  </script>
 
   <link rel="icon" href="../assets/images/icon/favicon-48.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="../assets/images/icon/apple-touch-icon.png">
@@ -287,6 +400,28 @@
         text-align: left;
       }
     }
+    .bim-article .faq-list { margin: 18px 0 8px; display: grid; gap: 10px; }
+    .bim-article .faq-item {
+      background: #f8fafc; border: 1px solid #dbeafe; border-left: 4px solid #275296;
+      border-radius: 8px; overflow: hidden;
+    }
+    .bim-article .faq-item[open] { background: #ffffff; border-left-color: #BF2026; box-shadow: 0 2px 10px rgba(39,82,150,.07); }
+    .bim-article .faq-item summary {
+      list-style: none; cursor: pointer; padding: 14px 48px 14px 18px; position: relative;
+      font-weight: 700; color: #1e3a8a; font-size: 1.02rem; line-height: 1.5;
+    }
+    .bim-article .faq-item summary::-webkit-details-marker { display: none; }
+    .bim-article .faq-item summary::after {
+      content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 50%; background: #275296; color: #fff;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .bim-article .faq-item[open] summary::after { content: "\2212"; background: #BF2026; }
+    .bim-article .faq-item summary:hover { color: #BF2026; }
+    .bim-article .faq-answer { padding: 0 18px 14px; }
+    .bim-article .faq-answer p { margin: 0 0 6px; }
+    .bim-article .faq-more { font-size: 0.9rem; color: #275296; font-weight: 600; text-decoration: none; }
+    .bim-article .faq-more:hover { color: #BF2026; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -337,7 +472,8 @@
           <li><a href="#muc-8">3 câu hỏi “nóng” khi triển khai thực tế: Chữ ký số thay bản vẽ giấy, Kết nối công trường &amp; Tích hợp BIM–GIS 3D</a></li>
           <li><a href="#muc-9">Bài toán bảo mật dự án và lý do nên ưu tiên nền tảng CDE trong nước</a></li>
           <li><a href="#muc-10">Những sai lầm thường gặp và 4 nguyên tắc triển khai CDE hiệu quả</a></li>
-          <li><a href="#muc-11">Tài liệu tham khảo &amp; Liên kết tra cứu văn bản pháp quy</a></li>
+          <li><a href="#muc-11">Câu hỏi thường gặp về CDE (FAQ)</a></li>
+          <li><a href="#muc-12">Tài liệu tham khảo &amp; Liên kết tra cứu văn bản pháp quy</a></li>
         </ol>
       </div>
 
@@ -663,9 +799,77 @@
         <li><strong>Quy định chuẩn đóng gói bàn giao cuối dự án (Project Archive Export):</strong> Yêu cầu xuất trọn bộ tệp gốc, tệp IFC, nhật ký kiểm toán (Audit Log) và lịch sử trao đổi BCF ở định dạng mở khi kết thúc dự án để tránh phụ thuộc phần mềm (Vendor Lock-in), phục vụ quản lý vận hành lâu dài và cập nhật Cơ sở dữ liệu quốc gia.</li>
       </ol>
 
-      <div id="muc-11" class="ref-box">
+      <h2 id="muc-11">11. Câu hỏi thường gặp về CDE (FAQ)</h2>
+      <p>Tóm tắt nhanh các câu hỏi mà Ban QLDA, tư vấn và nhà thầu thường đặt ra khi triển khai CDE. Bấm vào từng câu để xem câu trả lời và đường dẫn tới phần giải thích chi tiết trong bài.</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>CDE (Môi trường dữ liệu chung) là gì?</summary>
+          <div class="faq-answer">
+            <p>Theo ISO 19650-1, CDE là <strong>nguồn thông tin thống nhất duy nhất</strong> của dự án hoặc tài sản xây dựng, dùng để thu thập, quản lý và phổ biến từng gói thông tin qua một quy trình được kiểm soát. CDE không chỉ là kho chứa tệp trên mây mà là hệ thống làm việc có phân quyền, luồng duyệt và lưu vết.</p>
+            <a class="faq-more" href="#muc-1">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Có dùng Google Drive, OneDrive hoặc NAS làm CDE được không?</summary>
+          <div class="faq-answer">
+            <p>Được dùng cho <strong>vùng làm việc nội bộ (WIP)</strong> của từng đơn vị, kèm quy chế đặt tên tệp, sao lưu và phân quyền. Nhưng <strong>không thay thế được CDE tổng của dự án</strong> — nơi các bên phối hợp, phê duyệt và lưu trữ pháp lý — vì thiếu kiểm soát luồng trạng thái, nhật ký truy vết bất biến, trình xem IFC trực tuyến và cơ chế quản trị an toàn dữ liệu tập trung.</p>
+            <a class="faq-more" href="#muc-2">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Từ 01/7/2026, công trình nào bắt buộc áp dụng BIM và CDE?</summary>
+          <div class="faq-answer">
+            <p>Theo Nghị định 217/2026/NĐ-CP, <strong>công trình xây dựng mới từ cấp II trở lên</strong> phải áp dụng BIM ngay từ giai đoạn lập Báo cáo nghiên cứu khả thi hoặc Báo cáo kinh tế – kỹ thuật. Chủ đầu tư phải thiết lập và quản lý CDE đối với <strong>công trình cấp I trở lên thuộc dự án đầu tư công</strong>.</p>
+            <a class="faq-more" href="#muc-3">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Dữ liệu trong CDE được tổ chức theo những vùng trạng thái nào?</summary>
+          <div class="faq-answer">
+            <p>Theo ISO 19650, có 4 vùng: <strong>WIP</strong> (đang triển khai, chỉ bộ môn tạo lập nhìn thấy) &rarr; <strong>Shared</strong> (chia sẻ phối hợp, mã S1–S4) &rarr; <strong>Published</strong> (đã phê duyệt, chỉ đọc, mã A hoặc CR) &rarr; <strong>Archive</strong> (lưu trữ phiên bản cũ và lịch sử, không ai được xóa). Hồ sơ chỉ chuyển vùng sau khi qua 3 bước kiểm duyệt.</p>
+            <a class="faq-more" href="#muc-4">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Có cần ghi trạng thái và số lần sửa vào tên tệp không?</summary>
+          <div class="faq-answer">
+            <p>Không. Tên tệp chỉ gồm các trường định danh cố định (mã dự án, đơn vị, hạng mục, vị trí, loại tài liệu, bộ môn, số thứ tự). <strong>Mã trạng thái, mã phiên bản và mã phân loại</strong> được CDE quản lý dưới dạng siêu dữ liệu đi kèm tệp, nên không phải đổi tên sau mỗi lần duyệt.</p>
+            <a class="faq-more" href="#muc-5">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Chủ đầu tư chưa có nhân sự BIM thì ai thiết lập và vận hành CDE?</summary>
+          <div class="faq-answer">
+            <p>Chủ đầu tư có thể <strong>thuê Tư vấn QLDA hoặc Tư vấn BIM vận hành thay</strong>, hoặc giao Tư vấn thiết kế chính/Tổng thầu EPC cung cấp hạ tầng trong thời gian hợp đồng. Dù theo mô hình nào, <strong>tài khoản quản trị gốc, quyền sở hữu dữ liệu và quyền phê duyệt cuối cùng tại vùng Published vẫn thuộc Chủ đầu tư</strong>.</p>
+            <a class="faq-more" href="#muc-7">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Chi phí CDE được tính vào đâu?</summary>
+          <div class="faq-answer">
+            <p>Chi phí bản quyền, máy chủ và thuê tư vấn quản trị CDE chung của Chủ đầu tư tính trong <strong>Chi phí quản lý dự án</strong> hoặc <strong>Chi phí tư vấn đầu tư xây dựng khác</strong>; chi phí không gian WIP nội bộ của nhà thầu tính trong định mức chi phí áp dụng BIM của gói thầu tương ứng (Nghị định 206/2026/NĐ-CP và Thông tư 38/2026/TT-BXD).</p>
+            <a class="faq-more" href="#muc-7">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Làm sao để mô hình BIM/tệp IFC có giá trị pháp lý thay bản vẽ giấy?</summary>
+          <div class="faq-answer">
+            <p>CDE bảo đảm bằng 3 lớp: <strong>ký số lên phiếu phê duyệt phát hành</strong> gắn với mã định danh của tệp; <strong>mã băm (hash)</strong> để phát hiện mọi chỉnh sửa sau khi ký; và <strong>nhật ký lưu vết bất biến</strong> ai lập, ai kiểm tra, ai ký duyệt.</p>
+            <a class="faq-more" href="#muc-8">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Khi kết thúc dự án, dữ liệu trên CDE xử lý thế nào?</summary>
+          <div class="faq-answer">
+            <p>Chỉ các gói thông tin đạt trạng thái <strong>hoàn công (CR)</strong> được chuyển sang CDE tài sản để vận hành, bảo trì; Chủ đầu tư cập nhật mô hình hoàn công (IFC) vào Cơ sở dữ liệu quốc gia về hoạt động xây dựng. Hợp đồng nên yêu cầu xuất trọn bộ tệp gốc, IFC, nhật ký và lịch sử BCF ở định dạng mở để tránh phụ thuộc phần mềm.</p>
+            <a class="faq-more" href="#muc-6">Xem chi tiết trong bài &rarr;</a>
+          </div>
+        </details>
+      </div>
+
+      <div id="muc-12" class="ref-box">
         <h3 style="color: #275296; margin-top: 0; margin-bottom: 12px; font-size: 1.15rem;">
-          <i class="fa-solid fa-link" style="color: #BF2026;"></i> 11. Tài liệu tham khảo &amp; Liên kết tra cứu văn bản pháp quy
+          <i class="fa-solid fa-link" style="color: #BF2026;"></i> 12. Tài liệu tham khảo &amp; Liên kết tra cứu văn bản pháp quy
         </h3>
         <ul style="margin-bottom: 0; padding-left: 20px; line-height: 1.8;">
           <li>
